@@ -1042,13 +1042,13 @@ const SONGS = [
         id: 77, language: 'bisaya', title: 'Nagasalig', writer: '(Standing on the Promises)', link: '',
         lyrics: [
             { text: "Nagasalig ko sa saad ni Jesus,\nDaygon ko S\'ya hangtud sa kahangturan;\nAkong kinabuhi giharian N’ya\nUg sa saad N’ya nagsalig ko." },
-            { text: "Nagasalig,\nAng saad sa ginoo gisaligan ko;\nNagasalig,\nAng saad n’ya akong gisaligan", chorus: true },
+            { text: "Nagasalig,\nAng saad sa Ginoo gisaligan ko;\nNagasalig,\nAng saad n’ya akong gisaligan", chorus: true },
             { text: "Nagasalig ko sa saad ni Jesus,\nBisag hulgaon ako sa kalisud;\nAng kahadluk ug kakulba mahanaw,\nUg sa saad n’ya nagsalig ko." },
-            { text: "Nagasalig,\nAng saad sa ginoo gisaligan ko;\nNagasalig,\nAng saad n’ya akong gisaligan", chorus: true },
+            { text: "Nagasalig,\nAng saad sa Ginoo gisaligan ko;\nNagasalig,\nAng saad n’ya akong gisaligan", chorus: true },
             { text: "Nagasalig ko sa saad ni Cristo,\nKay sa gugma N’ya nahidugtong ako;\nUg may kadaugan ko matag adlaw,\nUg sa saad n’ya nagsalig ko." },
-            { text: "Nagasalig,\nAng saad sa ginoo gisaligan ko;\nNagasalig,\nAng saad n’ya akong gisaligan", chorus: true },
+            { text: "Nagasalig,\nAng saad sa Ginoo gisaligan ko;\nNagasalig,\nAng saad n’ya akong gisaligan", chorus: true },
             { text: "Nagsalig ko sa saad ni Cristo,\nKay kini wala gayuy pagkapukan;\nSundon ko ang mando sa espiritu,\nUg sa saad n’ya nagsalig ko." },
-            { text: "Nagasalig,\nAng saad sa ginoo gisaligan ko;\nNagasalig,\nAng saad n’ya akong gisaligan", chorus: true },
+            { text: "Nagasalig,\nAng saad sa Ginoo gisaligan ko;\nNagasalig,\nAng saad n’ya akong gisaligan", chorus: true },
             { text: "Amen." }
         ]
     },
