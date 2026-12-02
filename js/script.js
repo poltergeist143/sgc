@@ -1426,7 +1426,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const i = new Image();
       i.onload = () => res(i);
       i.onerror = () => res(null);
-      i.src = (typeof LOGO_DATA !== 'undefined') ? LOGO_DATA : 'images/sgc logo.png';
+      i.src = (typeof LOGO_DATA !== 'undefined') ? LOGO_DATA : 'images/sgc-logo.png';
     });
 
     const W = 1080, H = 1350, GOLD = '#d4af37', GOLD_L = '#ecd068';

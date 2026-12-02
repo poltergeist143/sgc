@@ -1,4 +1,5 @@
 User-agent: Googlebot-Image
+Allow: /images/sgc-logo.png
 Disallow: /images/
 
 User-agent: *
