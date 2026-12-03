@@ -816,7 +816,7 @@
           </div>
         </article>
 
-        <!-- 3. Children's Ministry -->
+        <!-- 3. Men and Women's Fellowship -->
         <article class="ministry-card reveal-on-scroll">
           <div class="ministry-thumb-wrapper">
             <img src="images/menandwomen.jpg" alt="men and women fellowship" class="ministry-thumb">
@@ -909,6 +909,12 @@
           </div>
         </article>
       </div>
+    </div>
+    <div class="ministry-teams-cta reveal-on-scroll">
+      <p>Ready to serve? Discover where you can use your time, talents, and heart.</p>
+      <button type="button" class="btn btn-primary btn-lg open-ministry-teams-btn">
+        <i class="fa-solid fa-hands-holding-circle"></i> Join a Ministry Team
+      </button>
     </div>
   </section>
 
@@ -1325,6 +1331,20 @@
           </div>
         </div>
         <!-- end of Church Members Carousel -->
+        <!-- Ministry Legend -->
+        <ul class="ministry-legend" aria-label="Ministry key">
+          <li class="min-discipleship"><span class="min-badge"><i class="fa-solid fa-book-open"></i></span>Discipleship
+          </li>
+          <li class="min-prayer"><span class="min-badge"><i class="fa-solid fa-hands-praying"></i></span>Prayer &amp;
+            Care</li>
+          <li class="min-evangelism"><span class="min-badge"><i class="fa-solid fa-bullhorn"></i></span>Evangelism</li>
+          <li class="min-visitation"><span class="min-badge"><i class="fa-solid fa-house-user"></i></span>Visitation
+          </li>
+          <li class="min-worship"><span class="min-badge"><i class="fa-solid fa-music"></i></span>Worship</li>
+          <li class="min-lol"><span class="min-badge"><i class="fa-solid fa-hand-holding-heart"></i></span>Labor of Love
+          </li>
+        </ul>
+        <!-- end of Ministry Legend -->
         <!-- Sunday Schoolers Carousel -->
         <h4 class="section-title-schoolers">Our Sunday Schoolers</h4>
         <div class="member-marquee schoolers-marquee reveal-on-scroll" id="schoolersMarquee"
@@ -1643,7 +1663,7 @@
             </button>
           </form>
           <div style="font-size: 0.78rem; color: var(--slate-400);">No spam. Unsubscribe at any time.</div>
-          <div class="text-golden version-number">Version 2.03.2</div>
+          <div class="text-golden version-number">Version 2.03.3</div>
         </div>
       </div>
 
@@ -1801,6 +1821,107 @@
             <i class="fa-solid fa-hands-holding-circle"></i> Connect With This Ministry Team
           </button>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINISTRY TEAMS MODAL -->
+  <div class="modal-backdrop" id="ministryTeamsModal" role="dialog" aria-modal="true"
+    aria-labelledby="ministryTeamsTitle">
+    <div class="modal-window teams-modal-window">
+      <button class="modal-close-btn" id="ministryTeamsModalClose" aria-label="Close modal">&times;</button>
+      <div class="teams-modal-header">
+        <div class="teams-title-row">
+          <img src="images/sgc-logo.png" alt="Saved by Grace Church logo" class="teams-logo">
+          <h3 id="ministryTeamsTitle">Join a <span>Ministry Team!</span></h3>
+        </div>
+        <p><strong>Be part of what God is doing at SGC!</strong><br>
+          Use your time, talents, and heart to serve, grow, and help build a stronger church for God’s glory.</p>
+      </div>
+      <div class="teams-modal-body">
+        <div class="teams-grid">
+
+          <article class="team-card team-discipleship">
+            <div class="team-card-head">
+              <span class="team-icon"><i class="fa-solid fa-book-bible"></i></span>
+              <h4>Discipleship Ministry</h4>
+            </div>
+            <div class="team-card-body">
+              <p>Helps believers grow in their faith, be established in God’s Word, and become mature disciples of
+                Christ.</p>
+              <div class="team-tagline"><i class="fa-solid fa-leaf"></i><span>Grow in Christ.</span></div>
+            </div>
+          </article>
+
+          <article class="team-card team-prayer">
+            <div class="team-card-head">
+              <span class="team-icon"><i class="fa-solid fa-hands-praying"></i></span>
+              <h4>Prayer &amp; Care Ministry</h4>
+            </div>
+            <div class="team-card-body">
+              <p>Leads the church in prayer and cares for the needs of our church family through encouragement, support,
+                and follow-up.</p>
+              <div class="team-tagline"><i class="fa-solid fa-heart"></i><span>Pray and Care for one another.</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="team-card team-evangelism">
+            <div class="team-card-head">
+              <span class="team-icon"><i class="fa-solid fa-bullhorn"></i></span>
+              <h4>Evangelism Ministry</h4>
+            </div>
+            <div class="team-card-body">
+              <p>Shares the good news of salvation, reaches out to the lost, and invites people to know and follow Jesus
+                Christ.</p>
+              <div class="team-tagline"><i class="fa-solid fa-people-group"></i><span>Reach the lost.</span></div>
+            </div>
+          </article>
+
+          <article class="team-card team-visitation">
+            <div class="team-card-head">
+              <span class="team-icon"><i class="fa-solid fa-house-chimney"></i></span>
+              <h4>Visitation Ministry</h4>
+            </div>
+            <div class="team-card-body">
+              <p>Builds stronger relationships by visiting members, guests, the sick, and families in need with prayer,
+                encouragement, and Christian love.</p>
+              <div class="team-tagline"><i class="fa-solid fa-people-group"></i><span>Go, Encourage, and Connect.</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="team-card team-worship">
+            <div class="team-card-head">
+              <span class="team-icon"><i class="fa-solid fa-music"></i></span>
+              <h4>Worship Ministry</h4>
+            </div>
+            <div class="team-card-body">
+              <p>Leads the church in meaningful worship through songs, music, and media that honor God and help the
+                congregation focus on Him.</p>
+              <div class="team-tagline"><i class="fa-solid fa-crown"></i><span>Worship God together.</span></div>
+            </div>
+          </article>
+
+          <article class="team-card team-lol">
+            <div class="team-card-head">
+              <span class="team-icon"><i class="fa-solid fa-hand-holding-heart"></i></span>
+              <h4>Labor of Love (LOL) Ministry</h4>
+            </div>
+            <div class="team-card-body">
+              <p>Shows Christ’s love in practical ways by serving the needs of our church family and community through
+                acts of compassion and service.</p>
+              <div class="team-tagline"><i class="fa-solid fa-hand-holding-heart"></i><span>Love in Action. Serve with
+                  Compassion.</span></div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+      <div class="teams-modal-footer">
+        <i class="fa-solid fa-people-group"></i>
+        <strong>How to join?</strong>
+        <span>Pray, ask God where He wants you to serve, then talk to any of our ministry leaders.</span>
       </div>
     </div>
   </div>
@@ -2395,7 +2516,7 @@
   <!-- hCaptcha for the Contact form (Web3Forms free plan, no keys needed) -->
   <script src="https://web3forms.com/client/script.js" async defer></script>
 
-  <!-- Version 2.03.2 series November 2026 -->
+  <!-- Version 2.03.3 series November 2026 -->
 </body>
 
 </html>

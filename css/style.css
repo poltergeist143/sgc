@@ -5207,3 +5207,410 @@ body {
 .footer-legal-links {
   margin-bottom: .5rem;
 }
+
+/* ==========================================================================
+   MEMBER MINISTRIES (badges on carousel + list in members modal)
+   ========================================================================== */
+/* Ministry colors (taken from the "Join a Ministry Team" poster) */
+.min-discipleship {
+  --min-color: #1d4ed8;
+}
+
+.min-prayer {
+  --min-color: #b91c1c;
+}
+
+.min-evangelism {
+  --min-color: #ee6a1e;
+}
+
+.min-visitation {
+  --min-color: #7e22ce;
+}
+
+.min-worship {
+  --min-color: #b8860b;
+}
+
+.min-lol {
+  --min-color: #15803d;
+}
+
+/* Carousel badges: small round icons at the bottom of each photo */
+.marquee-badges {
+  position: absolute;
+  left: 50%;
+  /* follows the photo's bottom edge while it grows in the center */
+  bottom: calc(-14px - (var(--center-scale, 1) - 1) * 65px);
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity var(--transition-normal), transform var(--transition-normal);
+}
+
+.min-badge {
+  width: 28px;
+  height: 28px;
+  margin: 0 -3px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  color: #fff;
+  background: var(--min-color);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(10, 25, 47, 0.35);
+}
+
+/* Disappear when the photo is hovered (or focused) */
+.marquee-item:hover .marquee-badges,
+.marquee-item:focus-visible .marquee-badges {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
+@media (max-width: 540px) {
+  .marquee-badges {
+    bottom: calc(-12px - (var(--center-scale, 1) - 1) * 50px);
+  }
+
+  .min-badge {
+    width: 24px;
+    height: 24px;
+    font-size: 0.7rem;
+  }
+}
+
+/* Members modal: "Ministries Involved" under the life verse */
+.team-ministries {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--slate-600);
+}
+
+.team-ministries strong {
+  display: block;
+  color: var(--navy-800);
+  margin-bottom: 0.35rem;
+}
+
+.team-ministry-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.team-ministry-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--min-color);
+}
+
+/* END OF CAROUSEL ICON CSS */
+
+/* MINISTRY TEAMS (CTA button + modal) */
+.ministry-teams-cta {
+  text-align: center;
+  margin-top: 3.5rem;
+}
+
+.ministry-teams-cta p {
+  color: var(--slate-600);
+  font-size: 1.05rem;
+  margin-bottom: 1.25rem;
+}
+
+.teams-modal-window {
+  max-width: 1040px;
+  background: linear-gradient(180deg, #fdf3e3 0%, #eef3fb 55%, var(--white) 100%);
+}
+
+.teams-modal-header {
+  text-align: center;
+  padding: 2.75rem 2.5rem 1rem;
+}
+
+.teams-modal-header h3 {
+  font-family: var(--font-subheading);
+  font-style: italic;
+  font-size: clamp(1.9rem, 4.5vw, 2.9rem);
+  color: var(--navy-900);
+  margin-bottom: 0.9rem;
+}
+
+.teams-modal-header h3 span {
+  color: var(--gold-900);
+  position: relative;
+  display: inline-block;
+}
+
+.teams-modal-header h3 span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--gold-gradient);
+}
+
+.teams-modal-header p {
+  color: var(--navy-800);
+  font-size: 1.05rem;
+  max-width: 560px;
+  margin: 0 auto;
+  line-height: 1.55;
+}
+
+.teams-modal-body {
+  padding: 1.5rem 2rem 2rem;
+}
+
+.teams-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.team-card {
+  --tc: var(--navy-700);
+  --tc-dark: var(--navy-900);
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--slate-200);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.team-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-xl);
+}
+
+.team-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 1.1rem;
+  background: linear-gradient(135deg, var(--tc) 0%, var(--tc-dark) 100%);
+  color: var(--white);
+}
+
+.team-card-head h4 {
+  color: var(--white);
+  font-size: 1.05rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.team-icon {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.16);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+}
+
+.team-card-body {
+  padding: 1.25rem 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  flex-grow: 1;
+  text-align: center;
+}
+
+.team-card-body p {
+  color: var(--slate-700);
+  font-size: 0.93rem;
+  line-height: 1.55;
+  flex-grow: 1;
+}
+
+.team-tagline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--tc) 0%, var(--tc-dark) 100%);
+  color: var(--white);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* Colors taken from the ministry poster */
+.team-discipleship {
+  --tc: #1d4fa8;
+  --tc-dark: #0f2f6e;
+}
+
+.team-prayer {
+  --tc: #c4161c;
+  --tc-dark: #7d0b10;
+}
+
+.team-evangelism {
+  --tc: #f08a1c;
+  --tc-dark: #c9600a;
+}
+
+.team-visitation {
+  --tc: #7a2bb0;
+  --tc-dark: #4b146f;
+}
+
+.team-worship {
+  --tc: #e0b020;
+  --tc-dark: #b07f0a;
+}
+
+.team-lol {
+  --tc: #2f9e2f;
+  --tc-dark: #1b6a1f;
+}
+
+.teams-modal-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  padding: 1.4rem 2rem;
+  background: var(--navy-900);
+  color: var(--cream-100);
+  border-top: 4px solid var(--gold-500);
+}
+
+.teams-modal-footer i {
+  color: var(--gold-400);
+  font-size: 2.2rem;
+}
+
+.teams-modal-footer strong {
+  font-family: var(--font-heading);
+  color: var(--gold-400);
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  padding-right: 1.25rem;
+  border-right: 1px solid rgba(212, 175, 55, 0.4);
+}
+
+.teams-modal-footer span {
+  flex: 1 1 260px;
+  font-size: 1rem;
+}
+
+@media (max-width: 900px) {
+  .teams-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .teams-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .teams-modal-header {
+    padding: 3rem 1.25rem 0.5rem;
+  }
+
+  .teams-modal-body {
+    padding: 1rem 1rem 1.5rem;
+  }
+
+  .teams-modal-footer strong {
+    border-right: 0;
+    padding-right: 0;
+  }
+}
+
+/* Ministry Teams modal: logo beside the title */
+.teams-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+
+.teams-title-row h3 {
+  margin-bottom: 0;
+}
+
+.teams-logo {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  border-radius: 50%;
+  filter: drop-shadow(0 4px 10px rgba(10, 25, 47, 0.25));
+}
+
+@media (max-width: 600px) {
+  .teams-logo {
+    width: 68px;
+    height: 68px;
+  }
+}
+
+/* Ministry legend: compact one-line key under the members carousel */
+.ministry-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.1rem;
+  margin: 1.1rem auto 1.5rem;
+  padding: 0;
+  max-width: 900px;
+}
+
+.ministry-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--slate-600);
+  white-space: nowrap;
+}
+
+.ministry-legend .min-badge {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  font-size: 0.6rem;
+  border-width: 1.5px;
+  box-shadow: none;
+}
+
+@media (max-width: 540px) {
+  .ministry-legend {
+    gap: 0.3rem 0.8rem;
+  }
+
+  .ministry-legend li {
+    font-size: 0.7rem;
+  }
+}

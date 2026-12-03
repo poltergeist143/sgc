@@ -4,14 +4,14 @@
 // id, category, title, date, place, text, image, start, end, link, linkText
 const ANNOUNCEMENTS = [
     {
-        id: 'general-youth-fellowship',
-        category: 'Youth',
-        title: 'General Youth Fellowship',
-        date: 'November 30, 2026 • 9:00 - 4:00 PM',
-        place: 'St. Thomas Learning Foundation School - Danao City',
-        image: 'images/announcements/generalyouth.jpg',
-        start: '2026-11-01',
-        end: '2026-11-30',
+        id: 'Join a Ministry Team',
+        category: 'Notice',
+        title: 'Join a Ministry Team',
+        // date: 'December 7, 2026 • 9:00 - 4:00 PM',
+        // place: 'St. Thomas Learning Foundation School - Danao City',
+        image: 'images/announcements/announcement1.jpg',
+        start: '2026-12-03',
+        end: '2026-12-07',
     },
     // {
     //     id: 'midweek-prayer',

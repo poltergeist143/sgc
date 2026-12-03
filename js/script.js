@@ -1919,6 +1919,76 @@ document.addEventListener('DOMContentLoaded', () => {
 
   setupSimpleModal('mottoModal', 'mottoModalClose', '.open-motto-btn');
   setupSimpleModal('fiveEsModal', 'fiveEsModalClose', '.open-fivees-btn');
+  setupSimpleModal('ministryTeamsModal', 'ministryTeamsModalClose', '.open-ministry-teams-btn');
+
+  /* ==========================================================================
+     19c. MEMBER MINISTRIES
+     Small ministry badges on each carousel photo (hidden on hover) and a
+     "Ministries Involved" list under the life verse in the members modal.
+     ========================================================================== */
+  // The six ministries: label + icon. Colors are in style.css (.min-<key>)
+  const MINISTRIES = {
+    discipleship: { label: 'Discipleship Ministry', icon: 'fa-book-open' },
+    prayer: { label: 'Prayer & Care Ministry', icon: 'fa-hands-praying' },
+    evangelism: { label: 'Evangelism Ministry', icon: 'fa-bullhorn' },
+    visitation: { label: 'Visitation Ministry', icon: 'fa-house-user' },
+    worship: { label: 'Worship Ministry', icon: 'fa-music' },
+    lol: { label: 'Labor of Love (LOL) Ministry', icon: 'fa-hand-holding-heart' }
+  };
+
+  // WHO SERVES WHERE: edit this list. The name must match the member's name exactly.
+  // Use one or more of: discipleship, prayer, evangelism, visitation, worship, lol
+  // (A member with an empty list [] shows no badges.)
+  // NOTE: these are SAMPLE assignments. Replace them with the real ones.
+  const MEMBER_MINISTRIES = {
+    'Shiloh Tatoy': [],
+    'Lorimer Nuena': [],
+    'Ivy Mae Cabaral': [],
+    'Norman Vincent Digamos': ['worship', 'lol'],
+    'Noemi Gomez': [],
+    'Liezl Tatoy': [],
+    'Serelyn Nuena': [],
+    'Romeo Gomez': [],
+    'Blezzy Grace Gomez': [],
+    'Roselyn Amodia': [],
+    'Maria Morena Nacario': [],
+    'Marita Ramos': [],
+    'Ellen Cabaral': [],
+    'Elijah Nevaeh Cabaral': [],
+    'Danniella Faith Cabaral': [],
+    'Belteshazzar Cabaral': []
+  };
+
+  const ministriesOf = (name) => (MEMBER_MINISTRIES[name] || []).filter(k => MINISTRIES[k]);
+
+  // Carousel: add badges to the original items (the carousel clones them, badges included)
+  document.querySelectorAll('#memberMarqueeTrack .marquee-item').forEach(item => {
+    const name = (item.querySelector('.marquee-name')?.textContent || '').trim();
+    const keys = ministriesOf(name);
+    if (!keys.length) return;
+
+    const badges = document.createElement('div');
+    badges.className = 'marquee-badges';
+    badges.setAttribute('aria-hidden', 'true');
+    badges.innerHTML = keys.map(k =>
+      `<span class="min-badge min-${k}"><i class="fa-solid ${MINISTRIES[k].icon}"></i></span>`).join('');
+    item.appendChild(badges);
+  });
+
+  // Members modal: "Ministries Involved" below the life verse
+  document.querySelectorAll('#membersModal .team-member').forEach(card => {
+    const name = (card.querySelector('.team-name')?.textContent || '').trim();
+    const keys = ministriesOf(name);
+    const info = card.querySelector('.team-info');
+    if (!keys.length || !info) return;
+
+    const box = document.createElement('div');
+    box.className = 'team-ministries';
+    box.innerHTML = `<strong>Ministries Involved:</strong>
+      <div class="team-ministry-list">${keys.map(k =>
+      `<span class="team-ministry-chip min-${k}"><i class="fa-solid ${MINISTRIES[k].icon}"></i> ${MINISTRIES[k].label}</span>`).join('')}</div>`;
+    info.appendChild(box);
+  });
 
   /* ==========================================================================
      20. MEMBERS INFINITE PHOTO CAROUSEL
