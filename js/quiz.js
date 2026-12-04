@@ -37,4 +37,216 @@ const QUIZ_QUESTIONS = [
     { q: "Which passage is the Great Commission?", a: "Matthew 28:19–20", w: ["Genesis 1:1", "Psalm 119:105", "Romans 12:2"], why: "Believers are to preach the Gospel, make disciples, baptize, and teach." },
     { q: "Where did the ministry first reach out to underserved communities?", a: "Pasil, Cebu City", w: ["Lapu-Lapu City", "Talisay City", "Danao City"], why: "The 1986 outreach began among underserved communities in Pasil." },
     { q: "When is the tentative date for our thanksgiving anniversary in 2027?", a: "18th of April", w: ["4th of April", "25th of April", "11th of April"], why: "April 18, 2027 is the Tentative Date for our anniversary." },
+    {
+        q: "What does SGC stand for?",
+        a: "Saved By Grace Church",
+        w: ["Servants of God's Children", "Sharing God's Compassion", "Saved God's Congregation"],
+        why: "SGC is the abbreviation for Saved By Grace Church."
+    },
+    {
+        q: "What is the ultimate purpose of serving in a ministry team?",
+        a: "To build a stronger church for God's glory",
+        w: ["To become popular in the church", "To receive personal recognition", "To gain leadership positions"],
+        why: "The poster emphasizes building a stronger church for God's glory."
+    },
+    {
+        q: "Which ministry helps believers grow in their faith?",
+        a: "Discipleship Ministry",
+        w: ["Prayer & Care Ministry", "Evangelism Ministry", "Visitation Ministry"],
+        why: "The Discipleship Ministry helps believers grow in their faith."
+    },
+    {
+        q: "What is the primary focus of the Discipleship Ministry?",
+        a: "Helping believers become mature disciples of Christ",
+        w: ["Organizing church celebrations", "Providing financial assistance", "Managing church facilities"],
+        why: "It helps believers grow in faith and become mature disciples of Christ."
+    },
+    {
+        q: "What does the Discipleship Ministry encourage believers to become established in?",
+        a: "God's Word",
+        w: ["Church traditions", "Personal opinions", "Worldly knowledge"],
+        why: "The ministry helps believers become established in God's Word."
+    },
+    {
+        q: "What is the slogan of the Discipleship Ministry?",
+        a: "GROW in Christ.",
+        w: ["PRAY and CARE for one another.", "REACH the lost.", "LOVE in Action."],
+        why: "The Discipleship Ministry uses the slogan 'GROW in Christ.'"
+    },
+    {
+        q: "Which ministry focuses on spiritual growth and maturity?",
+        a: "Discipleship Ministry",
+        w: ["Worship Ministry", "Labor of Love Ministry", "Evangelism Ministry"],
+        why: "The Discipleship Ministry focuses on helping believers mature in Christ."
+    },
+    {
+        q: "Which ministry leads the church in prayer?",
+        a: "Prayer & Care Ministry",
+        w: ["Visitation Ministry", "Worship Ministry", "Evangelism Ministry"],
+        why: "The Prayer & Care Ministry leads the church in prayer."
+    },
+    {
+        q: "What does the Prayer & Care Ministry provide to the church family?",
+        a: "Encouragement, support, and follow-up",
+        w: ["Entertainment, games, and competitions", "Transportation, food, and equipment", "Training, employment, and scholarships"],
+        why: "It cares for the needs of the church family through encouragement, support, and follow-up."
+    },
+    {
+        q: "What is the main responsibility of the Prayer & Care Ministry?",
+        a: "Caring for the needs of the church family",
+        w: ["Managing church finances", "Organizing musical performances", "Conducting community surveys"],
+        why: "The ministry provides prayer and care for the needs of the church family."
+    },
+    {
+        q: "What is the slogan of the Prayer & Care Ministry?",
+        a: "PRAY and CARE for one another.",
+        w: ["GROW in Christ.", "WORSHIP God together.", "REACH the lost."],
+        why: "The Prayer & Care Ministry promotes praying and caring for one another."
+    },
+    {
+        q: "Which ministry emphasizes prayer, encouragement, and follow-up?",
+        a: "Prayer & Care Ministry",
+        w: ["Discipleship Ministry", "Evangelism Ministry", "Worship Ministry"],
+        why: "These are among the responsibilities of the Prayer & Care Ministry."
+    },
+    {
+        q: "Which ministry shares the good news of salvation?",
+        a: "Evangelism Ministry",
+        w: ["Worship Ministry", "Visitation Ministry", "Discipleship Ministry"],
+        why: "The Evangelism Ministry shares the good news of salvation."
+    },
+    {
+        q: "What is the primary mission of the Evangelism Ministry?",
+        a: "Reaching the lost and inviting people to know and follow Jesus Christ",
+        w: ["Teaching musical instruments", "Organizing church decorations", "Providing technical support"],
+        why: "The Evangelism Ministry reaches out to the lost and invites people to follow Jesus Christ."
+    },
+    {
+        q: "What is the slogan of the Evangelism Ministry?",
+        a: "REACH the lost.",
+        w: ["GROW in Christ.", "GO, ENCOURAGE, and CONNECT.", "LOVE in Action."],
+        why: "The Evangelism Ministry uses the slogan 'REACH the lost.'"
+    },
+    {
+        q: "What message does the Evangelism Ministry share?",
+        a: "The good news of salvation",
+        w: ["Church announcements", "Musical arrangements", "Community schedules"],
+        why: "Sharing the good news of salvation is its primary responsibility."
+    },
+    {
+        q: "Which ministry builds stronger relationships through visiting members and guests?",
+        a: "Visitation Ministry",
+        w: ["Discipleship Ministry", "Evangelism Ministry", "Worship Ministry"],
+        why: "The Visitation Ministry builds relationships through personal visits."
+    },
+    {
+        q: "Who are the people specifically mentioned as recipients of visitation?",
+        a: "Members, guests, the sick, and families in need",
+        w: ["Only church leaders", "Only new church members", "Only ministry volunteers"],
+        why: "The poster identifies members, guests, the sick, and families in need."
+    },
+    {
+        q: "What does the Visitation Ministry provide during visits?",
+        a: "Prayer, encouragement, and Christian love",
+        w: ["Financial reports and documents", "Musical instruments and equipment", "Food sales and entertainment"],
+        why: "The ministry provides prayer, encouragement, and Christian love."
+    },
+    {
+        q: "What is the slogan of the Visitation Ministry?",
+        a: "GO, ENCOURAGE, and CONNECT.",
+        w: ["PRAY and CARE for one another.", "REACH the lost.", "WORSHIP God together."],
+        why: "The Visitation Ministry promotes going, encouraging, and connecting with others."
+    },
+    {
+        q: "Which ministry leads the church in meaningful worship?",
+        a: "Worship Ministry",
+        w: ["Labor of Love Ministry", "Prayer & Care Ministry", "Visitation Ministry"],
+        why: "The Worship Ministry leads the church in meaningful worship."
+    },
+    {
+        q: "What does the Worship Ministry use to lead meaningful worship?",
+        a: "Songs, music, and media",
+        w: ["Books, food, and decorations", "Prayer requests and visits", "Games, sports, and activities"],
+        why: "The Worship Ministry uses songs, music, and media to honor God."
+    },
+    {
+        q: "What is the purpose of the Worship Ministry's songs, music, and media?",
+        a: "To honor God and help the congregation focus on Him",
+        w: ["To entertain only the ministry members", "To promote individual performers", "To organize church fundraising"],
+        why: "Its activities help honor God and direct the congregation's focus toward Him."
+    },
+    {
+        q: "What is the slogan of the Worship Ministry?",
+        a: "WORSHIP God together.",
+        w: ["GROW in Christ.", "REACH the lost.", "LOVE in Action."],
+        why: "The Worship Ministry uses the slogan 'WORSHIP God together.'"
+    },
+    {
+        q: "Which ministry shows Christ's love through practical acts of service?",
+        a: "Labor of Love Ministry",
+        w: ["Discipleship Ministry", "Worship Ministry", "Evangelism Ministry"],
+        why: "The Labor of Love Ministry demonstrates Christ's love through practical service."
+    },
+    {
+        q: "Whose needs does the Labor of Love Ministry serve?",
+        a: "The church family and community",
+        w: ["Only the ministry leaders", "Only church visitors", "Only the worship team"],
+        why: "It serves the needs of both the church family and the community."
+    },
+    {
+        q: "What is the slogan of the Labor of Love Ministry?",
+        a: "LOVE in Action. SERVE with Compassion.",
+        w: ["GROW in Christ.", "GO, ENCOURAGE, and CONNECT.", "PRAY and CARE for one another."],
+        why: "The Labor of Love Ministry promotes love in action and compassionate service."
+    },
+    {
+        q: "What values does the Labor of Love Ministry demonstrate?",
+        a: "Compassion and service",
+        w: ["Competition and recognition", "Popularity and leadership", "Entertainment and performance"],
+        why: "The ministry demonstrates Christ's love through compassion and service."
+    },
+    {
+        q: "Which ministry should you join if you want to help believers grow spiritually?",
+        a: "Discipleship Ministry",
+        w: ["Worship Ministry", "Visitation Ministry", "Labor of Love Ministry"],
+        why: "The Discipleship Ministry focuses on spiritual growth and maturity."
+    },
+    {
+        q: "Which ministry should you join if you want to pray for and encourage church members?",
+        a: "Prayer & Care Ministry",
+        w: ["Evangelism Ministry", "Worship Ministry", "Discipleship Ministry"],
+        why: "The Prayer & Care Ministry provides prayer, encouragement, support, and follow-up."
+    },
+    {
+        q: "Which ministry should you join if you want to share the Gospel with others?",
+        a: "Evangelism Ministry",
+        w: ["Visitation Ministry", "Worship Ministry", "Labor of Love Ministry"],
+        why: "The Evangelism Ministry shares the good news of salvation."
+    },
+    {
+        q: "Which ministry should you join if you want to visit sick members and families in need?",
+        a: "Visitation Ministry",
+        w: ["Discipleship Ministry", "Worship Ministry", "Evangelism Ministry"],
+        why: "The Visitation Ministry visits the sick and families in need."
+    },
+    {
+        q: "Which ministry should you join if you want to serve through songs, music, and media?",
+        a: "Worship Ministry",
+        w: ["Prayer & Care Ministry", "Labor of Love Ministry", "Visitation Ministry"],
+        why: "The Worship Ministry serves through songs, music, and media."
+    },
+    {
+        q: "Which ministry should you join if you want to demonstrate Christ's love through practical service?",
+        a: "Labor of Love Ministry",
+        w: ["Discipleship Ministry", "Evangelism Ministry", "Worship Ministry"],
+        why: "The Labor of Love Ministry serves the church family and community through compassion."
+    },
+
+
+
+
+
+
+
+
 ];
