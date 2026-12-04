@@ -5622,3 +5622,122 @@ body {
     font-size: 0.7rem;
   }
 }
+
+/* ==========================================================================
+   SPLASH LOADER - WATER FILLING THE CROSS (lightweight: transform/opacity only)
+   ========================================================================== */
+.water-loader {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 3px solid var(--gold-400);
+  background: rgba(7, 14, 25, 0.7);
+  box-shadow: 0 0 22px var(--gold-glow);
+  overflow: hidden;
+  isolation: isolate;
+  /* Safari: keeps rounded corners clipping the moving water */
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+}
+
+/* The whole body of water rises, then fades and starts again */
+.water-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100%;
+  transform: translate3d(0, 100%, 0);
+  animation: waterRise 3.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Rotating rounded squares create the wavy surface */
+.water-wave {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 200px;
+  height: 200px;
+  margin-left: -100px;
+  border-radius: 42%;
+  background: rgba(56, 189, 248, 0.75);
+  animation: waveSpin 5s linear infinite;
+  will-change: transform;
+}
+
+.water-wave-2 {
+  background: rgba(59, 130, 246, 0.55);
+  border-radius: 38%;
+  animation-duration: 7s;
+  animation-direction: reverse;
+}
+
+.water-cross {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.3rem;
+  color: var(--white);
+  text-shadow: 0 0 8px rgba(7, 14, 25, 0.7);
+  z-index: 3;
+}
+
+.splash-loader p {
+  animation: loaderTextPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes waterRise {
+  0% {
+    transform: translate3d(0, 100%, 0);
+    opacity: 1;
+  }
+
+  82% {
+    transform: translate3d(0, 14%, 0);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate3d(0, 14%, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes waveSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loaderTextPulse {
+
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Reduced motion / lite mode: show a calm, static half-filled cross */
+@media (prefers-reduced-motion: reduce) {
+
+  .water-fill,
+  .water-wave,
+  .splash-loader p {
+    animation: none;
+  }
+
+  .water-fill {
+    transform: translate3d(0, 35%, 0);
+  }
+}
+
+.lite-mode .water-fill {
+  transform: translate3d(0, 35%, 0);
+}
