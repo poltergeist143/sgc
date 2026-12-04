@@ -5291,14 +5291,6 @@ body {
   box-shadow: 0 2px 6px rgba(10, 25, 47, 0.35);
 }
 
-/* Disappear when the photo is hovered (or focused) */
-.marquee-item:hover .marquee-badges,
-.marquee-item:focus-visible .marquee-badges {
-  opacity: 0;
-  transform: translate(-50%, 8px);
-}
-
-
 
 /* Members modal: "Ministries Involved" under the life verse */
 .team-ministries {
