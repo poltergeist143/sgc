@@ -5258,21 +5258,29 @@ body {
   z-index: 1;
 }
 
-/* Hover/focus: hide the badges (same behavior as before, using translate3d) */
+/* Hover: badges travel up to the TOP edge of the photo and stay visible.
+   Distance = 1.05 x scale x photo size + 6px (follows the zoomed, lifted photo). */
 .marquee-item:hover .marquee-badges,
 .marquee-item:focus-visible .marquee-badges {
-  opacity: 0;
-  -webkit-transform: translate3d(-50%, 8px, 0);
-  transform: translate3d(-50%, 8px, 0);
+  opacity: 1;
+  -webkit-transform: translate3d(-50%, calc(var(--center-scale, 1) * var(--photo) * -1.05 - 6px), 0);
+  transform: translate3d(-50%, calc(var(--center-scale, 1) * var(--photo) * -1.05 - 6px), 0);
 }
 
-/* Touch screens have no real hover, and iOS keeps :hover "stuck" after a tap,
-   which would hide the badges. Keep them visible on touch devices. */
+/* Touch screens: iOS keeps :hover "stuck", so ignore it.
+   Badges stay at the bottom, and move to the top only while a photo is held (.badges-up). */
 @media (hover: none) {
   .marquee-item:hover .marquee-badges {
     opacity: 1;
     -webkit-transform: translate3d(-50%, 0, 0);
     transform: translate3d(-50%, 0, 0);
+  }
+
+  .marquee-item.badges-up .marquee-badges,
+  .marquee-item.badges-up:hover .marquee-badges {
+    opacity: 1;
+    -webkit-transform: translate3d(-50%, calc(var(--center-scale, 1) * var(--photo) * -1.05 - 6px), 0);
+    transform: translate3d(-50%, calc(var(--center-scale, 1) * var(--photo) * -1.05 - 6px), 0);
   }
 }
 

@@ -2280,6 +2280,71 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ==========================================================================
+   TOUCH: HOLD A PHOTO -> its ministry badges move to the top
+   ========================================================================== */
+  if (marqueeTrack && window.matchMedia('(hover: none)').matches) {
+    const HOLD_MS = 200;        // how long to press before the badges move
+    const MOVE_LIMIT = 10;      // finger moves more than this = scrolling, cancel
+    let holdItem = null;
+    let holdTimer = null;
+    let held = false;
+    let suppressClick = false;
+    let startX = 0, startY = 0;
+
+    const release = () => {
+      clearTimeout(holdTimer);
+      if (holdItem) {
+        holdItem.classList.remove('badges-up');
+        holdItem = null;
+      }
+    };
+
+    marqueeTrack.addEventListener('touchstart', (e) => {
+      const item = e.target.closest('.marquee-item');
+      if (!item) return;
+      const t = e.touches[0];
+      startX = t.clientX;
+      startY = t.clientY;
+      held = false;
+      holdItem = item;
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        held = true;
+        item.classList.add('badges-up');
+      }, HOLD_MS);
+    }, { passive: true });
+
+    marqueeTrack.addEventListener('touchmove', (e) => {
+      if (!holdItem) return;
+      const t = e.touches[0];
+      if (Math.abs(t.clientX - startX) > MOVE_LIMIT || Math.abs(t.clientY - startY) > MOVE_LIMIT) {
+        held = false;
+        release();
+      }
+    }, { passive: true });
+
+    const endTouch = () => {
+      if (held) {
+        // a long press should NOT also open the members list
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 400);
+      }
+      held = false;
+      release();
+    };
+    marqueeTrack.addEventListener('touchend', endTouch, { passive: true });
+    marqueeTrack.addEventListener('touchcancel', endTouch, { passive: true });
+
+    // Runs before your existing click handler and blocks it after a long press
+    marqueeTrack.addEventListener('click', (e) => {
+      if (suppressClick) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    }, true);
+  }
+
+  /* ==========================================================================
      22. STATEMENT OF FAITH - STACKED CARDS
      ========================================================================== */
   const faithGrid = document.getElementById('faithGrid');
