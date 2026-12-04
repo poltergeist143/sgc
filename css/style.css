@@ -5230,18 +5230,50 @@ body {
   }
 }
 
-/* Carousel badges: small round icons at the bottom of each photo */
+/* Carousel badges: centered on the photo's bottom edge, always painted ABOVE the photo */
 .marquee-badges {
   position: absolute;
   left: 50%;
-  /* the photo grows from its center, so its bottom edge moves down by (scale - 1) * photo / 2 */
+  top: auto;
+  /* -14px = badge is centered on the photo's bottom edge (28px badge).
+     The second part follows the edge as the photo zooms. */
   bottom: calc(-14px - (var(--center-scale, 1) - 1) * var(--photo) / 2);
-  transform: translateX(-50%);
   display: flex;
   justify-content: center;
   pointer-events: none;
-  z-index: 2;
+  z-index: 20;
+
+  /* Safari fix: own GPU layer so it paints above the scaled photo */
+  -webkit-transform: translate3d(-50%, 0, 0);
+  transform: translate3d(-50%, 0, 0);
+  will-change: transform, opacity;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   transition: opacity var(--transition-normal), transform var(--transition-normal);
+}
+
+/* The photo gets a lower, explicit level than the badges */
+.member-marquee .marquee-photo {
+  position: relative;
+  z-index: 1;
+}
+
+/* Hover/focus: hide the badges (same behavior as before, using translate3d) */
+.marquee-item:hover .marquee-badges,
+.marquee-item:focus-visible .marquee-badges {
+  opacity: 0;
+  -webkit-transform: translate3d(-50%, 8px, 0);
+  transform: translate3d(-50%, 8px, 0);
+}
+
+/* Touch screens have no real hover, and iOS keeps :hover "stuck" after a tap,
+   which would hide the badges. Keep them visible on touch devices. */
+@media (hover: none) {
+  .marquee-item:hover .marquee-badges {
+    opacity: 1;
+    -webkit-transform: translate3d(-50%, 0, 0);
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
 .min-badge {

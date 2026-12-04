@@ -1940,6 +1940,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Use one or more of: discipleship, prayer, evangelism, visitation, worship, lol
   // (A member with an empty list [] shows no badges.)
   // NOTE: these are SAMPLE assignments. Replace them with the real ones.
+  // ministry teams input
   const MEMBER_MINISTRIES = {
     'Shiloh Tatoy': [],
     'Lorimer Nuena': [],
