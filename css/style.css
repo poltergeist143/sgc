@@ -5219,12 +5219,23 @@ body {
   --min-color: #15803d;
 }
 
+/* Photo size as a variable so the badges can follow the zoomed photo's bottom edge */
+.marquee-item {
+  --photo: 130px;
+}
+
+@media (max-width: 540px) {
+  .marquee-item {
+    --photo: 100px;
+  }
+}
+
 /* Carousel badges: small round icons at the bottom of each photo */
 .marquee-badges {
   position: absolute;
   left: 50%;
-  /* follows the photo's bottom edge while it grows in the center */
-  bottom: calc(-14px - (var(--center-scale, 1) - 1) * 65px);
+  /* the photo grows from its center, so its bottom edge moves down by (scale - 1) * photo / 2 */
+  bottom: calc(-14px - (var(--center-scale, 1) - 1) * var(--photo) / 2);
   transform: translateX(-50%);
   display: flex;
   justify-content: center;
@@ -5255,17 +5266,7 @@ body {
   transform: translate(-50%, 8px);
 }
 
-@media (max-width: 540px) {
-  .marquee-badges {
-    bottom: calc(-12px - (var(--center-scale, 1) - 1) * 50px);
-  }
 
-  .min-badge {
-    width: 24px;
-    height: 24px;
-    font-size: 0.7rem;
-  }
-}
 
 /* Members modal: "Ministries Involved" under the life verse */
 .team-ministries {

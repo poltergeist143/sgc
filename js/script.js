@@ -2086,14 +2086,16 @@ document.addEventListener('DOMContentLoaded', () => {
   buildSchoolersMarquee(shuffleArray(schoolersOriginals));
 
   /* ==========================================================================
-     CAROUSEL CENTER ZOOM (photo at the center grows to 150%)
-     ========================================================================== */
+   CAROUSEL CENTER ZOOM (photo at the center grows)
+   ========================================================================== */
   const enableCenterZoom = (marquee, maxScale = 1.3) => {
     if (!marquee) return;
     const track = marquee.querySelector('.member-marquee-track');
     if (!track) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (isMobile) return;
+    // Only skip the Facebook/Messenger/Instagram in-app browsers.
+    // Phones and Safari are allowed now.
+    if (document.documentElement.classList.contains('lite-mode')) return;
 
     // Only animate while the carousel is on screen
     let onScreen = true;
@@ -2102,13 +2104,48 @@ document.addEventListener('DOMContentLoaded', () => {
         onScreen = entry.isIntersecting;
       }).observe(marquee);
     }
+
+    const tick = () => {
+      if (onScreen) {
+        const box = marquee.getBoundingClientRect();
+        const centerX = box.left + box.width / 2;
+        const items = track.children;
+
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          const r = item.getBoundingClientRect();
+
+          // Skip items that are outside the visible carousel (saves work on phones)
+          if (r.right < box.left || r.left > box.right) continue;
+
+          const radius = r.width * 1.25;                  // how close to the center the zoom starts
+          const dist = Math.abs(r.left + r.width / 2 - centerX);
+          const t = Math.max(0, 1 - dist / radius);
+          const eased = t * t * (3 - 2 * t);              // smooth grow and shrink
+          const scale = 1 + (maxScale - 1) * eased;
+
+          item.style.setProperty('--center-scale', scale.toFixed(3));
+          item.style.zIndex = Math.round(scale * 100);    // enlarged photo sits on top of neighbors
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+
+    requestAnimationFrame(tick);
+  };
+
+  enableCenterZoom(document.getElementById('memberMarquee'));
+  enableCenterZoom(document.getElementById('schoolersMarquee'));
+
+  /* ----- Reveal replay (moved out of enableCenterZoom so it runs once) ----- */
+  if (!isMobile && !reduceMotion) {
     // remember each element's stagger delay so it can replay
     revealElements.forEach(el => {
       el.dataset.delay = el.style.getPropertyValue('--reveal-delay') || '0ms';
     });
 
     if ('IntersectionObserver' in window) {
-      const revealObserver = new IntersectionObserver((entries) => {
+      const replayObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           const el = entry.target;
           if (entry.isIntersecting) {
@@ -2124,36 +2161,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }, { root: null, threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
 
-      revealElements.forEach(el => revealObserver.observe(el));
+      revealElements.forEach(el => replayObserver.observe(el));
     } else {
       revealElements.forEach(el => el.classList.add('revealed'));
     }
-
-    const tick = () => {
-      if (onScreen) {
-        const box = marquee.getBoundingClientRect();
-        const centerX = box.left + box.width / 2;
-
-        Array.from(track.children).forEach(item => {
-          const r = item.getBoundingClientRect();
-          const radius = r.width * 1.25;                  // how close to the center the zoom starts
-          const dist = Math.abs(r.left + r.width / 2 - centerX);
-          const t = Math.max(0, 1 - dist / radius);
-          const eased = t * t * (3 - 2 * t);              // smooth grow and shrink
-          const scale = 1 + (maxScale - 1) * eased;
-
-          item.style.setProperty('--center-scale', scale.toFixed(3));
-          item.style.zIndex = Math.round(scale * 100);    // enlarged photo sits on top of its neighbors
-        });
-      }
-      requestAnimationFrame(tick);
-    };
-
-    requestAnimationFrame(tick);
-  };
-
-  enableCenterZoom(document.getElementById('memberMarquee'));
-  enableCenterZoom(document.getElementById('schoolersMarquee'));   // remove if you don't have this carousel
+  }
 
   /* ==========================================================================
      21. CAROUSEL CLICK -> OPEN MEMBERS MODAL
