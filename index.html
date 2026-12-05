@@ -18,6 +18,16 @@
       }
     })();
   </script>
+  <!-- Apply saved dark mode before the page paints (prevents a light flash) -->
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('sgc_theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) { }
+    })();
+  </script>
 
   <!-- Favicon / Church Logo -->
   <link rel="icon" type="image/png" href="images/sgc-logo.png">
@@ -39,7 +49,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=2046">
+  <link rel="stylesheet" href="css/style.css?v=2061">
   <!-- block google from accessing my images -->
   <meta name="robots" content="noimageindex">
 </head>
@@ -1663,7 +1673,7 @@
             </button>
           </form>
           <div style="font-size: 0.78rem; color: var(--slate-400);">No spam. Unsubscribe at any time.</div>
-          <div class="text-golden version-number">Version 2.05.2</div>
+          <div class="text-golden version-number">Version 2.06.1</div>
         </div>
       </div>
 
@@ -2505,18 +2515,23 @@
   <button class="back-to-top" id="backToTop" aria-label="Scroll back to top">
     <i class="fa-solid fa-arrow-up"></i>
   </button>
+  <!-- Floating dark / light mode toggle (lower left) -->
+  <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false"
+    title="Switch to dark mode">
+    <i class="fa-solid fa-moon"></i>
+  </button>
 
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Main JavaScript File -->
   <script src="js/songs.js"></script>
   <script src="js/announcements.js"></script>
-  <script src="js/quiz.js?v=2045"></script>
-  <script src="js/script.js?v=2051"></script>
+  <script src="js/quiz.js?v=2061"></script>
+  <script src="js/script.js?v=2061"></script>
   <!-- hCaptcha for the Contact form (Web3Forms free plan, no keys needed) -->
   <script src="https://web3forms.com/client/script.js" async defer></script>
 
-  <!-- Version 2.05.2 series November 2026 -->
+  <!-- Version 2.06.1 series November 2026 -->
 </body>
 
 </html>

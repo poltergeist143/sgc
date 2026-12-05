@@ -5749,3 +5749,310 @@ body {
 .lite-mode .water-fill {
   transform: translate3d(0, 35%, 0);
 }
+
+/* ==========================================================================
+   DARK / LIGHT MODE TOGGLE BUTTON (floating, lower left - mirrors .back-to-top)
+   ========================================================================== */
+.theme-toggle {
+  position: fixed;
+  bottom: 28px;
+  left: 28px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--navy-900);
+  color: var(--gold-400);
+  border: 1.5px solid var(--gold-500);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  z-index: 999;
+}
+
+.theme-toggle:hover {
+  background: var(--gold-500);
+  color: var(--navy-950);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-gold);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   DARK MODE
+   Turned on by <html data-theme="dark">. Areas that are already dark in light
+   mode (navbar, hero, footer, splash, announcements, songs list) are left alone.
+   ========================================================================== */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --d-bg: #0b1424;
+  --d-bg-alt: #101c31;
+  --d-card: #15243d;
+  --d-card-2: #1b2d4b;
+  --d-border: #2a3d5e;
+  --d-heading: #f4efe4;
+  --d-text: #dbe3ef;
+  --d-muted: #a8b5ca;
+}
+
+/* Page + sections */
+[data-theme="dark"] body {
+  background-color: var(--d-bg);
+  color: var(--d-text);
+}
+
+[data-theme="dark"] .section-white {
+  background-color: var(--d-bg);
+}
+
+[data-theme="dark"] .section-cream {
+  background-color: var(--d-bg-alt);
+}
+
+/* Headings */
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4,
+[data-theme="dark"] h5,
+[data-theme="dark"] h6 {
+  color: var(--d-heading);
+}
+
+/* Body text: stronger */
+[data-theme="dark"] .section-lead2,
+[data-theme="dark"] .about-lead,
+[data-theme="dark"] .pastor-message-col blockquote,
+[data-theme="dark"] .service-meta-item,
+[data-theme="dark"] .song-lyrics,
+[data-theme="dark"] .form-label,
+[data-theme="dark"] .quiz-option,
+[data-theme="dark"] .team-card-body p,
+[data-theme="dark"] .quiz-feedback,
+[data-theme="dark"] .teams-modal-header p,
+[data-theme="dark"] .gallery-filter-tabs .gallery-filter-btn:not(.active):not(:hover) {
+  color: var(--d-text);
+}
+
+/* Body text: softer */
+[data-theme="dark"] .section-lead,
+[data-theme="dark"] .about-p,
+[data-theme="dark"] .about-highlight-card p,
+[data-theme="dark"] .faith-pillar-card p,
+[data-theme="dark"] .service-desc,
+[data-theme="dark"] .ministry-card-desc,
+[data-theme="dark"] .ministry-card-footer span,
+[data-theme="dark"] .ministry-teams-cta p,
+[data-theme="dark"] .ministry-legend li,
+[data-theme="dark"] .pastor-role,
+[data-theme="dark"] .contact-detail-content p,
+[data-theme="dark"] .contact-detail-content a,
+[data-theme="dark"] .contact-form-card p,
+[data-theme="dark"] .form-checkbox-label,
+[data-theme="dark"] .modal-header p,
+[data-theme="dark"] .history-content p,
+[data-theme="dark"] .team-detail,
+[data-theme="dark"] .team-ministries,
+[data-theme="dark"] .lyrics-size-val,
+[data-theme="dark"] .quiz-intro p,
+[data-theme="dark"] .quiz-result p,
+[data-theme="dark"] .quiz-progress {
+  color: var(--d-muted);
+}
+
+[data-theme="dark"] .contact-detail-content a:hover {
+  color: var(--gold-400);
+}
+
+/* Titles that are not heading tags */
+[data-theme="dark"] .service-time-box,
+[data-theme="dark"] .ministry-learn-more,
+[data-theme="dark"] .team-detail strong,
+[data-theme="dark"] .team-ministries strong,
+[data-theme="dark"] .quiz-feedback strong,
+[data-theme="dark"] .marquee-name,
+[data-theme="dark"] .song-back-btn,
+[data-theme="dark"] .song-lyrics .chorus {
+  color: var(--d-heading);
+}
+
+[data-theme="dark"] .song-back-btn:hover {
+  color: var(--gold-400);
+}
+
+/* Cards and panels */
+[data-theme="dark"] .about-highlight-card {
+  background: var(--d-card);
+}
+
+[data-theme="dark"] .pastor-welcome-card,
+[data-theme="dark"] .faith-pillar-card,
+[data-theme="dark"] .service-card,
+[data-theme="dark"] .ministry-card,
+[data-theme="dark"] .contact-card-box,
+[data-theme="dark"] .contact-form-card,
+[data-theme="dark"] .team-card,
+[data-theme="dark"] .quiz-option,
+[data-theme="dark"] .gallery-filter-tabs .gallery-filter-btn:not(.active):not(:hover) {
+  background: var(--d-card);
+  border-color: var(--d-border);
+}
+
+[data-theme="dark"] .faith-pillar-card:hover,
+[data-theme="dark"] .service-card:hover,
+[data-theme="dark"] .ministry-card:hover {
+  border-color: var(--gold-500);
+}
+
+[data-theme="dark"] .service-time-box {
+  border-bottom-color: var(--d-border);
+}
+
+[data-theme="dark"] .ministry-card-footer {
+  border-top-color: var(--d-border);
+}
+
+[data-theme="dark"] .map-embed-wrapper {
+  border-color: var(--d-border);
+}
+
+/* Google map: invert so it is not a bright white block */
+[data-theme="dark"] .map-embed-wrapper iframe {
+  filter: invert(0.92) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+}
+
+/* Buttons that are navy in light mode */
+[data-theme="dark"] .btn-secondary {
+  background-color: #1b2f52;
+  border-color: #2f4a78;
+}
+
+[data-theme="dark"] .btn-secondary:hover {
+  background-color: #24406e;
+}
+
+/* Pastor signature (was a black shine) */
+[data-theme="dark"] .pastor-signature {
+  background: linear-gradient(115deg,
+      #cfd8e6 0%, #cfd8e6 36%, #b8c4d8 43%, #ffe9a6 50%,
+      #b8c4d8 57%, #cfd8e6 64%, #cfd8e6 100%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Modals (visit, ministry, event, history, motto, members, quiz, lyrics) */
+[data-theme="dark"] .modal-window {
+  background: var(--d-card);
+  border-color: var(--d-border);
+}
+
+[data-theme="dark"] .modal-header {
+  border-bottom-color: var(--d-border);
+}
+
+[data-theme="dark"] .modal-window .modal-close-btn {
+  background: var(--d-card-2);
+  color: var(--d-text);
+}
+
+[data-theme="dark"] .modal-window .modal-close-btn:hover {
+  background: var(--gold-500);
+  color: var(--navy-950);
+}
+
+[data-theme="dark"] .history-item::before {
+  border-color: var(--d-card);
+}
+
+[data-theme="dark"] .song-actions {
+  border-top-color: var(--d-border);
+}
+
+/* History modal closing verses (dark gold on navy was too dim) */
+[data-theme="dark"] .history-closing-ref {
+  color: var(--gold-400);
+}
+
+/* Inline-styled gray labels on the page (e.g. "By Schedule" on ministry cards) */
+[data-theme="dark"] [style*="color: var(--slate-500)"] {
+  color: var(--d-muted) !important;
+}
+
+/* Inline-styled bits inside modals (ministry + event + lyrics modals) */
+[data-theme="dark"] .modal-window [style*="--navy-900"]:not(:hover) {
+  color: var(--d-heading) !important;
+}
+
+[data-theme="dark"] .modal-window [style*="--slate-700"],
+[data-theme="dark"] .modal-window [style*="--slate-600"] {
+  color: var(--d-muted) !important;
+}
+
+[data-theme="dark"] .modal-window [style*="background: var(--cream-100)"] {
+  background: var(--d-card-2) !important;
+}
+
+[data-theme="dark"] .modal-window [style*="--slate-200"] {
+  border-color: var(--d-border) !important;
+}
+
+/* Forms */
+[data-theme="dark"] .form-input,
+[data-theme="dark"] .form-select,
+[data-theme="dark"] .form-textarea {
+  background: var(--d-bg);
+  border-color: var(--d-border);
+  color: var(--d-text);
+}
+
+[data-theme="dark"] .form-input:focus,
+[data-theme="dark"] .form-select:focus,
+[data-theme="dark"] .form-textarea:focus {
+  background: var(--d-card-2);
+  border-color: var(--gold-500);
+}
+
+[data-theme="dark"] .form-input::placeholder,
+[data-theme="dark"] .form-textarea::placeholder {
+  color: #7f8ea8;
+}
+
+[data-theme="dark"] .form-group.has-error .form-input,
+[data-theme="dark"] .form-group.has-error .form-select,
+[data-theme="dark"] .form-group.has-error .form-textarea {
+  background-color: rgba(239, 68, 68, 0.12);
+}
+
+/* Quiz */
+[data-theme="dark"] .quiz-bar {
+  background: var(--d-border);
+}
+
+[data-theme="dark"] .quiz-feedback {
+  background: var(--d-card-2);
+}
+
+[data-theme="dark"] .quiz-option:hover:not(:disabled) {
+  background: var(--d-card-2);
+  border-color: var(--gold-500);
+}
+
+[data-theme="dark"] .quiz-option.correct {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: var(--success);
+}
+
+[data-theme="dark"] .quiz-option.wrong {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: var(--error);
+}

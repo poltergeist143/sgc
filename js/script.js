@@ -287,6 +287,37 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
   /* ==========================================================================
+   6b. DARK / LIGHT MODE TOGGLE (moon <-> sun, remembered between visits)
+   ========================================================================== */
+  const themeToggle = document.getElementById('themeToggle');
+  if (themeToggle) {
+    const THEME_KEY = 'sgc_theme';
+    const rootEl = document.documentElement;
+    const themeIcon = themeToggle.querySelector('i');
+
+    const applyTheme = (dark) => {
+      if (dark) {
+        rootEl.setAttribute('data-theme', 'dark');
+      } else {
+        rootEl.removeAttribute('data-theme');
+      }
+      if (themeIcon) themeIcon.className = dark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+      const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+      themeToggle.setAttribute('aria-label', label);
+      themeToggle.setAttribute('aria-pressed', String(dark));
+      themeToggle.title = label;
+    };
+
+    // The head script already set data-theme from the saved choice; sync the button to it
+    applyTheme(rootEl.getAttribute('data-theme') === 'dark');
+
+    themeToggle.addEventListener('click', () => {
+      const goDark = rootEl.getAttribute('data-theme') !== 'dark';
+      applyTheme(goDark);
+      try { localStorage.setItem(THEME_KEY, goDark ? 'dark' : 'light'); } catch (e) { }
+    });
+  }
+  /* ==========================================================================
      7. BACK TO TOP BUTTON
      ========================================================================== */
   const backToTopBtn = document.getElementById('backToTop');
