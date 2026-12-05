@@ -1944,7 +1944,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const MEMBER_MINISTRIES = {
     'Shiloh Tatoy': [],
     'Lorimer Nuena': [],
-    'Ivy Mae Cabaral': [],
+    'Ivy Mae Cabaral': ['lol'],
     'Norman Vincent Digamos': ['worship', 'lol'],
     'Noemi Gomez': [],
     'Liezl Tatoy': [],
