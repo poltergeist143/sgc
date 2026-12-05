@@ -18,14 +18,25 @@
       }
     })();
   </script>
-  <!-- Apply saved dark mode before the page paints (prevents a light flash) -->
+  <!-- Theme before first paint (prevents a light/dark flash).
+     Default by the visitor's local time: light 6:00 AM - 6:00 PM, dark 6:01 PM - 5:59 AM.
+     A manual moon/sun choice is kept only until the next 6 AM / 6 PM switch. -->
   <script>
     (function () {
+      var d = new Date(), mins = d.getHours() * 60 + d.getMinutes();
+      var isDay = mins >= 360 && mins <= 1080;
+      // Unique id of this day/night stretch, e.g. "day:2026-12-06" or "night:2026-12-06"
+      // (the night after 6 PM on the 6th runs until 6 AM on the 7th and keeps the 6th's date)
+      var s = new Date(d.getTime() - 6 * 3600000);
+      var period = (isDay ? 'day:' : 'night:') + s.getFullYear() + '-' + (s.getMonth() + 1) + '-' + s.getDate();
+      var theme = isDay ? 'light' : 'dark';
       try {
-        if (localStorage.getItem('sgc_theme') === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
+        var saved = localStorage.getItem('sgc_theme');
+        if ((saved === 'dark' || saved === 'light') && localStorage.getItem('sgc_theme_period') === period) {
+          theme = saved;
         }
       } catch (e) { }
+      if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     })();
   </script>
 
@@ -49,7 +60,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=2061">
+  <link rel="stylesheet" href="css/style.css?v=2062">
   <!-- block google from accessing my images -->
   <meta name="robots" content="noimageindex">
 </head>
@@ -1673,7 +1684,7 @@
             </button>
           </form>
           <div style="font-size: 0.78rem; color: var(--slate-400);">No spam. Unsubscribe at any time.</div>
-          <div class="text-golden version-number">Version 2.06.1</div>
+          <div class="text-golden version-number">Version 2.06.2</div>
         </div>
       </div>
 
@@ -2526,12 +2537,12 @@
   <!-- Main JavaScript File -->
   <script src="js/songs.js"></script>
   <script src="js/announcements.js"></script>
-  <script src="js/quiz.js?v=2061"></script>
-  <script src="js/script.js?v=2061"></script>
+  <script src="js/quiz.js?v=2062"></script>
+  <script src="js/script.js?v=2062"></script>
   <!-- hCaptcha for the Contact form (Web3Forms free plan, no keys needed) -->
   <script src="https://web3forms.com/client/script.js" async defer></script>
 
-  <!-- Version 2.06.1 series November 2026 -->
+  <!-- Version 2.06.2 series November 2026 -->
 </body>
 
 </html>

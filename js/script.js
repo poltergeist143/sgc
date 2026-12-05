@@ -287,13 +287,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
   /* ==========================================================================
-   6b. DARK / LIGHT MODE TOGGLE (moon <-> sun, remembered between visits)
+   6b. DARK / LIGHT MODE TOGGLE (moon <-> sun; default follows the time of day)
    ========================================================================== */
   const themeToggle = document.getElementById('themeToggle');
   if (themeToggle) {
     const THEME_KEY = 'sgc_theme';
+    const PERIOD_KEY = 'sgc_theme_period';
     const rootEl = document.documentElement;
     const themeIcon = themeToggle.querySelector('i');
+
+    // Schedule (visitor's local time): light 6:00 AM - 6:00 PM, dark 6:01 PM - 5:59 AM
+    // Returns a unique id for the current day/night stretch, e.g. "day:2026-12-06" or "night:2026-12-06"
+    // (the night after 6 PM on the 6th runs until 6 AM on the 7th and keeps the 6th's date)
+    const getPeriod = () => {
+      const d = new Date();
+      const mins = d.getHours() * 60 + d.getMinutes();
+      const isDay = mins >= 360 && mins <= 1080;
+      const s = new Date(d.getTime() - 6 * 3600000);
+      return (isDay ? 'day:' : 'night:') + s.getFullYear() + '-' + (s.getMonth() + 1) + '-' + s.getDate();
+    };
 
     const applyTheme = (dark) => {
       if (dark) {
@@ -308,14 +320,28 @@ document.addEventListener('DOMContentLoaded', () => {
       themeToggle.title = label;
     };
 
-    // The head script already set data-theme from the saved choice; sync the button to it
+    // The head script already picked the theme before paint; sync the button to it
     applyTheme(rootEl.getAttribute('data-theme') === 'dark');
 
+    // Manual choice: kept only until the next 6 AM / 6 PM switch, then the schedule takes over
     themeToggle.addEventListener('click', () => {
       const goDark = rootEl.getAttribute('data-theme') !== 'dark';
       applyTheme(goDark);
-      try { localStorage.setItem(THEME_KEY, goDark ? 'dark' : 'light'); } catch (e) { }
+      try {
+        localStorage.setItem(THEME_KEY, goDark ? 'dark' : 'light');
+        localStorage.setItem(PERIOD_KEY, getPeriod());
+      } catch (e) { }
     });
+
+    // If the page stays open across 6:00 AM / 6:01 PM, follow the schedule automatically
+    let lastPeriod = getPeriod();
+    setInterval(() => {
+      const p = getPeriod();
+      if (p === lastPeriod) return;
+      lastPeriod = p;
+      try { localStorage.removeItem(THEME_KEY); localStorage.removeItem(PERIOD_KEY); } catch (e) { }
+      applyTheme(p.indexOf('night') === 0);
+    }, 15000);
   }
   /* ==========================================================================
      7. BACK TO TOP BUTTON
