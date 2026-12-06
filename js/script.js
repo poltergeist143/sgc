@@ -151,6 +151,32 @@ document.addEventListener('DOMContentLoaded', () => {
       if (variant !== 'reveal-on-scroll') el.classList.add(variant);
     });
   });
+  // Replace the observer section in script.js with this:
+
+  const verse = '"For by grace are ye saved through faith; and that not of yourselves: it is the gift of God:"';
+  const words = verse.split(' ').map((w, i) => `<span class="word" style="transition-delay:${i * 40}ms">${w}</span>`).join(' ');
+  const el = document.getElementById('revelationVerse');
+  if (el) el.innerHTML = words;
+
+  const verseCard = el?.closest('.hero-verse-card');
+  if (verseCard) {
+    const wordElements = () => verseCard.querySelectorAll('.word');
+
+    const reset = () => wordElements().forEach(w => w.classList.remove('revealed'));
+    const reveal = () => wordElements().forEach(w => w.classList.add('revealed'));
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          reveal(); // entering viewport → animate in
+        } else {
+          reset();  // leaving viewport → reset for next time
+        }
+      });
+    }, { threshold: 0.6 }); // adjust threshold if needed (0.6 = 60% visible)
+
+    observer.observe(verseCard);
+  }
 
   // Stagger siblings: 0 / 120 / 240 ms, repeating every 3 so later rows don't wait long
   const revealElements = Array.from(document.querySelectorAll('.reveal-on-scroll'));

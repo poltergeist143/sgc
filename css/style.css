@@ -6682,3 +6682,25 @@ body {
     display: none;
   }
 }
+
+/* Add to style.css */
+.hero-verse-text {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.15rem, 2.5vw, 1.6rem);
+  line-height: 1.8;
+  color: var(--cream-50);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  min-height: 3.5em;
+  /* reserve space */
+}
+
+.hero-verse-text .word {
+  opacity: 0;
+  transform: translateY(0.3em);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.hero-verse-text .word.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
