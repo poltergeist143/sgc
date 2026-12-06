@@ -60,7 +60,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=2062">
+  <link rel="stylesheet" href="css/style.css?v=2064">
   <!-- block google from accessing my images -->
   <meta name="robots" content="noimageindex">
 </head>
@@ -236,6 +236,11 @@
           <i class="fa-solid fa-bullhorn text-gold"></i>
           <span style="color: var(--gold-300); font-weight: 600;">Announcements</span>
         </span>
+
+        <button type="button" class="top-bar-item top-bar-action open-bible-btn" aria-label="Open Holy Bible Reader">
+          <i class="fa-solid fa-book-open text-gold"></i>
+          <span>Holy Bible</span>
+        </button>
       </div>
       <div class="top-bar-socials">
         <span>Connect:</span>
@@ -279,6 +284,9 @@
         <!-- Mobile Drawer CTA Button -->
         <button class="btn btn-primary btn-sm mobile-only-btn open-songs-btn">
           <i class="fa-solid fa-music"></i> Church Songs
+        </button>
+        <button type="button" class="btn btn-outline-gold btn-sm mobile-only-btn open-bible-btn">
+          <i class="fa-solid fa-book-open"></i> Read Holy Bible
         </button>
       </nav>
 
@@ -1694,7 +1702,7 @@
             </button>
           </form>
           <div style="font-size: 0.78rem; color: var(--slate-400);">No spam. Unsubscribe at any time.</div>
-          <div class="text-golden version-number">Version 2.06.3</div>
+          <div class="text-golden version-number">Version 2.06.4</div>
         </div>
       </div>
 
@@ -2528,6 +2536,113 @@
     </div>
   </div>
 
+  <!-- HOLY BIBLE READER MODAL (HelloAO Free Use Bible API) -->
+  <div class="modal-backdrop" id="bibleModal" role="dialog" aria-modal="true" aria-labelledby="bibleModalTitle">
+    <div class="modal-window bible-modal-window">
+      <button class="modal-close-btn" id="bibleModalClose" aria-label="Close Bible reader">&times;</button>
+
+      <div class="bible-modal-head">
+        <div class="bible-head-top">
+          <div>
+            <div class="modal-eyebrow">The Holy Scriptures &bull; Complete Bible</div>
+            <h3 id="bibleModalTitle">Genesis 1</h3>
+          </div>
+          <span class="bible-translation-badge" id="bibleTransBadge">KJV</span>
+        </div>
+
+        <!-- Translation, Book, Chapter Selectors & Quick Jump -->
+        <div class="bible-controls-grid">
+          <div class="bible-select-wrap">
+            <label for="bibleTranslation" class="sr-only">Bible Translation</label>
+            <select id="bibleTranslation" class="bible-select" aria-label="Bible Translation"></select>
+          </div>
+          <div class="bible-select-wrap">
+            <label for="bibleBook" class="sr-only">Bible Book</label>
+            <select id="bibleBook" class="bible-select" aria-label="Bible Book"></select>
+          </div>
+          <div class="bible-select-wrap bible-chapter-wrap">
+            <label for="bibleChapter" class="sr-only">Bible Chapter</label>
+            <select id="bibleChapter" class="bible-select" aria-label="Bible Chapter"></select>
+          </div>
+          <form class="bible-jump-form" id="bibleJumpForm" autocomplete="off">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="bibleJumpInput" class="bible-jump-input" placeholder="Jump (e.g. John 3:16, Ps 23)"
+              aria-label="Jump to Bible reference">
+          </form>
+        </div>
+
+        <!-- Reading Tools & Chapter Navigation -->
+        <div class="bible-toolbar">
+          <div class="bible-nav-btns">
+            <button type="button" class="bible-tool-btn" id="biblePrevBtn" aria-label="Previous chapter">
+              <i class="fa-solid fa-chevron-left"></i> <span>Prev</span>
+            </button>
+            <button type="button" class="bible-tool-btn" id="bibleNextBtn" aria-label="Next chapter">
+              <span>Next</span> <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+
+          <div class="bible-util-btns">
+            <button type="button" class="bible-tool-btn" id="bibleAudioToggle" style="display:none;"
+              aria-label="Listen to chapter audio" aria-expanded="false">
+              <i class="fa-solid fa-headphones"></i> <span>Audio</span>
+            </button>
+            <button type="button" class="bible-tool-btn" id="bibleCopyChapterBtn" aria-label="Copy chapter text">
+              <i class="fa-regular fa-copy"></i> <span>Copy</span>
+            </button>
+            <div class="lyrics-size-bar bible-size-bar" role="group" aria-label="Bible text size">
+              <button type="button" class="lyrics-size-btn" id="bibleSmaller"
+                aria-label="Smaller text">A&minus;</button>
+              <span class="lyrics-size-val" id="bibleSizeVal">100%</span>
+              <button type="button" class="lyrics-size-btn" id="bibleLarger" aria-label="Larger text">A+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Audio Bar (shown when chapter audio exists & toggled) -->
+        <div class="bible-audio-bar" id="bibleAudioBar" style="display:none;">
+          <select id="bibleAudioNarrator" class="bible-audio-select" aria-label="Audio narrator"
+            style="display:none;"></select>
+          <audio id="bibleAudioPlayer" controls preload="none"></audio>
+        </div>
+      </div>
+
+      <!-- Selected Verse Action Pill (shown when user clicks a verse) -->
+      <div class="bible-verse-bar" id="bibleVerseBar" style="display:none;">
+        <span class="bible-verse-bar-ref" id="bibleSelectedRef"></span>
+        <div class="bible-verse-bar-actions">
+          <button type="button" class="bible-tool-btn" id="bibleCopyVerseBtn">
+            <i class="fa-regular fa-copy"></i> Copy Verse
+          </button>
+          <button type="button" class="bible-tool-btn" id="bibleClearVerseBtn" aria-label="Clear selection">
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Scripture Reading Pane -->
+      <div class="bible-body" id="bibleBody" tabindex="0">
+        <div class="bible-loading" id="bibleLoading">
+          <div class="splash-spinner"></div>
+          <p>Loading Scripture...</p>
+        </div>
+      </div>
+
+      <!-- Bottom Chapter Footer -->
+      <div class="bible-modal-foot">
+        <button type="button" class="bible-tool-btn" id="bibleFootPrevBtn">
+          <i class="fa-solid fa-arrow-left"></i> <span id="bibleFootPrevLabel">Previous</span>
+        </button>
+        <span class="bible-api-credit">
+          Powered by <a href="https://bible.helloao.org" target="_blank" rel="noopener noreferrer">HelloAO Bible API</a>
+        </span>
+        <button type="button" class="bible-tool-btn" id="bibleFootNextBtn">
+          <span id="bibleFootNextLabel">Next</span> <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
 
 
   <!-- ==========================================================================
@@ -2547,12 +2662,13 @@
   <!-- Main JavaScript File -->
   <script src="js/songs.js"></script>
   <script src="js/announcements.js"></script>
-  <script src="js/quiz.js?v=2062"></script>
-  <script src="js/script.js?v=2062"></script>
+  <script src="js/quiz.js?v=2064"></script>
+  <script src="js/script.js?v=2064"></script>
+  <script src="js/bible.js?v=2064"></script>
   <!-- hCaptcha for the Contact form (Web3Forms free plan, no keys needed) -->
   <script src="https://web3forms.com/client/script.js" async defer></script>
 
-  <!-- Version 2.06.3 series November 2026 -->
+  <!-- Version 2.06.4 series November 2026 -->
 </body>
 
 </html>
