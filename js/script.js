@@ -2737,7 +2737,12 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       const s = shelfList[c];
       listEl.querySelector('.shelf-now').textContent = s ? `${s.title} \u2014 ${s.writer}` : '';
-      listEl.querySelector('.shelf-range').value = c;
+      const range = listEl.querySelector('.shelf-range');
+      if (range) {
+        range.value = c;
+        const pct = shelfList.length > 1 ? (c / (shelfList.length - 1)) * 100 : 0;
+        range.style.setProperty('--pct', `${pct}%`);
+      }
     };
     const go = (v) => { idx = clampIdx(Math.round(v)); paint(); };
 
@@ -2847,7 +2852,7 @@ document.addEventListener('DOMContentLoaded', () => {
       busy = true;
       try {
         const d = caseEl.querySelector('.disc');
-        const roll = d.animate([{ transform: 'none' }, { transform: 'translateX(60%) rotate(300deg)' }],
+        const roll = d.animate([{ transform: 'translateZ(-2px)' }, { transform: 'translateZ(-2px) translateX(60%) rotate(300deg)' }],
           { duration: 480, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
         await roll.finished;
         const r = d.getBoundingClientRect();
