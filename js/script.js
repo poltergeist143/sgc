@@ -1287,6 +1287,19 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/^[“"\s]+|[”"\s]+$/g, '')
       .trim();
   };
+  // The splash must never scroll: shrink the verse until the whole card fits the screen.
+  // shortcut: 11px floor, below that the CSS height breakpoints are what keep tiny screens fitting.
+  const fitSplash = () => {
+    const card = splashScreen && splashScreen.querySelector('.splash-card');
+    if (!card || !splashVerseText) return;
+    splashVerseText.style.fontSize = '';
+    let px = parseFloat(getComputedStyle(splashVerseText).fontSize);
+    while (px > 11 && card.getBoundingClientRect().height > splashScreen.clientHeight - 24) {
+      px -= 1;
+      splashVerseText.style.fontSize = px + 'px';
+    }
+  };
+  window.addEventListener('resize', fitSplash);
 
   // Render verse onto splash card with smooth entrance animation
   const renderVerse = (verse) => {
@@ -1311,9 +1324,12 @@ document.addEventListener('DOMContentLoaded', () => {
       requestAnimationFrame(() => {
         splashScriptureContent.style.opacity = '1';
         splashScriptureContent.style.transform = 'translateY(0)';
+        fitSplash();
       });
     }
   };
+
+
 
   // Helper to fetch KJV text for a given scripture reference from Bible API
   const fetchKjvByReference = async (ref, signal) => {
@@ -1712,6 +1728,7 @@ document.addEventListener('DOMContentLoaded', () => {
     splashScreen.classList.remove('hidden');
     splashScreen.classList.add('show-forced');
     document.body.classList.add('splash-active');
+    fitSplash();
 
     if (!currentVerse.text) {
       fetchBibleVerse('daily');
