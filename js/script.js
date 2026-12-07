@@ -2721,32 +2721,94 @@ document.addEventListener('DOMContentLoaded', () => {
     smallerBtn.addEventListener('click', () => { if (sizeIndex > 0) { sizeIndex--; applySize(); } });
     largerBtn.addEventListener('click', () => { if (sizeIndex < SIZE_STEPS.length - 1) { sizeIndex++; applySize(); } });
     applySize();
+    /* ---------- 3D shelf ---------- */
+    const NOMOTION = matchMedia('(prefers-reduced-motion: reduce)');
+    let shelfList = [], idx = 0, busy = false, moved = false, drag = null, wheelAt = 0;
+    const clampIdx = (v) => Math.max(0, Math.min(shelfList.length - 1, v));
+    const paint = (dragging) => {
+      const p = listEl.querySelector('.platter');
+      if (!p) return;
+      p.classList.toggle('dragging', !!dragging);
+      p.style.setProperty('--idx', idx);
+      const c = Math.round(idx);
+      p.querySelectorAll('.case').forEach((el, i) => {
+        el.style.visibility = Math.abs(i - idx) > 7 ? 'hidden' : '';
+        el.classList.toggle('is-front', i === c);
+      });
+      const s = shelfList[c];
+      listEl.querySelector('.shelf-now').textContent = s ? `${s.title} \u2014 ${s.writer}` : '';
+      listEl.querySelector('.shelf-range').value = c;
+    };
+    const go = (v) => { idx = clampIdx(Math.round(v)); paint(); };
+
+    /* the "dive": a big disc whose centre hole grows until it is the whole screen */
+    const diveEl = document.createElement('div');
+    diveEl.className = 'disc dive-disc';
+    document.body.appendChild(diveEl);
+    const SC = [1.5, 5, 18, 60, 110];   // geometric steps feel like falling in
+    const diveFrames = (dx, dy, s0) => [
+      { transform: `translate(${dx}px,${dy}px) scale(${s0}) rotate(0deg)`, offset: 0 },
+      ...SC.map((k, n) => ({ transform: `translate(0,0) scale(${k}) rotate(${(n + 1) * 110}deg)`, offset: [.35, .5, .65, .8, 1][n] }))
+    ];
+    const canAnimate = () => !NOMOTION.matches && !!diveEl.animate;
+
     /* ---------- list ---------- */
-    const renderList = () => {
+    const getList = () => {
       const q = searchEl.value.trim().toLowerCase();
-      const list = SONGS
+      return SONGS
         .filter(s => (songLang === 'all' || s.language === songLang) &&
           (!q || [s.title, s.writer, lyricsText(s)].join(' ').toLowerCase().includes(q)))
         .sort((a, b) => a.title.localeCompare(b.title));
+    };
+    const renderList = () => {
+      const list = getList();
 
-      listEl.innerHTML = list.map(s => `
-      <button type="button" class="song-row" data-id="${s.id}">
-          <span class="song-row-main">
-          <span class="song-row-title">${esc(s.title)}</span>
-          <span class="song-row-writer">${esc(s.writer)}</span>
-        </span>
-        <span class="song-lang-badge">${langLabel(s.language)}</span>
-      </button>`).join('');
+      shelfList = list;
+      listEl.classList.add('is-shelf');
+      idx = Math.max(0, list.findIndex(s => currentSong && s.id === currentSong.id));
+      listEl.innerHTML = list.length ? `
+        <div class="shelf" tabindex="0" role="group" aria-label="Song shelf. Use arrow keys to browse, Enter to open.">
+          <div class="platter enter">${list.map((s, i) => `
+            <button type="button" class="case" data-id="${s.id}" data-i="${i}" tabindex="-1" style="--i:${i}" aria-label="${esc(s.title)}">
+              <span class="disc"></span>
+              <span class="sleeve">
+                <span class="case-lang">${langLabel(s.language)}</span>
+                <span class="case-title">${esc(s.title)}</span>
+                <span class="case-writer">${esc(s.writer)}</span>
+              </span>
+            </button>`).join('')}</div>
+        </div>
+        <div class="shelf-now" aria-live="polite"></div>
+        <div class="shelf-bar">
+          <button type="button" class="shelf-step" data-step="-1" aria-label="Previous song">&lsaquo;</button>
+          <input type="range" class="shelf-range" min="0" max="${list.length - 1}" value="${idx}" aria-label="Scrub through songs">
+          <button type="button" class="shelf-step" data-step="1" aria-label="Next song">&rsaquo;</button>
+        </div>` : '';
+      paint();
 
       emptyEl.style.display = list.length ? 'none' : 'block';
       countEl.textContent = `${list.length} song${list.length === 1 ? '' : 's'}`;
     };
 
     /* ---------- open / close ---------- */
-    const showList = () => {
+    const swapOut = () => {
       lyricsModal.classList.remove('active');
       songsModal.classList.add('active');
       document.body.style.overflow = 'hidden';
+      listEl.querySelectorAll('.disc').forEach(d => { d.style.visibility = ''; });
+    };
+
+    const showList = async () => {
+      if (busy) return;
+      if (!lyricsModal.classList.contains('active') || !canAnimate()) return swapOut();
+      busy = true;
+      diveEl.style.display = 'block';
+      swapOut();   // the growing hole hides the crossfade, then the disc shrinks away
+      const fr = diveFrames(0, 0, 1).reverse().map((f, n, a) => ({ ...f, offset: 1 - f.offset }));
+      fr.push({ transform: 'translate(0,0) scale(1) rotate(-110deg)', opacity: 0, offset: 1 });
+      try { await diveEl.animate(fr, { duration: 900, easing: 'linear' }).finished; } catch (e) { }
+      diveEl.style.display = 'none';
+      busy = false;
     };
 
     const closeAllSongs = () => {
@@ -2755,9 +2817,16 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.style.overflow = '';
     };
 
-    const openLyrics = (id) => {
+    const swapIn = () => {
+      songsModal.classList.remove('active');   // swap modals, keep page scroll locked
+      lyricsModal.classList.add('active');
+      lyricsModal.querySelector('.modal-window').scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+    };
+
+    const openLyrics = async (id, caseEl) => {
       const s = SONGS.find(x => String(x.id) === String(id));
-      if (!s) return;
+      if (!s || busy) return;
       currentSong = s;
 
       document.getElementById('lyricsMeta').textContent = langLabel(s.language);
@@ -2774,10 +2843,24 @@ document.addEventListener('DOMContentLoaded', () => {
       linkEl.style.display = s.link ? 'inline-flex' : 'none';
       if (s.link) linkEl.href = s.link;
 
-      songsModal.classList.remove('active');   // swap modals, keep page scroll locked
-      lyricsModal.classList.add('active');
-      lyricsModal.querySelector('.modal-window').scrollTop = 0;
-      document.body.style.overflow = 'hidden';
+      if (!caseEl || !canAnimate()) return swapIn();
+      busy = true;
+      try {
+        const d = caseEl.querySelector('.disc');
+        const roll = d.animate([{ transform: 'none' }, { transform: 'translateX(60%) rotate(300deg)' }],
+          { duration: 480, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+        await roll.finished;
+        const r = d.getBoundingClientRect();
+        d.style.visibility = 'hidden';
+        roll.cancel();
+        diveEl.style.display = 'block';
+        const dive = diveEl.animate(diveFrames(r.left + r.width / 2 - innerWidth / 2, r.top + r.height / 2 - innerHeight / 2, r.width / 220),
+          { duration: 1300, easing: 'linear' });
+        setTimeout(swapIn, 650);   // lyrics are waiting behind the hole
+        await dive.finished;
+      } catch (e) { swapIn(); }
+      diveEl.style.display = 'none';
+      busy = false;
     };
 
     document.querySelectorAll('.open-songs-btn').forEach(btn => {
@@ -2790,8 +2873,46 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     listEl.addEventListener('click', (e) => {
-      const row = e.target.closest('.song-row');
-      if (row) openLyrics(row.dataset.id);
+      const step = e.target.closest('.shelf-step');
+      if (step) return go(idx + Number(step.dataset.step));
+      const c = e.target.closest('.case');
+      if (!c || moved) return;
+      if (Number(c.dataset.i) !== Math.round(idx)) go(Number(c.dataset.i));
+      else openLyrics(c.dataset.id, c);
+    });
+    listEl.addEventListener('input', (e) => { if (e.target.matches('.shelf-range')) go(Number(e.target.value)); });
+    listEl.addEventListener('pointerdown', (e) => {
+      if (!e.target.closest('.shelf')) return;
+      moved = false;
+      drag = { x: e.clientX, i: idx };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 6) moved = true;
+      if (moved) { idx = clampIdx(drag.i - dx / 80); paint(true); }
+    });
+    window.addEventListener('pointerup', () => {
+      if (drag && moved) go(idx);
+      drag = null;
+    });
+    listEl.addEventListener('wheel', (e) => {
+      if (!e.target.closest('.shelf')) return;
+      e.preventDefault();
+      if (Date.now() - wheelAt < 110) return;
+      wheelAt = Date.now();
+      go(idx + Math.sign(Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY));
+    }, { passive: false });
+    listEl.addEventListener('keydown', (e) => {
+      if (!e.target.matches('.shelf')) return;
+      const k = e.key;
+      if (k === 'ArrowLeft' || k === 'ArrowUp') go(idx - 1);
+      else if (k === 'ArrowRight' || k === 'ArrowDown') go(idx + 1);
+      else if (k === 'Home') go(0);
+      else if (k === 'End') go(shelfList.length - 1);
+      else if (k === 'Enter' || k === ' ') { const c = listEl.querySelectorAll('.case')[Math.round(idx)]; if (c) openLyrics(c.dataset.id, c); }
+      else return;
+      e.preventDefault();
     });
 
     document.getElementById('songsModalClose').addEventListener('click', closeAllSongs);
@@ -2807,12 +2928,22 @@ document.addEventListener('DOMContentLoaded', () => {
       else if (songsModal.classList.contains('active')) closeAllSongs();
     });
 
-    searchEl.addEventListener('input', renderList);
+    // songs that no longer match fade out first, then the shelf is rebuilt and fades in
+    let fadeT;
+    const refresh = () => {
+      clearTimeout(fadeT);
+      const ids = new Set(getList().map(s => String(s.id)));
+      const gone = [...listEl.querySelectorAll('.case')].filter(c => !ids.has(c.dataset.id));
+      gone.forEach(c => c.classList.add('fade-out'));
+      if (!gone.length || NOMOTION.matches) return renderList();
+      fadeT = setTimeout(renderList, 320);
+    };
+    searchEl.addEventListener('input', refresh);
     filterBtns.forEach(btn => btn.addEventListener('click', () => {
       filterBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       songLang = btn.dataset.lang;
-      renderList();
+      refresh();
     }));
 
     /* ---------- downloads ---------- */

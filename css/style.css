@@ -4149,6 +4149,223 @@ img {
   }
 }
 
+/* 3D SONG SHELF (disc cases on a turning platter) */
+.songs-modal-window {
+  max-width: 980px;
+}
+
+.songs-list.is-shelf {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #1d2a4a 0%, #0b1226 70%);
+}
+
+.shelf {
+  container-type: size;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  perspective: 1100px;
+  overflow: hidden;
+  outline: none;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+
+.songs-list.is-shelf {
+  display: flex;
+  flex-direction: column;
+}
+
+.shelf:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--gold-500);
+}
+
+.platter {
+  --cw: clamp(96px, 54cqh, 190px);
+  --step: 15deg;
+  --R: calc((var(--cw) + 16px) / (2 * sin(7.5deg)));
+  position: absolute;
+  left: 50%;
+  top: 37%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--R) * -1)) rotateX(-4deg) rotateY(calc(var(--idx, 0) * -1 * var(--step)));
+  transition: transform .55s cubic-bezier(.2, .8, .2, 1);
+}
+
+.platter.dragging {
+  transition: none;
+}
+
+.platter::before {
+  content: "";
+  position: absolute;
+  width: calc(2 * var(--R) + var(--cw));
+  height: calc(2 * var(--R) + var(--cw));
+  left: calc(var(--R) * -1 - var(--cw) / 2);
+  top: calc(var(--cw) / 2 - var(--R) - var(--cw) / 2);
+  border-radius: 50%;
+  transform: rotateX(90deg);
+  background: repeating-conic-gradient(rgba(255, 255, 255, .09) 0 1.5deg, transparent 1.5deg 7.5deg), radial-gradient(circle, #101a35 0 70%, #26345d 71%, #0b1226 74%);
+}
+
+.case {
+  position: absolute;
+  width: var(--cw);
+  height: var(--cw);
+  left: calc(var(--cw) / -2);
+  top: calc(var(--cw) / -2);
+  padding: 0;
+  background: none;
+  border: 0;
+  transform: rotateY(calc(var(--i) * var(--step))) translateZ(var(--R));
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+.sleeve {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: .25rem;
+  padding: .9rem;
+  text-align: left;
+  color: #f7e7a8;
+  background: linear-gradient(155deg, #26376a, #101a3a 70%);
+  border: 1px solid rgba(212, 175, 55, .45);
+  border-radius: 6px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .45), inset 0 0 0 5px rgba(255, 255, 255, .04);
+  opacity: .72;
+  transition: opacity .3s;
+}
+
+.case.is-front .sleeve {
+  opacity: 1;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .55), 0 0 0 2px var(--gold-500);
+}
+
+.case-lang {
+  position: absolute;
+  top: .8rem;
+  left: .9rem;
+  font-size: .62rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold-500);
+}
+
+.case-title {
+  font-family: 'Playfair Display', serif;
+  font-size: calc(var(--cw) * .085);
+  line-height: 1.2;
+  font-weight: 700;
+  color: #fff;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.case-writer {
+  font-size: .72rem;
+  opacity: .8;
+}
+
+.disc {
+  position: absolute;
+  z-index: 1;
+  right: -16%;
+  top: 8%;
+  width: 84%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, rgba(0, 0, 0, .08) 0 1px, transparent 1px 3px),
+    conic-gradient(#e8ecf7, #8fa0c8, #f1d98a, #b9c6e6, #e8c9f0, #9fd3e0, #e8ecf7);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 7%, #000 7.4%);
+  mask: radial-gradient(circle closest-side, transparent 7%, #000 7.4%);
+}
+
+.dive-disc {
+  display: none;
+  position: fixed;
+  z-index: 2700;
+  left: 50%;
+  top: 50%;
+  right: auto;
+  width: 220px;
+  height: 220px;
+  margin: -110px 0 0 -110px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.case.fade-out {
+  opacity: 0;
+  transition: opacity .3s ease;
+  pointer-events: none;
+}
+
+.platter.enter .case {
+  animation: caseIn .45s ease backwards;
+}
+
+@keyframes caseIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.shelf-now {
+  flex-shrink: 0;
+  text-align: center;
+  color: #f7e7a8;
+  font-family: 'Playfair Display', serif;
+  padding: .4rem 1rem;
+  min-height: 2rem;
+}
+
+.shelf-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .3rem 1.5rem 1.2rem;
+}
+
+.shelf-range {
+  flex: 1;
+  accent-color: var(--gold-500);
+}
+
+.shelf-step {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, .6);
+  background: rgba(255, 255, 255, .06);
+  color: #f7e7a8;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .platter {
+    --cw: clamp(96px, 54cqh, 150px);
+  }
+
+  .shelf-bar {
+    padding: .3rem 1rem 1rem;
+  }
+}
+
 /* ==========================================================================
    HERO TITLE - DIAGONAL SHINE LOOP
    ========================================================================== */
