@@ -3145,6 +3145,37 @@ document.addEventListener('DOMContentLoaded', () => {
     renderList();
   }
 
+  // 1. Add your image paths here
+  // Landscape images for desktop
+  const desktopImages = [
+    "images/wallpaper/pc/wall1.jpg",
+    "images/wallpaper/pc/wall2.jpg",
+    "images/wallpaper/pc/wall3.jpg",
+    "images/wallpaper/pc/wall4.jpg",
+  ];
+
+  // Portrait images for mobile
+  const mobileImages = [
+    "images/wallpaper/cp/black.jpg",
+    "images/wallpaper/cp/black2.jpg",
+    "images/wallpaper/cp/gray.jpg",
+    "images/wallpaper/cp/crown.jpg",
+    "images/wallpaper/cp/crown2.jpg",
+    "images/wallpaper/cp/blue.jpg",
+    "images/wallpaper/cp/blue2.jpg",
+    "images/wallpaper/cp/blue3.jpg",
+  ];
+
+  // Check if screen width is 768px or smaller (mobile/tablet)
+  const isMobilePC = window.innerWidth <= 768;
+  const activeList = isMobilePC ? mobileImages : desktopImages;
+
+  // Pick a random image from the chosen list
+  const randomImage = activeList[Math.floor(Math.random() * activeList.length)];
+
+  // 3. Apply the darkened image to the container
+  const heroElement = document.getElementById("splash-bg");
+  heroElement.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('${randomImage}')`;
 
 
 });

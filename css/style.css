@@ -2828,6 +2828,10 @@ body.splash-active {
   transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+#splash-bg {
+  background-size: 100% 100%;
+}
+
 /* Church Brand Header */
 .splash-brand {
   display: flex;
