@@ -30,14 +30,12 @@ const SONGS = [
     {
         id: 3, language: 'english', title: 'Worthy of Worship', writer: 'Terry York, 1988', link: '',
         lyrics: [
-            { text: "On a hill far away\n Stood an old rugged cross,\n The emblem of suff'ring and shame\n And I love that old cross\n where the dearest and best\n For a world of lost sinners was slain." },
-            { text: "So I'll cherish the old rugged cross,\n till my trophies at last I lay down;\n I will cling to the old rugged cross\n And Exchange it someday for a crown.", chorus: true },
-            { text: "Oh, that old rugged cross,\n So Despised by the world, \n Has a wondrous attraction for me; \n For the dear lamb of God\n Left his Glory above\n to bear it to dark calvary." },
-            { text: "So I'll cherish the old rugged cross,\n till my trophies at last I lay down;\n I will cling to the old rugged cross\n And Exchange it someday for a crown.", chorus: true },
-            { text: "In that old rugged cross, \n Stained with blood so divine, \n A wondrous beauty I see \n For 'twas on that old cross Jesus\n Suffered and died, to pardon and sanctify me." },
-            { text: "So I'll cherish the old rugged cross,\n till my trophies at last I lay down;\n I will cling to the old rugged cross\n And Exchange it someday for a crown.", chorus: true },
-            { text: "To the old rugged cross \n I will ever be true; \n Its shame and reproach gladly bear; \n Then He'll call me some day \n To my home far away, \n Where His glory forever I'll share." },
-            { text: "So I'll cherish the old rugged cross,\n till my trophies at last I lay down;\n I will cling to the old rugged cross\n And Exchange it someday for a crown.", chorus: true },
+            { text: "Worthy of worship worthy of praise\nWorthy of honor and glory\nWorthy of all the glad songs we can sing\nWorthy of all of the off'rings we bring" },
+            { text: "You are worthy Father Creator\nYou are worthy Savior Sustainer\nYou are worthy worthy and wonderful\nWorthy of worship and praise", chorus: true },
+            { text: "Worthy of rev'rence worthy of fear\nWorthy of love and devotion\nWorthy of bowing and bending of knees\nWorthy of all this and added to these" },
+            { text: "You are worthy Father Creator\nYou are worthy Savior Sustainer\nYou are worthy worthy and wonderful\nWorthy of worship and praise", chorus: true },
+            { text: "Almighty Father Master and Lord\nKing of all kings and Redeemer\nWonderful Counselor Comforter Friend\nSavior and Source of our life without end" },
+            { text: "You are worthy Father Creator\nYou are worthy Savior Sustainer\nYou are worthy worthy and wonderful\nWorthy of worship and praise", chorus: true },
             { text: "Amen." }
         ],
     },
