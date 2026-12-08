@@ -5605,6 +5605,11 @@ body {
   -webkit-backdrop-filter: none !important;
 }
 
+.splash-screen {
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+
 .lite-mode *:not(.member-marquee-track) {
   animation: none !important;
 }
