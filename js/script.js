@@ -2724,27 +2724,58 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ---------- 3D shelf ---------- */
     const NOMOTION = matchMedia('(prefers-reduced-motion: reduce)');
     let shelfList = [], idx = 0, busy = false, moved = false, drag = null, wheelAt = 0;
-    const clampIdx = (v) => Math.max(0, Math.min(shelfList.length - 1, v));
+    const AUTO_MS = 1500;
+    let autoT;
+    const wrap = (v) => ((v % shelfList.length) + shelfList.length) % shelfList.length || 0;
     const paint = (dragging) => {
       const p = listEl.querySelector('.platter');
       if (!p) return;
       p.classList.toggle('dragging', !!dragging);
-      p.style.setProperty('--idx', idx);
-      const c = Math.round(idx);
+      const n = shelfList.length;
+      const c = wrap(Math.round(idx));
+      const reach = innerWidth > 1024 ? 3 : innerWidth > 640 ? 2 : 1;   // side albums per side
       p.querySelectorAll('.case').forEach((el, i) => {
-        el.style.visibility = Math.abs(i - idx) > 7 ? 'hidden' : '';
+        const d = wrap(i - idx + n / 2) - n / 2;   // shortest way round the loop
+        const a = Math.abs(d), near = Math.min(a, 1), side = Math.sign(d);
+        const o = Math.max(0, Math.min(1, reach + 1 - a)) * (1 - Math.min(a, 3) * .14);
+        el.style.setProperty('--x', side * (near * .82 + Math.max(a - 1, 0) * .4));
+        el.style.setProperty('--z', `${-near * 90 - a * 70}px`);
+        el.style.setProperty('--ry', `${side * near * -42}deg`);
+        el.style.setProperty('--s', 1.12 - near * .22);
+        el.style.setProperty('--o', o);
+        el.style.zIndex = 100 - Math.round(a * 2);
+        el.style.visibility = o ? '' : 'hidden';
         el.classList.toggle('is-front', i === c);
       });
       const s = shelfList[c];
-      listEl.querySelector('.shelf-now').textContent = s ? `${s.title} \u2014 ${s.writer}` : '';
+      const now = listEl.querySelector('.shelf-now');
+      if (now) now.textContent = s ? `${s.title} \u2014 ${s.writer}` : '';
       const range = listEl.querySelector('.shelf-range');
       if (range) {
         range.value = c;
-        const pct = shelfList.length > 1 ? (c / (shelfList.length - 1)) * 100 : 0;
+        const pct = n > 1 ? (c / (n - 1)) * 100 : 0;
         range.style.setProperty('--pct', `${pct}%`);
       }
     };
-    const go = (v) => { idx = clampIdx(Math.round(v)); paint(); };
+
+    /* auto-rotate: every move restarts the countdown */
+    const paused = () => NOMOTION.matches || busy || !!drag || document.hidden ||
+      !songsModal.classList.contains('active') ||
+      (matchMedia('(hover: hover)').matches && listEl.matches(':hover')) ||
+      !!listEl.querySelector(':focus-visible');
+    const arm = () => {
+      clearTimeout(autoT);
+      autoT = setTimeout(() => (paused() ? arm() : go(idx + 1, true)), AUTO_MS);
+    };
+    const go = (v, auto) => {
+      idx = wrap(Math.round(v));
+      // screen readers hear manual moves only, not every automatic one
+      listEl.querySelector('.shelf-now')?.setAttribute('aria-live', auto ? 'off' : 'polite');
+      paint();
+      arm();
+    };
+    listEl.addEventListener('pointerleave', arm);
+    window.addEventListener('resize', () => paint());
 
     /* the "dive": a big disc whose centre hole grows until it is the whole screen */
     const diveEl = document.createElement('div');
@@ -2774,7 +2805,7 @@ document.addEventListener('DOMContentLoaded', () => {
       listEl.innerHTML = list.length ? `
         <div class="shelf" tabindex="0" role="group" aria-label="Song shelf. Use arrow keys to browse, Enter to open.">
           <div class="platter enter">${list.map((s, i) => `
-            <button type="button" class="case" data-id="${s.id}" data-i="${i}" tabindex="-1" style="--i:${i}" aria-label="${esc(s.title)}">
+            <button type="button" class="case" data-id="${s.id}" data-i="${i}" tabindex="-1"  aria-label="${esc(s.title)}">
               <span class="disc"></span>
               <span class="sleeve">
                 <span class="case-lang">${langLabel(s.language)}</span>
@@ -2790,6 +2821,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <button type="button" class="shelf-step" data-step="1" aria-label="Next song">&rsaquo;</button>
         </div>` : '';
       paint();
+      arm();
 
       emptyEl.style.display = list.length ? 'none' : 'block';
       countEl.textContent = `${list.length} song${list.length === 1 ? '' : 's'}`;
@@ -2895,12 +2927,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!drag) return;
       const dx = e.clientX - drag.x;
       if (Math.abs(dx) > 6) moved = true;
-      if (moved) { idx = clampIdx(drag.i - dx / 80); paint(true); }
+      if (moved) { idx = wrap(drag.i - dx / 80); paint(true); }
     });
-    window.addEventListener('pointerup', () => {
+    const endDrag = () => {
       if (drag && moved) go(idx);
       drag = null;
-    });
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
     listEl.addEventListener('wheel', (e) => {
       if (!e.target.closest('.shelf')) return;
       e.preventDefault();
@@ -3110,5 +3144,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderList();
   }
+
+
 
 });
