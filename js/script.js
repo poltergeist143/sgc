@@ -907,6 +907,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const name = document.getElementById('eventRsvpName').value.trim();
       const email = document.getElementById('eventRsvpEmail').value.trim();
 
+      if (!getCaptchaToken(eventRsvpForm)) {
+        showToast('Please complete the captcha ("I am human") check first.', 'error', 5000);
+        return;
+      }
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
       try {
@@ -916,7 +920,7 @@ document.addEventListener('DOMContentLoaded', () => {
           event: currentEvent ? currentEvent.title : '',
           date: currentEvent ? currentEvent.date : '',
           location: currentEvent ? currentEvent.loc : ''
-        });
+        }, eventRsvpForm);
         eventModal.classList.remove('active');
         document.body.style.overflow = '';
         eventRsvpForm.reset();
@@ -926,7 +930,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       btn.disabled = false;
       btn.innerHTML = original;
-    }, eventRsvpForm);
+    });
   }
 
   // Add to Calendar (opens Google Calendar with the event filled in)
