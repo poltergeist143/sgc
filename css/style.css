@@ -4729,23 +4729,108 @@ img {
   }
 }
 
-/* 3. Section title: words rise up one by one */
-.section-title .word {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-  padding-bottom: 0.12em;
+/* 3. Section title: the whole sentence rises as one, then a gold light sweeps across it */
+.section-title {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
 }
 
-.section-title .word>span {
-  display: inline-block;
-  transform: translateY(115%);
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: calc(var(--i) * 80ms + 200ms);
+.section-header .section-title {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s ease 0.2s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
 }
 
-.section-header.header-in .section-title .word>span {
+.section-header.header-in .section-title {
+  opacity: 1;
   transform: none;
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .section-title:not(.tagline-rotator) {
+    /* Same colour at both ends so the loop has no seam */
+    background-image: linear-gradient(100deg, #937418 0%, #b08a1e 30%, #1e3a5f 42%, #0a192f 50%, #1e3a5f 58%, #b08a1e 70%, #937418 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: titleSweep 6s linear infinite;
+  }
+
+  /* Dark backgrounds can take the brighter gold and white */
+  [data-theme="dark"] .section-title:not(.tagline-rotator),
+  .section-navy .section-title:not(.tagline-rotator) {
+    background-image: linear-gradient(100deg, #d4af37 0%, #ecd068 30%, #fae188 44%, #ffffff 50%, #fae188 56%, #ecd068 70%, #d4af37 100%);
+  }
+
+  .section-header:not(.header-in) .section-title {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes titleSweep {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* 4. Tagline rotator */
+.tagline-rotator {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 0.35em;
+}
+
+/* All words share one grid cell, so the slot is always as wide as the longest */
+.rotator-words {
+  display: inline-grid;
+  justify-items: end;
+}
+
+.rotator-word {
+  grid-area: 1 / 1;
+  font-family: var(--font-subheading);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.25em;
+  line-height: 1.25;
+  color: var(--gold-700);
+  padding-right: 0.08em;
+  opacity: 0;
+  transform: translateY(0.35em);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.rotator-word.is-active {
+  opacity: 1;
+  transform: none;
+}
+
+.rotator-word.is-leaving {
+  transform: translateY(-0.35em);
+}
+
+[data-theme="dark"] .rotator-word {
+  color: var(--gold-400);
+}
+
+.rotator-static {
+  font-family: var(--font-body);
+  font-weight: 300;
+  letter-spacing: 0.01em;
+}
+
+@media (max-width: 600px) {
+  .rotator-words {
+    justify-items: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4755,9 +4840,40 @@ img {
     animation: none !important;
   }
 
-  .section-title .word>span {
+  .section-header .section-title {
+    opacity: 1;
     transform: none;
     transition: none;
+    animation: none !important;
+  }
+
+  /* No rotation: show the full motto instead */
+  .rotator-words {
+    display: inline;
+  }
+
+  .rotator-word {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .rotator-word:nth-child(1)::after {
+    content: ",";
+  }
+
+  .rotator-word:nth-child(2)::after {
+    content: " and";
+  }
+}
+
+@media print,
+(forced-colors: active) {
+  .section-header .section-title {
+    background: none !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -7156,4 +7272,87 @@ body {
 .hero-verse-text .word.revealed {
   opacity: 1;
   transform: translateY(0);
+}
+
+.ministries-grid.coverflow {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding: 1rem 0 2.5rem;
+  overflow: hidden;
+  overflow: clip;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.ministries-grid.coverflow .ministry-card {
+  grid-area: 1 / 1;
+  width: min(370px, 82%);
+  cursor: pointer;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease, filter 0.8s ease;
+}
+
+.ministries-grid.coverflow .ministry-card.is-active {
+  z-index: 3;
+  opacity: 1;
+  pointer-events: auto;
+  cursor: default;
+  transform: perspective(1200px);
+}
+
+.ministries-grid.coverflow .ministry-card[data-offset="-1"],
+.ministries-grid.coverflow .ministry-card[data-offset="1"] {
+  z-index: 2;
+  opacity: 1;
+  pointer-events: auto;
+  filter: brightness(0.8);
+}
+
+.ministries-grid.coverflow .ministry-card[data-offset="-2"],
+.ministries-grid.coverflow .ministry-card[data-offset="2"] {
+  opacity: 0.55;
+  pointer-events: auto;
+  filter: brightness(0.65);
+}
+
+.ministries-grid.coverflow .ministry-card[data-offset="-1"] {
+  transform: perspective(1200px) translateX(-62%) rotateY(35deg) scale(0.85);
+}
+
+.ministries-grid.coverflow .ministry-card[data-offset="1"] {
+  transform: perspective(1200px) translateX(62%) rotateY(-35deg) scale(0.85);
+}
+
+.ministries-grid.coverflow .ministry-card[data-offset="-2"] {
+  transform: perspective(1200px) translateX(-108%) rotateY(42deg) scale(0.72);
+}
+
+.ministries-grid.coverflow .ministry-card[data-offset="2"] {
+  transform: perspective(1200px) translateX(108%) rotateY(-42deg) scale(0.72);
+}
+
+.ministries-grid.coverflow .ministry-card[data-offset="-3"] {
+  transform: perspective(1200px) translateX(-130%) scale(0.6);
+}
+
+/* A card jumping to the other end only fades in, so it never flies across */
+.ministries-grid.coverflow .ministry-card.is-wrapping {
+  transition: opacity 0.8s ease;
+}
+
+/* A click on a side card brings it forward instead of opening "Learn More" */
+.ministries-grid.coverflow .ministry-card:not(.is-active) * {
+  pointer-events: none;
+}
+
+.ministries-grid.coverflow img {
+  -webkit-user-drag: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ministries-grid.coverflow .ministry-card {
+    transition: none;
+  }
 }

@@ -257,18 +257,79 @@ document.addEventListener('DOMContentLoaded', () => {
       heroBg.style.transform = `translateY(${window.scrollY * 0.25}px)`;
     }
   }, { passive: true });
+  // Ministries coverflow: auto-advances, pauses on hover or keyboard focus
+  const flow = document.querySelector('.ministries-grid');
+  if (flow) {
+    const cards = Array.from(flow.querySelectorAll('.ministry-card'));
+    const count = cards.length;
+    let active = 0;
+    let startX = null;
+    let swiped = false;
+
+    const show = index => {
+      active = (index + count) % count;
+      cards.forEach((card, i) => {
+        // shortest way round the loop: -3..2 for six cards
+        const offset = (i - active + count + Math.floor(count / 2)) % count - Math.floor(count / 2);
+        card.classList.toggle('is-wrapping', Math.abs(offset - (card.dataset.offset || 0)) > 1);
+        card.dataset.offset = offset;
+        card.classList.toggle('is-active', offset === 0);
+      });
+    };
+
+    flow.classList.add('coverflow');
+    show(0);
+
+    cards.forEach((card, i) => {
+      card.addEventListener('click', () => { if (!swiped && i !== active) show(i); }); // a drag also ends in a click
+      card.addEventListener('focusin', () => show(i));
+    });
+
+    flow.addEventListener('pointerdown', e => { startX = e.clientX; swiped = false; });
+    flow.addEventListener('pointerup', e => {
+      swiped = startX !== null && Math.abs(e.clientX - startX) > 40;
+      if (swiped) show(active + (e.clientX < startX ? 1 : -1));
+      startX = null;
+    });
+    // Mouse wheel / trackpad over a card moves the carousel
+    let run = 0;
+    let lastStep = 0;
+    flow.addEventListener('wheel', e => {
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!delta || e.ctrlKey || !e.target.closest('.ministry-card')) return;
+      const direction = Math.sign(delta);
+      const resting = Date.now() - lastStep < 400;
+      // after every card has been shown, let the page scroll on so visitors are not stuck here
+      if (!resting && run * direction >= count - 1) return;
+      e.preventDefault();
+      if (resting) return;
+      lastStep = Date.now();
+      run = run * direction > 0 ? run + direction : direction;
+      show(active + direction);
+    }, { passive: false });
+    flow.addEventListener('mouseleave', () => { run = 0; });
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setInterval(() => {
+        if (!flow.querySelector('.ministry-card:hover') && !flow.querySelector(':focus-visible')) show(active + 1);
+      }, 3000);
+    }
+  }
 
   /* ==========================================================================
    SECTION ENTRANCE EFFECTS (replays every time the section is scrolled to)
    ========================================================================== */
-  // Split section titles into words
-  document.querySelectorAll('.section-title').forEach(title => {
-    const text = title.textContent.trim();
-    title.setAttribute('aria-label', text);
-    title.innerHTML = text.split(/\s+/).map((word, i) =>
-      `<span class="word" aria-hidden="true"><span style="--i:${i}">${word}</span></span>`
-    ).join(' ');
-  });
+  // Tagline rotator: Saved -> Live -> Grow
+  const rotatorWords = document.querySelectorAll('.rotator-word');
+  if (rotatorWords.length) {
+    let current = 0;
+    setInterval(() => {
+      const previous = rotatorWords[current];
+      current = (current + 1) % rotatorWords.length;
+      rotatorWords.forEach(word => word.classList.remove('is-leaving'));
+      previous.classList.replace('is-active', 'is-leaving');
+      rotatorWords[current].classList.add('is-active');
+    }, 1500);
+  }
 
   // Mark a section "in-view" while it crosses the middle band of the screen
   if ('IntersectionObserver' in window) {
@@ -282,7 +343,7 @@ document.addEventListener('DOMContentLoaded', () => {
   } else {
     document.querySelectorAll('.section').forEach(sec => sec.classList.add('in-view'));
   }
-  // Title words replay whenever the header itself is on screen (works both directions)
+  // Section titles replay their entrance whenever the header itself is on screen (works both directions)
   if ('IntersectionObserver' in window) {
     const headerObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => entry.target.classList.toggle('header-in', entry.isIntersecting));
