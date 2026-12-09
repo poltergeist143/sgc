@@ -1693,10 +1693,14 @@
             your inbox.
           </p>
           <form class="footer-newsletter-form" id="newsletterForm">
-            <input type="email" class="footer-newsletter-input" placeholder="Your email address" required
-              aria-label="Email address for church newsletter">
+            <!-- hCaptcha (free via Web3Forms) -->
+            <div class="h-captcha footer-captcha" data-captcha="true"></div>
             <input type="checkbox" name="botcheck" class="hidden" style="display: none;" tabindex="-1"
               autocomplete="off">
+            <input type="email" class="footer-newsletter-input" placeholder="Your email address" required
+              aria-label="Email address for church newsletter">
+
+
             <button type="submit" class="btn btn-primary btn-sm" aria-label="Subscribe to weekly devotional">
               <i class="fa-solid fa-arrow-right"></i>
             </button>
@@ -1810,6 +1814,8 @@
             <input type="text" id="visitNotes" class="form-input"
               placeholder="e.g. Wheelchair accessibility, dietary needs...">
           </div>
+          <!-- hCaptcha (free via Web3Forms) -->
+          <div class="h-captcha" data-captcha="true" style="margin-top: 1rem;"></div>
           <input type="checkbox" name="botcheck" class="hidden" style="display: none;" tabindex="-1" autocomplete="off">
           <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 1rem;">
             <i class="fa-solid fa-check"></i> Confirm My Visit Reservation

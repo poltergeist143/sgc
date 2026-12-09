@@ -7418,3 +7418,16 @@ body {
     flex-shrink: 0;
   }
 }
+
+.footer-newsletter-form {
+  flex-wrap: wrap;
+}
+
+.footer-newsletter-form .footer-captcha {
+  order: 3;
+  flex-basis: 100%;
+  justify-content: flex-start;
+  transform: none;
+  max-width: 100%;
+  overflow: hidden;
+}

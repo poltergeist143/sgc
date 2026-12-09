@@ -985,6 +985,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const name = val('visitName') || 'Guest';
       const serviceTime = val('visitService') || 'Sunday Service';
 
+      if (!getCaptchaToken(visitForm)) {
+        showToast('Please complete the captcha ("I am human") check first.', 'error', 5000);
+        return;
+      }
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
 
@@ -1151,6 +1155,11 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       const input = newsletterForm.querySelector('input[type="email"]');
       const email = input ? input.value.trim() : '';
+
+      if (email && !getCaptchaToken(newsletterForm)) {
+        showToast('Please complete the captcha ("I am human") check first.', 'error', 5000);
+        return;
+      }
 
       if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         sendForm('New Grace Devotional subscriber', { email: email, message: 'Please add this email to the weekly devotional list.' }, newsletterForm)
