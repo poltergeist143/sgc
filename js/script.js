@@ -139,7 +139,6 @@ document.addEventListener('DOMContentLoaded', () => {
     ['.visitor-perk', 'reveal-pop'],
     ['.featured-event-banner', 'reveal-zoom'],
     ['.countdown-segment', 'reveal-pop'],
-    ['.gallery-item', 'reveal-blur'],
     ['.contact-info-col', 'reveal-left'],
     ['.contact-form-card', 'reveal-right'],
     ['.footer-top > div', 'reveal-on-scroll']   // plain fade-up
@@ -689,82 +688,104 @@ document.addEventListener('DOMContentLoaded', () => {
      10b. GALLERY - STACKED CARDS (SHOW ALL IMAGES / SHOW LESS)
      ========================================================================== */
   const galleryGrid = document.getElementById('galleryGrid');
-  const galleryToggleBtn = document.getElementById('galleryToggleBtn');
 
-  if (galleryGrid && galleryToggleBtn) {
-    const galleryBtnText = galleryToggleBtn.querySelector('span');
-    let galleryExpanded = false;
+  if (galleryGrid) {
+    const DELAY = 4000;
+    let slides = galleryItems;
+    let current = 0;
+    let lastMove = Date.now();
+    let inView = false;
+    let startX = null;
+    let swiped = false;
 
-    // Columns match the CSS breakpoints: 3 / 2 / 1
-    const getGalleryCols = () => (window.innerWidth <= 540 ? 1 : window.innerWidth <= 1024 ? 2 : 3);
+    const show = index => {
+      const total = slides.length;
+      const previous = slides[current];
+      current = (index + total) % total;
+      const maxThumbs = window.innerWidth <= 900 ? 3 : 4;
+      // keep one photo spare so there is always a full picture behind the growing one
+      const thumbs = Math.min(maxThumbs, Math.max(1, total - 2), total - 1);
+      galleryGrid.style.setProperty('--thumbs', thumbs);
 
-    // "+N more" badge on every photo (only shown on the front ones)
-    galleryItems.forEach(item => {
-      const badge = document.createElement('span');
-      badge.className = 'gallery-stack-badge';
-      item.appendChild(badge);
-    });
-
-    // One visible photo per column; the rest hide behind it (respects the filter tabs)
-    const layoutGalleryStack = () => {
-      const cols = getGalleryCols();
-      galleryGrid.style.setProperty('--gallery-cols', cols);
-
-      const visible = galleryItems.filter(item => item.style.display !== 'none');
-
-      visible.forEach((item, i) => {
-        const depth = Math.floor(i / cols);
-        item.style.setProperty('--col', (i % cols) + 1);
-        item.style.setProperty('--depth', 0);
-        item.style.setProperty('--i', i);
-        item.classList.toggle('stack-top', depth === 0);
-        item.classList.toggle('stack-hidden', depth > 0);
-
-        if (depth === 0) {
-          const inStack = Math.ceil((visible.length - (i % cols)) / cols);
-          item.querySelector('.gallery-stack-badge').textContent =
-            inStack > 1 ? `+${inStack - 1} more` : '';
-        }
+      slides.forEach((slide, i) => {
+        const k = (i - current + total) % total;
+        let pos = 'hidden';
+        if (k === 0) pos = 'main';
+        else if (k <= thumbs) pos = 'thumb';
+        else if (slide === previous) pos = 'prev';
+        slide.dataset.pos = pos;
+        slide.style.setProperty('--k', pos === 'hidden' ? thumbs + 1 : k);
       });
-
-      // Nothing to fold? Hide the button.
-      galleryToggleBtn.parentElement.style.display = visible.length <= cols ? 'none' : '';
+      lastMove = Date.now();
     };
 
-    const setGalleryExpanded = (expand) => {
-      galleryExpanded = expand;
-      galleryToggleBtn.setAttribute('aria-expanded', String(expand));
-      galleryBtnText.textContent = expand ? 'Show Less' : 'Show All Images';
-
-      if (expand) {
-        galleryGrid.classList.remove('is-stacked');
-        galleryGrid.classList.add('is-fanning');
-        setTimeout(() => galleryGrid.classList.remove('is-fanning'), 1200);
-      } else {
-        galleryGrid.classList.add('is-stacked');
-        galleryGrid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+    const arrow = (step, side, icon, label) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `lightbox-nav-btn lightbox-${side} gallery-arrow`;
+      btn.setAttribute('aria-label', label);
+      btn.innerHTML = `<i class="fa-solid ${icon}"></i>`;
+      btn.addEventListener('click', () => show(current + step));
+      galleryGrid.appendChild(btn);
     };
+    arrow(-1, 'prev', 'fa-chevron-left', 'Previous photo');
+    arrow(1, 'next', 'fa-chevron-right', 'Next photo');
 
-    // While stacked, clicking a photo unfolds the stack instead of opening the lightbox
-    galleryGrid.addEventListener('click', (e) => {
-      if (!galleryExpanded && e.target.closest('.gallery-item')) {
-        e.stopPropagation();
-        setGalleryExpanded(true);
-      }
+    // Clicking a thumbnail opens it large; only the large photo opens the lightbox
+    galleryGrid.addEventListener('click', e => {
+      const slide = e.target.closest('.gallery-item');
+      if (!slide || (slide.dataset.pos === 'main' && !swiped)) return;
+      e.stopPropagation();
+      if (!swiped) show(slides.indexOf(slide));
     }, true);
 
-    galleryToggleBtn.addEventListener('click', () => setGalleryExpanded(!galleryExpanded));
+    // Mouse wheel over the thumbnails; elsewhere the page scrolls normally
+    let lastWheel = 0;
+    galleryGrid.addEventListener('wheel', e => {
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!delta || e.ctrlKey || !e.target.closest('[data-pos="thumb"]')) return;
+      e.preventDefault();
+      if (Date.now() - lastWheel < 500) return;
+      lastWheel = Date.now();
+      show(current + Math.sign(delta));
+    }, { passive: false });
 
-    // Re-stack whenever a filter tab is clicked (runs after section 10's filter)
-    galleryFilterBtns.forEach(btn => btn.addEventListener('click', layoutGalleryStack));
+    galleryGrid.addEventListener('pointerdown', e => { startX = e.clientX; swiped = false; });
+    galleryGrid.addEventListener('pointerup', e => {
+      swiped = startX !== null && Math.abs(e.clientX - startX) > 40;
+      if (swiped) show(current + (e.clientX < startX ? 1 : -1));
+      startX = null;
+    });
 
-    window.addEventListener('resize', layoutGalleryStack);
+    // Runs after section 10's filter
+    galleryFilterBtns.forEach(btn => btn.addEventListener('click', () => {
+      slides = galleryItems.filter(item => item.style.display !== 'none');
+      current = 0;
+      show(0);
+    }));
+    window.addEventListener('resize', () => show(current));
 
-    layoutGalleryStack();
-    galleryGrid.classList.add('is-stacked');
+    galleryGrid.classList.add('slider');
+    show(0);
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) lastMove = Date.now() - DELAY + 1500; // first move soon after scrolling here
+      }, { threshold: 0.5 }).observe(galleryGrid);
+    } else {
+      inView = true;
+    }
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setInterval(() => {
+        const paused = !inView
+          || galleryGrid.querySelector('[data-pos="thumb"]:hover, .gallery-arrow:hover, :focus-visible')
+          || lightboxModal?.classList.contains('active');
+        if (!paused && Date.now() - lastMove >= DELAY) show(current + 1);
+      }, 250);
+    }
   }
-
   /* ==========================================================================
      11. MINISTRY DETAILS MODAL
      ========================================================================== */
