@@ -7449,3 +7449,33 @@ body {
   max-width: 100%;
   overflow: hidden;
 }
+
+/* Phones only: shorter ministry cards. Tablet and desktop sizes are untouched. */
+@media (max-width: 700px) {
+  .ministries-grid.coverflow .ministry-card {
+    width: min(370px, 86%);
+  }
+
+  .ministries-grid.coverflow .ministry-thumb-wrapper {
+    height: 130px;
+  }
+
+  .ministries-grid.coverflow .ministry-card-body {
+    padding: 1.1rem 1.1rem 1rem;
+  }
+
+  .ministries-grid.coverflow .ministry-card-title {
+    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .ministries-grid.coverflow .ministry-card-desc {
+    font-size: 0.86rem;
+    line-height: 1.5;
+    margin-bottom: 0.9rem;
+  }
+
+  .ministries-grid.coverflow .ministry-card-footer {
+    padding-top: 0.8rem;
+  }
+}
