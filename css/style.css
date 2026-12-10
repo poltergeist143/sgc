@@ -3572,101 +3572,119 @@ body.splash-active {
 }
 
 /* ==========================================================================
-   STATEMENT OF FAITH - STACKED CARDS
+   STATEMENT OF FAITH - 3D RING CAROUSEL (the .ring-stage class is added by script.js)
    ========================================================================== */
-.faith-pillars-grid {
-  --faith-card-h: 390px;
-}
-
-.faith-pillars-grid.is-stacked {
-  grid-template-columns: repeat(var(--faith-cols, 3), 1fr);
-  grid-template-rows: var(--faith-card-h);
-  padding-bottom: 80px;
-  /* room for the stacked layers peeking below */
-}
-
-.faith-pillars-grid.is-stacked .faith-pillar-card {
-  grid-column: var(--col);
-  grid-row: 1;
-  height: var(--faith-card-h);
+.faith-pillars-grid.ring-stage {
+  --fw: 340px;
+  --fh: auto;
+  display: block;
+  position: relative;
+  /* No visible container: full screen width, so far cards run off the screen edge instead of being cut or faded */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
   overflow: hidden;
-  cursor: pointer;
-  transform-origin: top center;
-  transform: translateY(calc(var(--depth) * 30px)) scale(calc(1 - var(--depth) * 0.05));
-  z-index: calc(10 - var(--depth));
-  filter: brightness(calc(1 - var(--depth) * 0.03));
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, box-shadow 0.3s ease;
+  user-select: none;
+  touch-action: pan-y;
 }
 
-.faith-pillars-grid.is-stacked .faith-pillar-card.stack-hidden {
-  opacity: 0;
-  pointer-events: none;
+.faith-pillars-grid.ring-stage:focus-visible {
+  outline: 3px solid var(--gold-400);
+  outline-offset: 4px;
 }
 
-/* Lift the top card slightly on hover to hint it is clickable */
-.faith-pillars-grid.is-stacked .faith-pillar-card.stack-top:hover {
-  transform: translateY(-8px);
-  box-shadow: var(--shadow-xl);
+.faith-ring-viewport {
+  position: relative;
+  perspective-origin: 50% 35%;
 }
 
-/* "+N more" badge on the top card of each stack */
-.faith-stack-badge {
-  display: none;
+.faith-ring {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
-  background: var(--navy-900);
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+/* script.js moves every card every frame, so no transform transition here */
+.faith-pillars-grid.ring-stage .faith-pillar-card {
+  position: absolute;
+  top: calc(var(--fh) / -2);
+  left: calc(var(--fw) / -2);
+  width: var(--fw);
+  height: var(--fh);
+  padding: 1.9rem 1.75rem 1.6rem;
+  cursor: pointer;
+  /* dark glass, so each card reads on its own with no panel behind it */
+  background: linear-gradient(150deg, rgba(30, 58, 95, 0.94), rgba(10, 25, 47, 0.92) 60%, rgba(22, 42, 74, 0.94));
+  border: 1px solid rgba(250, 225, 136, 0.35);
+  box-shadow: 0 22px 40px -14px rgba(7, 14, 25, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: box-shadow 0.5s ease, border-color 0.5s ease;
+  will-change: transform, opacity;
+}
+
+.faith-pillars-grid.ring-stage .faith-pillar-card.is-active {
+  cursor: default;
+  border-color: rgba(236, 208, 104, 0.7);
+  box-shadow: 0 0 46px rgba(212, 175, 55, 0.32), 0 28px 50px -14px rgba(7, 14, 25, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.faith-pillars-grid.ring-stage .faith-pillar-icon {
+  background: rgba(212, 175, 55, 0.16);
+  border: 1px solid rgba(212, 175, 55, 0.3);
   color: var(--gold-300);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 0.3rem 0.75rem;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--gold-500);
 }
 
-.faith-pillars-grid.is-stacked .faith-pillar-card.stack-top .faith-stack-badge {
-  display: inline-block;
+.faith-pillars-grid.ring-stage .faith-pillar-card h4 {
+  color: var(--gold-500);
+  font-size: 1.1rem;
 }
 
-/* Fan-out animation when expanding */
-.faith-pillars-grid.is-fanning .faith-pillar-card {
-  animation: faithFanOut 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i) * 40ms);
+.faith-pillars-grid.ring-stage .faith-pillar-card p {
+  color: var(--cream-200);
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
 
-@keyframes faithFanOut {
-  from {
-    opacity: 0;
-    transform: translateY(-40px) scale(0.92);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+.faith-pillars-grid.ring-stage .faith-arrow {
+  z-index: 5;
+  background: var(--navy-900);
+  border-color: var(--gold-500);
 }
 
-.faith-toggle-wrap {
-  text-align: center;
-  margin-top: 2rem;
+.faith-pillars-grid.ring-stage .faith-arrow:hover {
+  background: var(--gold-500);
 }
 
 @media (max-width: 1100px) {
-  .faith-pillars-grid {
-    --faith-card-h: 370px;
+  .faith-pillars-grid.ring-stage {
+    --fw: 310px;
   }
 }
 
 @media (max-width: 700px) {
-  .faith-pillars-grid {
-    --faith-card-h: 430px;
+  .faith-pillars-grid.ring-stage {
+    --fw: min(270px, calc(100vw - 100px));
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .faith-pillars-grid.is-fanning .faith-pillar-card {
-    animation: none;
+  .faith-pillars-grid.ring-stage .faith-pillar-card {
+    padding: 1.4rem 1.25rem 1.2rem;
+  }
+
+  /* Arrows move under the ring so they never cover a card */
+  .faith-pillars-grid.ring-stage .faith-arrow {
+    top: auto;
+    bottom: 16px;
+    transform: none;
+    width: 42px;
+    height: 42px;
+  }
+
+  .faith-pillars-grid.ring-stage .lightbox-prev {
+    left: calc(50% - 56px);
+  }
+
+  .faith-pillars-grid.ring-stage .lightbox-next {
+    right: calc(50% - 56px);
   }
 }
 

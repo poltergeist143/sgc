@@ -2540,73 +2540,210 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ==========================================================================
-     22. STATEMENT OF FAITH - STACKED CARDS
-     ========================================================================== */
+   22. STATEMENT OF FAITH - 3D RING CAROUSEL
+   The cards sit on an invisible cylinder. `pos` (in cards) is where the ring is
+   now, `target` is where it is heading; every frame pos eases toward target.
+   ========================================================================== */
   const faithGrid = document.getElementById('faithGrid');
-  const faithToggleBtn = document.getElementById('faithToggleBtn');
+  const faithCards = faithGrid ? Array.from(faithGrid.querySelectorAll('.faith-pillar-card')) : [];
 
-  if (faithGrid && faithToggleBtn) {
-    const faithCards = Array.from(faithGrid.querySelectorAll('.faith-pillar-card'));
-    const faithBtnText = faithToggleBtn.querySelector('span');
-    let faithExpanded = false;
+  if (faithCards.length > 2) {
+    const n = faithCards.length;
+    const step = 360 / n;
+    const AUTO_SPEED = 0.2; // cards per second, so one lap takes about 85 seconds
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mod = (a, b) => ((a % b) + b) % b;
+    const wrap = d => mod(d + n / 2, n) - n / 2; // shortest signed distance round the ring
 
-    // Columns match the CSS breakpoints: 3 / 2 / 1
-    const getCols = () => (window.innerWidth <= 700 ? 1 : window.innerWidth <= 1100 ? 2 : 3);
+    faithGrid.classList.add('ring-stage');
+    faithGrid.setAttribute('role', 'region');
+    faithGrid.setAttribute('aria-roledescription', 'carousel');
+    faithGrid.setAttribute('aria-label', 'Statement of Faith');
+    faithGrid.tabIndex = 0;
 
-    // Add a "+N more" badge to every card (only shown on top cards)
-    faithCards.forEach(card => {
-      const badge = document.createElement('span');
-      badge.className = 'faith-stack-badge';
-      card.appendChild(badge);
-    });
+    const viewport = document.createElement('div');
+    viewport.className = 'faith-ring-viewport';
+    const ring = document.createElement('div');
+    ring.className = 'faith-ring';
+    faithCards.forEach(card => ring.appendChild(card));
+    viewport.appendChild(ring);
+    faithGrid.appendChild(viewport);
 
-    const layoutStack = () => {
-      const cols = getCols();
-      faithGrid.style.setProperty('--faith-cols', cols);
+    let pos = 0;
+    let target = 0;
+    let radius = 800;
+    let pxPerCard = 300;
+    let lastActive = -1;
+    let dragging = false;
+    let holdUntil = 0; // after a touch, wait before auto-rotating again
+    let hoverUntil = 0;
+    let frame = 0;
+    let lastTime = 0;
 
-      faithCards.forEach((card, i) => {
-        const depth = Math.floor(i / cols);
-        card.style.setProperty('--col', (i % cols) + 1);
-        card.style.setProperty('--depth', Math.min(depth, 3));
-        card.style.setProperty('--i', i);
-        card.classList.toggle('stack-top', depth === 0);
-        card.classList.toggle('stack-hidden', depth > 2);
+    const go = d => { target = Math.round(target) + d; };
 
-        if (depth === 0) {
-          const inStack = Math.ceil((faithCards.length - (i % cols)) / cols);
-          card.querySelector('.faith-stack-badge').textContent = `+${inStack - 1} more`;
-        }
+    [[-1, 'prev', 'fa-chevron-left', 'Previous belief'], [1, 'next', 'fa-chevron-right', 'Next belief']]
+      .forEach(([dir, side, icon, label]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `lightbox-nav-btn lightbox-${side} faith-arrow`;
+        btn.setAttribute('aria-label', label);
+        btn.innerHTML = `<i class="fa-solid ${icon}"></i>`;
+        btn.addEventListener('click', () => go(dir));
+        faithGrid.appendChild(btn);
       });
+
+    // Sizes depend on the screen: every card gets the height of the longest one
+    const layout = () => {
+      faithGrid.style.setProperty('--fh', 'auto');
+      const w = faithCards[0].offsetWidth;
+      const h = Math.max(...faithCards.map(card => card.offsetHeight));
+      const gap = Math.max(28, w * 0.12);
+      const padTop = 36;
+      const padBottom = window.innerWidth <= 700 ? 112 : 100; // room for the card shadow and the mobile arrows
+      radius = (w + gap) / 2 / Math.tan(Math.PI / n);
+      pxPerCard = w * 0.9;
+      faithGrid.style.setProperty('--fh', `${h}px`);
+      viewport.style.height = `${h + padTop + padBottom}px`;
+      viewport.style.perspective = `${radius * 1.5}px`;
+      ring.style.top = `${padTop + h / 2}px`;
+      ring.style.transform = `translateZ(${-radius}px)`; // static: each card turns itself, a ring turned edge-on breaks hit-testing
     };
 
-    const setFaithExpanded = (expand) => {
-      faithExpanded = expand;
-      faithToggleBtn.setAttribute('aria-expanded', String(expand));
-      faithBtnText.textContent = expand ? 'Show Less' : 'Show All Beliefs';
+    const render = (time) => {
+      const float = reduceMotion.matches ? 0 : Math.sin(time / 900) * 7;
+      faithCards.forEach((card, i) => {
+        const rel = wrap(i - pos);                     // signed cards from the front
+        const away = Math.abs(rel);                    // 0 = front, n/2 = directly behind
+        const front = Math.max(0, 1 - away);           // 1 at the front, 0 one card away
+        // side cards stay solid and go out of focus with distance; only the far back of the ring fades
+        card.style.opacity = (away <= 3 ? 1 - 0.06 * away : Math.max(0.1, 0.82 - 0.2 * (away - 3))).toFixed(3);
+        const blur = Math.min(away, 2) * 0.5;
+        card.style.filter = blur < 0.05 ? '' : `blur(${blur.toFixed(2)}px)`;
+        card.style.pointerEvents = away < 3.5 ? '' : 'none';
+        card.style.transform =
+          `rotateY(${rel * step}deg) translateZ(${radius}px) translateY(${(float * front * front).toFixed(2)}px) scale(${(1 + 0.1 * front).toFixed(3)})`;
+      });
 
-      if (expand) {
-        faithGrid.classList.remove('is-stacked');
-        faithGrid.classList.add('is-fanning');
-        setTimeout(() => faithGrid.classList.remove('is-fanning'), 1200);
-      } else {
-        faithGrid.classList.add('is-stacked');
-        faithGrid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const active = mod(Math.round(pos), n);
+      if (active !== lastActive) {
+        if (lastActive >= 0) faithCards[lastActive].classList.remove('is-active');
+        faithCards[active].classList.add('is-active');
+        lastActive = active;
       }
     };
 
-    // Click any card (while stacked) or the button
-    faithCards.forEach(card => {
+    const tick = (time) => {
+      frame = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (time - lastTime) / 1000 || 0);
+      lastTime = time;
+
+      // only a card or an arrow under the mouse pauses the ring, not the empty space around them
+      if (faithGrid.querySelector('.faith-pillar-card:hover, .faith-arrow:hover')) hoverUntil = time + 250;
+      const paused = time < hoverUntil || dragging || time < holdUntil
+        || faithGrid.matches(':focus-visible') || faithGrid.querySelector(':focus-visible');
+      if (!reduceMotion.matches && !paused) target += AUTO_SPEED * dt;
+
+      pos = reduceMotion.matches ? target : pos + (target - pos) * (1 - Math.exp(-dt * (dragging ? 18 : 7)));
+      render(time);
+    };
+
+    // Only animate while the ring is on screen
+    const setRunning = (on) => {
+      if (on && !frame) { lastTime = performance.now(); frame = requestAnimationFrame(tick); }
+      if (!on && frame) { cancelAnimationFrame(frame); frame = 0; }
+    };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => setRunning(entry.isIntersecting)).observe(faithGrid);
+    } else {
+      setRunning(true);
+    }
+
+    // Hover pauses the ring (checked every frame in tick) and settles it on the nearest card
+    faithCards.forEach((card, i) => {
+      // Hover pauses the ring (checked in tick) and settles it on the nearest card
+      card.addEventListener('pointerenter', e => {
+        if (e.pointerType === 'mouse') target = Math.round(target);
+      });
+      // Click a card to bring it to the front
       card.addEventListener('click', () => {
-        if (!faithExpanded) setFaithExpanded(true);
+        const here = Math.round(target);
+        target = here + wrap(i - here);
       });
     });
 
-    faithToggleBtn.addEventListener('click', () => setFaithExpanded(!faithExpanded));
+    // Drag with mouse or finger; vertical swipes still scroll the page (touch-action: pan-y)
+    let down = false;
+    let moved = false;
+    let startX = 0;
+    let startTarget = 0;
+    let lastX = 0;
+    let lastMove = 0;
+    let velocity = 0;
+    viewport.addEventListener('pointerdown', e => {
+      if (e.button || !e.target.closest('.faith-pillar-card')) return; // drag only from a card
+      down = true; moved = false;
+      startX = lastX = e.clientX;
+      startTarget = target;
+      velocity = 0;
+    });
+    viewport.addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 6) {
+        moved = true; dragging = true;
+        viewport.setPointerCapture(e.pointerId);
+      }
+      if (!moved) return;
+      target = startTarget - dx / pxPerCard;
+      const now = performance.now();
+      velocity = 0.8 * velocity + 0.2 * (-(e.clientX - lastX) / pxPerCard) / (Math.max(now - lastMove, 1) / 1000);
+      lastX = e.clientX; lastMove = now;
+    });
+    const endDrag = e => {
+      if (!down) return;
+      down = false;
+      if (moved) {
+        dragging = false;
+        // a short flick carries on for up to three cards, then settles on a card
+        target = Math.round(target + Math.max(-3, Math.min(3, velocity * 0.2)));
+      }
+      if (e.pointerType === 'touch') holdUntil = performance.now() + 3000;
+    };
+    viewport.addEventListener('pointerup', endDrag);
+    viewport.addEventListener('pointercancel', endDrag);
+    viewport.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
 
-    window.addEventListener('resize', layoutStack);
+    // Mouse wheel over a card turns the ring; after 6 cards the page scrolls on so nobody is trapped
+    let run = 0;
+    let lastStep = 0;
+    let lastWheel = 0;
+    viewport.addEventListener('wheel', e => {
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!delta || e.ctrlKey || !e.target.closest('.faith-pillar-card')) return;
+      const now = Date.now();
+      const dir = Math.sign(delta);
+      if (now - lastWheel > 800) run = 0;
+      lastWheel = now;
+      const resting = now - lastStep < 350;
+      if (!resting && run * dir >= 6) return;
+      e.preventDefault();
+      if (resting) return;
+      lastStep = now;
+      run = run * dir > 0 ? run + dir : dir;
+      go(dir);
+    }, { passive: false });
 
-    layoutStack();
-    faithGrid.classList.add('is-stacked');
+    faithGrid.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      go(e.key === 'ArrowLeft' ? -1 : 1);
+    });
+
+    window.addEventListener('resize', layout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    layout();
+    render(0);
   }
   /* ==========================================================================
      QUIZ: TEST YOUR KNOWLEDGE ABOUT SAVED BY GRACE CHURCH
