@@ -3384,6 +3384,7 @@ document.addEventListener('DOMContentLoaded', () => {
     "images/wallpaper/pc/wall2.jpg",
     "images/wallpaper/pc/wall3.jpg",
     "images/wallpaper/pc/wall4.jpg",
+    "images/wallpaper/pc/wall5.jpg",
   ];
 
   // Portrait images for mobile
