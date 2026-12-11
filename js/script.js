@@ -310,10 +310,62 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setInterval(() => {
         if (!flow.querySelector('.ministry-card:hover') && !flow.querySelector(':focus-visible')) show(active + 1);
-      }, 3000);
+      }, 1500);
     }
   }
+  /* ==========================================================================
+   HERO BACKGROUND VIDEO
+   One random video per visit, from a different list on phones and on computers.
+   The photo stays underneath as the poster and as the fallback.
+   ========================================================================== */
+  const HERO_VIDEOS = {
+    desktop: ['videos/hero-pc-1.mp4', 'videos/hero-pc-2.mp4', 'videos/hero-pc-3.mp4'],
+    mobile: ['videos/hero-mobile-1.mp4', 'videos/hero-mobile-2.mp4', 'videos/hero-mobile-3.mp4']
+  };
 
+  const heroWrap = document.querySelector('.hero-bg-wrapper');
+  const heroPhoto = heroWrap && heroWrap.querySelector('.hero-bg-image');
+  const saveData = navigator.connection && navigator.connection.saveData;
+  const heroList = HERO_VIDEOS[isMobile ? 'mobile' : 'desktop'];
+
+  // No video for reduced motion, data saver or the lightweight in-app browsers: the photo stays
+  if (heroWrap && heroPhoto && heroList.length && !reduceMotion && !saveData
+    && !document.documentElement.classList.contains('lite-mode')) {
+    // pick at random, but not the one shown on the previous visit
+    const key = `heroVideo-${isMobile ? 'm' : 'd'}`;
+    let last = -1;
+    try { last = Number(sessionStorage.getItem(key)); } catch (e) { /* storage blocked: just pick */ }
+    let pick = Math.floor(Math.random() * heroList.length);
+    if (heroList.length > 1 && pick === last) pick = (pick + 1) % heroList.length;
+    try { sessionStorage.setItem(key, pick); } catch (e) { /* ignore */ }
+
+    const video = document.createElement('video');
+    video.className = 'hero-bg-video';
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.autoplay = true;
+    video.preload = 'metadata';
+    video.poster = heroPhoto.getAttribute('src');
+    video.setAttribute('aria-hidden', 'true');
+    video.setAttribute('tabindex', '-1');
+    video.src = heroList[pick];
+
+    video.addEventListener('playing', () => video.classList.add('is-playing'), { once: true });
+    // missing file or unsupported format: drop the video, the photo is still there
+    video.addEventListener('error', () => video.remove());
+    heroPhoto.after(video);
+    video.play().catch(() => { /* autoplay refused: the poster photo stays visible */ });
+
+    // Save battery and data while the hero is off screen
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) video.play().catch(() => { });
+        else video.pause();
+      }).observe(heroWrap);
+    }
+  }
   /* ==========================================================================
    SECTION ENTRANCE EFFECTS (replays every time the section is scrolled to)
    ========================================================================== */
