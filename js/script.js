@@ -247,6 +247,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const heroBg = document.querySelector('.hero-bg-wrapper');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Current palette colour (canvas images can't use CSS variables directly)
+  const cssVar = (n, fb) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb;
 
   window.addEventListener('scroll', () => {
     const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -480,6 +482,43 @@ document.addEventListener('DOMContentLoaded', () => {
       try { localStorage.removeItem(THEME_KEY); localStorage.removeItem(PERIOD_KEY); } catch (e) { }
       applyTheme(p.indexOf('night') === 0);
     }, 15000);
+  }
+  /* ==========================================================================
+   6c. COLOUR PALETTE PICKER (floating circles above the dark / light button)
+   ========================================================================== */
+  const palettePicker = document.getElementById('palettePicker');
+  if (palettePicker) {
+    const rootEl = document.documentElement;
+    const toggle = document.getElementById('paletteToggle');
+    const dots = palettePicker.querySelectorAll('.palette-dot');
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    const NAV = { royal: '#0a192f', emerald: '#07241a', burgundy: '#2a0b13', violet: '#1a0d30', ocean: '#08242a', copper: '#16191d', sky: '#0d1340' };
+
+    // The site always opens in the original colours; a palette lasts until the page is reloaded
+    const setPalette = (id) => {
+      if (!NAV[id]) id = 'royal';
+      if (id === 'royal') rootEl.removeAttribute('data-palette');
+      else rootEl.setAttribute('data-palette', id);
+      dots.forEach(d => d.setAttribute('aria-pressed', String(d.dataset.palette === id)));
+      if (metaTheme) metaTheme.setAttribute('content', NAV[id]);
+    };
+    setPalette('royal');
+    dots.forEach(d => d.addEventListener('click', () => setPalette(d.dataset.palette)));
+
+    // Hide / show the circles (choice remembered)
+    const setOpen = (open, save) => {
+      palettePicker.classList.toggle('is-hidden', !open);
+      const label = open ? 'Hide colour palettes' : 'Show colour palettes';
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', label);
+      toggle.title = label;
+      toggle.querySelector('i').className = open ? 'fa-solid fa-xmark' : 'fa-solid fa-palette';
+      if (save) { try { localStorage.setItem('sgc_palette_open', open ? '1' : '0'); } catch (e) { } }
+    };
+    let startOpen = true;
+    try { startOpen = localStorage.getItem('sgc_palette_open') !== '0'; } catch (e) { }
+    setOpen(startOpen, false);
+    toggle.addEventListener('click', () => setOpen(palettePicker.classList.contains('is-hidden'), true));
   }
   /* ==========================================================================
      7. BACK TO TOP BUTTON
@@ -1675,7 +1714,7 @@ document.addEventListener('DOMContentLoaded', () => {
       i.src = (typeof LOGO_DATA !== 'undefined') ? LOGO_DATA : 'images/sgc-logo.png';
     });
 
-    const W = 1080, H = 1350, GOLD = '#d4af37', GOLD_L = '#ecd068';
+    const W = 1080, H = 1350, GOLD = cssVar('--gold-500', '#d4af37'), GOLD_L = cssVar('--gold-400', '#ecd068'), GOLD_RGB = cssVar('--gold-rgb', '212,175,55');
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const x = c.getContext('2d');
@@ -1684,17 +1723,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Background
     const bg = x.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#0f203c');
-    bg.addColorStop(1, '#070e19');
+    bg.addColorStop(0, cssVar('--navy-850', '#0f203c'));
+    bg.addColorStop(1, cssVar('--navy-950', '#070e19'));
     x.fillStyle = bg; x.fillRect(0, 0, W, H);
 
     const glow = x.createRadialGradient(W / 2, 520, 50, W / 2, 520, 750);
-    glow.addColorStop(0, 'rgba(212,175,55,0.20)');
-    glow.addColorStop(1, 'rgba(212,175,55,0)');
+    glow.addColorStop(0, 'rgba(' + GOLD_RGB + ',0.20)');
+    glow.addColorStop(1, 'rgba(' + GOLD_RGB + ',0)');
     x.fillStyle = glow; x.fillRect(0, 0, W, H);
 
     // Gold frame
-    x.strokeStyle = 'rgba(212,175,55,0.55)';
+    x.strokeStyle = 'rgba(' + GOLD_RGB + ',0.55)';
     x.lineWidth = 3;
     x.strokeRect(40, 40, W - 80, H - 80);
 
@@ -1704,7 +1743,7 @@ document.addEventListener('DOMContentLoaded', () => {
     x.beginPath();
     x.arc(W / 2, logoY + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
     x.closePath();
-    x.fillStyle = '#0a192f'; x.fill();
+    x.fillStyle = cssVar('--navy-900', '#0a192f'); x.fill();
     x.clip();
     if (logo) x.drawImage(logo, W / 2 - logoSize / 2 + 8, logoY + 8, logoSize - 16, logoSize - 16);
     x.restore();
@@ -1741,8 +1780,8 @@ document.addEventListener('DOMContentLoaded', () => {
     x.arcTo(bx, by + bh, bx, by, r);
     x.arcTo(bx, by, bx + bw, by, r);
     x.closePath();
-    x.fillStyle = 'rgba(212,175,55,0.12)'; x.fill();
-    x.strokeStyle = 'rgba(212,175,55,0.45)'; x.lineWidth = 2; x.stroke();
+    x.fillStyle = 'rgba(' + GOLD_RGB + ',0.12)'; x.fill();
+    x.strokeStyle = 'rgba(' + GOLD_RGB + ',0.45)'; x.lineWidth = 2; x.stroke(); x.stroke();
     x.fillStyle = GOLD_L;
     x.fillText(dateText, W / 2, by + 40);
     if ('letterSpacing' in x) x.letterSpacing = '0px';
@@ -1753,7 +1792,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Quote mark
     x.font = '400 150px "Playfair Display", Georgia, serif';
-    x.fillStyle = 'rgba(212,175,55,0.75)';
+    x.fillStyle = 'rgba(' + GOLD_RGB + ',0.75)';
     x.fillText('“', W / 2, 700);
 
     // Verse text: shrinks automatically so long verses still fit
@@ -3318,7 +3357,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const render = (useLogo) => {
         const W = 1080, P = 90, LH = 54, maxW = W - P * 2;
-        const NAVY = '#0a192f', GOLD = '#b89324', SLATE = '#475569';
+        const NAVY = cssVar('--navy-900', '#0a192f'), GOLD = cssVar('--gold-600', '#b89324'), SLATE = '#475569';
         const bodyFont = '400 32px Merriweather, Georgia, serif';
         const chorusFont = 'italic 400 32px Merriweather, Georgia, serif';
         const titleFont = '700 52px Cinzel, Georgia, serif';

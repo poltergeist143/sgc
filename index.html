@@ -37,6 +37,10 @@
         }
       } catch (e) { }
       if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      try {
+        var pal = localStorage.getItem('sgc_palette');
+        if (/^(emerald|burgundy|violet|ocean|copper|sky)$/.test(pal)) document.documentElement.setAttribute('data-palette', pal);
+      } catch (e) { }
     })();
   </script>
 
@@ -60,7 +64,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=2102">
+  <link rel="stylesheet" href="css/style.css?v=2112">
   <!-- block google from accessing my images -->
   <meta name="robots" content="noimageindex">
 </head>
@@ -1701,7 +1705,7 @@
             </button>
           </form>
           <div style="font-size: 0.78rem; color: var(--slate-400);">No spam. Unsubscribe at any time.</div>
-          <div class="text-golden version-number">Version 2.11.1</div>
+          <div class="text-golden version-number">Version 2.11.2</div>
         </div>
       </div>
 
@@ -2654,6 +2658,29 @@
   <button class="back-to-top" id="backToTop" aria-label="Scroll back to top">
     <i class="fa-solid fa-arrow-up"></i>
   </button>
+  <!-- Floating colour palette picker (above the dark / light button) -->
+  <div class="palette-picker" id="palettePicker">
+    <button type="button" class="palette-toggle" id="paletteToggle" aria-label="Hide colour palettes"
+      aria-expanded="true" aria-controls="paletteList" title="Hide colour palettes">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <ul class="palette-list" id="paletteList" aria-label="Website colour palettes">
+      <li><button type="button" class="palette-dot" data-palette="royal" style="--sw-a:#1e3a5f;--sw-b:#d4af37"
+          aria-label="Royal Navy & Gold colours" aria-pressed="false" title="Royal Navy & Gold"></button></li>
+      <li><button type="button" class="palette-dot" data-palette="emerald" style="--sw-a:#15412c;--sw-b:#d4af36"
+          aria-label="Emerald & Gold colours" aria-pressed="false" title="Emerald & Gold"></button></li>
+      <li><button type="button" class="palette-dot" data-palette="burgundy" style="--sw-a:#681f31;--sw-b:#d4ad6a"
+          aria-label="Burgundy & Champagne colours" aria-pressed="false" title="Burgundy & Champagne"></button></li>
+      <li><button type="button" class="palette-dot" data-palette="violet" style="--sw-a:#4a2773;--sw-b:#daac51"
+          aria-label="Violet & Amber colours" aria-pressed="false" title="Violet & Amber"></button></li>
+      <li><button type="button" class="palette-dot" data-palette="ocean" style="--sw-a:#163f47;--sw-b:#eda088"
+          aria-label="Deep Teal & Coral colours" aria-pressed="false" title="Deep Teal & Coral"></button></li>
+      <li><button type="button" class="palette-dot" data-palette="copper" style="--sw-a:#353a40;--sw-b:#e6a47e"
+          aria-label="Charcoal & Copper colours" aria-pressed="false" title="Charcoal & Copper"></button></li>
+      <li><button type="button" class="palette-dot" data-palette="sky" style="--sw-a:#25317f;--sw-b:#58beea"
+          aria-label="Indigo & Sky colours" aria-pressed="false" title="Indigo & Sky"></button></li>
+    </ul>
+  </div>
   <!-- Floating dark / light mode toggle (lower left) -->
   <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false"
     title="Switch to dark mode">
@@ -2665,13 +2692,13 @@
   <!-- Main JavaScript File -->
   <script src="js/songs.js"></script>
   <script src="js/announcements.js"></script>
-  <script src="js/quiz.js?v=2111"></script>
-  <script src="js/script.js?v=2111"></script>
-  <script src="js/bible.js?v=2111"></script>
+  <script src="js/quiz.js?v=2112"></script>
+  <script src="js/script.js?v=2112"></script>
+  <script src="js/bible.js?v=2112"></script>
   <!-- hCaptcha for the Contact form (Web3Forms free plan, no keys needed) -->
   <script src="https://web3forms.com/client/script.js" async defer></script>
 
-  <!-- Version 2.11.1 series November 2026 -->
+  <!-- Version 2.11.2 series November 2026 -->
 </body>
 
 </html>

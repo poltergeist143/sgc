@@ -24,9 +24,9 @@
   --gold-700: #937418;
   --gold-800: #916e05;
   --gold-900: #e7b00c;
-  --gold-glow: rgba(212, 175, 55, 0.35);
-  --gold-gradient: linear-gradient(135deg, #fae188 0%, #d4af37 50%, #937418 100%);
-  --gold-subtle: rgba(212, 175, 55, 0.12);
+  --gold-glow: rgba(var(--gold-rgb), 0.35);
+  --gold-gradient: linear-gradient(135deg, var(--gold-300) 0%, var(--gold-500) 50%, var(--gold-700) 100%);
+  --gold-subtle: rgba(var(--gold-rgb), 0.12);
 
   --cream-50: #fffdfa;
   --cream-100: #faf7f2;
@@ -58,7 +58,7 @@
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  --shadow-gold: 0 8px 25px -5px rgba(212, 175, 55, 0.35);
+  --shadow-gold: 0 8px 25px -5px rgba(var(--gold-rgb), 0.35);
 
   /* Border Radius */
   --radius-sm: 4px;
@@ -75,6 +75,39 @@
   /* Spacing & Layout */
   --nav-height: 84px;
   --container-max: 1240px;
+
+  /* Palette helpers: RGB triplets so rgba(var(--gold-rgb), .3) follows the chosen palette */
+  --d-bg: #0b1424;
+  --d-bg-alt: #101c31;
+  --d-card: #15243d;
+  --d-card-2: #1b2d4b;
+  --d-border: #2a3d5e;
+  --gold-rgb: 212, 175, 55;
+  --gold-300-rgb: 250, 225, 136;
+  --gold-400-rgb: 236, 208, 104;
+  --navy-950-rgb: 7, 14, 25;
+  --navy-900-rgb: 10, 25, 47;
+  --navy-850-rgb: 15, 32, 60;
+  --navy-800-rgb: 22, 42, 74;
+  --navy-700-rgb: 30, 58, 95;
+  --navy-600-rgb: 41, 76, 119;
+  --navy-glow-rgb: 56, 98, 156;
+  --pal-091022: #091022;
+  --pal-0d1736: #0d1736;
+  --pal-19284b: #19284b;
+  --pal-1b2f52: #1b2f52;
+  --pal-223568: #223568;
+  --pal-24406e: #24406e;
+  --pal-2f4a78: #2f4a78;
+  --pal-a8841c: #a8841c;
+  --pal-b08a1e: #b08a1e;
+  --pal-b8860b: #b8860b;
+  --pal-e7c04a: #e7c04a;
+  --pal-f7e7a8: #f7e7a8;
+  --pal-fdf3e3: #fdf3e3;
+  --pal-ffe27a: #ffe27a;
+  --pal-ffe9a6: #ffe9a6;
+  --pal-fff7d6: #fff7d6;
 }
 
 /* --------------------------------------------------------------------------
@@ -289,7 +322,7 @@ h6 {
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px -4px rgba(212, 175, 55, 0.45);
+  box-shadow: 0 12px 28px -4px rgba(var(--gold-rgb), 0.45);
   color: var(--navy-950);
 }
 
@@ -351,7 +384,7 @@ h6 {
   color: var(--cream-200);
   font-size: 0.825rem;
   padding: 0.5rem 0;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+  border-bottom: 1px solid rgba(var(--gold-rgb), 0.15);
   position: relative;
   z-index: 1001;
 }
@@ -419,19 +452,19 @@ h6 {
   top: 0;
   left: 0;
   right: 0;
-  background-color: rgba(10, 25, 47, 0.94);
+  background-color: rgba(var(--navy-900-rgb), 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+  border-bottom: 1px solid rgba(var(--gold-rgb), 0.2);
   height: var(--nav-height);
   z-index: 1000;
   transition: all var(--transition-normal);
 }
 
 .navbar.scrolled {
-  background-color: rgba(7, 14, 25, 0.98);
+  background-color: rgba(var(--navy-950-rgb), 0.98);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-  border-bottom-color: rgba(212, 175, 55, 0.3);
+  border-bottom-color: rgba(var(--gold-rgb), 0.3);
 }
 
 .nav-container {
@@ -452,7 +485,7 @@ h6 {
   width: 48px;
   height: 48px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 8px rgba(212, 175, 55, 0.4));
+  filter: drop-shadow(0 2px 8px rgba(var(--gold-rgb), 0.4));
   transition: transform var(--transition-normal);
 }
 
@@ -614,8 +647,8 @@ h6 {
   left: 0;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at center 35%, rgba(10, 25, 47, 0.65) 0%, rgba(7, 14, 25, 0.92) 80%),
-    linear-gradient(to bottom, rgba(10, 25, 47, 0.5) 0%, rgba(7, 14, 25, 0.95) 100%);
+  background: radial-gradient(circle at center 35%, rgba(var(--navy-900-rgb), 0.65) 0%, rgba(var(--navy-950-rgb), 0.92) 80%),
+    linear-gradient(to bottom, rgba(var(--navy-900-rgb), 0.5) 0%, rgba(var(--navy-950-rgb), 0.95) 100%);
   z-index: 2;
 }
 
@@ -648,9 +681,9 @@ h6 {
   margin-bottom: 1.5rem;
   padding: 0;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(10, 25, 47, 0) 70%);
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  box-shadow: 0 0 35px rgba(212, 175, 55, 0.3);
+  background: radial-gradient(circle, rgba(var(--gold-rgb), 0.22) 0%, rgba(var(--navy-900-rgb), 0) 70%);
+  border: 1px solid rgba(var(--gold-rgb), 0.35);
+  box-shadow: 0 0 35px rgba(var(--gold-rgb), 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -709,14 +742,14 @@ h6 {
 /* Scripture Presentation - Ephesians 2:8-9 */
 .hero-verse-card {
   max-width: 780px;
-  background: rgba(15, 32, 60, 0.65);
+  background: rgba(var(--navy-850-rgb), 0.65);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  border: 1px solid rgba(var(--gold-rgb), 0.35);
   border-radius: var(--radius-lg);
   padding: 2.2rem 2.8rem;
   margin-bottom: 2.75rem;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(212, 175, 55, 0.08);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(var(--gold-rgb), 0.08);
   position: relative;
 }
 
@@ -733,7 +766,7 @@ h6 {
   padding: 0 1rem;
   font-size: 1.25rem;
   border-radius: var(--radius-full);
-  border: 1px solid rgba(212, 175, 55, 0.3);
+  border: 1px solid rgba(var(--gold-rgb), 0.3);
 }
 
 .hero-verse-text {
@@ -756,10 +789,10 @@ h6 {
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--gold-400);
-  background: rgba(212, 175, 55, 0.12);
+  background: rgba(var(--gold-rgb), 0.12);
   padding: 0.35rem 1.15rem;
   border-radius: var(--radius-full);
-  border: 1px solid rgba(212, 175, 55, 0.25);
+  border: 1px solid rgba(var(--gold-rgb), 0.25);
 }
 
 .hero-actions {
@@ -779,8 +812,8 @@ h6 {
   gap: 2.5rem;
   flex-wrap: wrap;
   padding: 1.2rem 2rem;
-  background: rgba(10, 25, 47, 0.85);
-  border: 1px solid rgba(212, 175, 55, 0.25);
+  background: rgba(var(--navy-900-rgb), 0.85);
+  border: 1px solid rgba(var(--gold-rgb), 0.25);
   border-radius: var(--radius-full);
   backdrop-filter: blur(10px);
   color: var(--cream-100);
@@ -801,7 +834,7 @@ h6 {
 .hero-service-divider {
   width: 1px;
   height: 20px;
-  background: rgba(212, 175, 55, 0.3);
+  background: rgba(var(--gold-rgb), 0.3);
 }
 
 /* --------------------------------------------------------------------------
@@ -1120,7 +1153,7 @@ h6 {
   color: var(--white);
   border-radius: var(--radius-xl);
   padding: 3.5rem;
-  border: 1px solid rgba(212, 175, 55, 0.3);
+  border: 1px solid rgba(var(--gold-rgb), 0.3);
   box-shadow: var(--shadow-xl);
   display: grid;
   grid-template-columns: 1.2fr 0.8fr;
@@ -1157,7 +1190,7 @@ h6 {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: rgba(212, 175, 55, 0.2);
+  background: rgba(var(--gold-rgb), 0.2);
   color: var(--gold-300);
   display: flex;
   align-items: center;
@@ -1288,11 +1321,11 @@ h6 {
    -------------------------------------------------------------------------- */
 /* Featured Event Countdown Hero */
 .featured-event-banner {
-  background: linear-gradient(135deg, rgba(10, 25, 47, 0.95) 0%, rgba(15, 32, 60, 0.92) 100%),
+  background: linear-gradient(135deg, rgba(var(--navy-900-rgb), 0.95) 0%, rgba(var(--navy-850-rgb), 0.92) 100%),
     url('../images/event-1.jpg') center/cover no-repeat;
   border-radius: var(--radius-xl);
   padding: 3.5rem;
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  border: 1px solid rgba(var(--gold-rgb), 0.35);
   box-shadow: var(--shadow-xl);
   margin-bottom: 4rem;
   display: grid;
@@ -1349,8 +1382,8 @@ h6 {
 
 /* Countdown Clock */
 .countdown-box {
-  background: rgba(10, 25, 47, 0.8);
-  border: 1px solid rgba(212, 175, 55, 0.3);
+  background: rgba(var(--navy-900-rgb), 0.8);
+  border: 1px solid rgba(var(--gold-rgb), 0.3);
   border-radius: var(--radius-lg);
   padding: 2rem;
   text-align: center;
@@ -1374,7 +1407,7 @@ h6 {
 
 .countdown-segment {
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(212, 175, 55, 0.2);
+  border: 1px solid rgba(var(--gold-rgb), 0.2);
   border-radius: var(--radius-md);
   padding: 1rem 0.5rem;
 }
@@ -1584,7 +1617,7 @@ h6 {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(10, 25, 47, 0.4);
+  background: rgba(var(--navy-900-rgb), 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1619,7 +1652,7 @@ h6 {
   position: absolute;
   bottom: 14px;
   right: 14px;
-  background: rgba(10, 25, 47, 0.85);
+  background: rgba(var(--navy-900-rgb), 0.85);
   color: var(--white);
   font-size: 0.78rem;
   padding: 0.25rem 0.65rem;
@@ -1639,7 +1672,7 @@ h6 {
   letter-spacing: 0.1em;
   padding: 0.3rem 0.75rem;
   border-radius: var(--radius-full);
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  border: 1px solid rgba(var(--gold-rgb), 0.35);
 }
 
 .sermon-card-body {
@@ -1753,7 +1786,7 @@ h6 {
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(to top, rgba(10, 25, 47, 0.9) 0%, rgba(10, 25, 47, 0.2) 60%, rgba(10, 25, 47, 0) 100%);
+  background: linear-gradient(to top, rgba(var(--navy-900-rgb), 0.9) 0%, rgba(var(--navy-900-rgb), 0.2) 60%, rgba(var(--navy-900-rgb), 0) 100%);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -1804,7 +1837,7 @@ h6 {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(7, 14, 25, 0.96);
+  background: rgba(var(--navy-950-rgb), 0.96);
   backdrop-filter: blur(16px);
   z-index: 2000;
   display: flex;
@@ -1835,7 +1868,7 @@ h6 {
   max-height: 75vh;
   border-radius: var(--radius-md);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
-  border: 1px solid rgba(212, 175, 55, 0.3);
+  border: 1px solid rgba(var(--gold-rgb), 0.3);
 }
 
 .lightbox-caption-bar {
@@ -1983,7 +2016,7 @@ h6 {
   color: var(--white);
   border-radius: var(--radius-xl);
   padding: 2.25rem;
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  border: 1px solid rgba(var(--gold-rgb), 0.35);
   box-shadow: var(--shadow-lg);
 }
 
@@ -2085,7 +2118,7 @@ h6 {
   outline: none;
   border-color: var(--gold-500);
   background: var(--white);
-  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.15);
+  box-shadow: 0 0 0 4px rgba(var(--gold-rgb), 0.15);
 }
 
 .form-textarea {
@@ -2134,7 +2167,7 @@ h6 {
   background-color: var(--navy-950);
   color: var(--cream-100);
   padding: 5rem 0 2rem 0;
-  border-top: 2px solid rgba(212, 175, 55, 0.25);
+  border-top: 2px solid rgba(var(--gold-rgb), 0.25);
   position: relative;
 }
 
@@ -2161,7 +2194,7 @@ h6 {
   width: 52px;
   height: 52px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 6px rgba(212, 175, 55, 0.3));
+  filter: drop-shadow(0 2px 6px rgba(var(--gold-rgb), 0.3));
 }
 
 .footer-brand-title {
@@ -2267,7 +2300,7 @@ h6 {
 .footer-newsletter-input {
   flex-grow: 1;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(212, 175, 55, 0.3);
+  border: 1px solid rgba(var(--gold-rgb), 0.3);
   padding: 0.7rem 1rem;
   border-radius: var(--radius-full);
   color: var(--white);
@@ -2310,7 +2343,7 @@ h6 {
   height: 38px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(212, 175, 55, 0.2);
+  border: 1px solid rgba(var(--gold-rgb), 0.2);
   color: var(--cream-100);
   display: flex;
   align-items: center;
@@ -2335,7 +2368,7 @@ h6 {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(7, 14, 25, 0.8);
+  background: rgba(var(--navy-950-rgb), 0.8);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   z-index: 2500;
@@ -2592,7 +2625,7 @@ h6 {
     left: 0;
     width: 100%;
     height: calc(100vh - var(--nav-height));
-    background: rgba(7, 14, 25, 0.98);
+    background: rgba(var(--navy-950-rgb), 0.98);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     flex-direction: column;
@@ -2719,7 +2752,7 @@ h6 {
   align-items: center;
   justify-content: center;
   padding: 12px;
-  background: radial-gradient(circle at 50% 30%, rgba(15, 32, 60, 0.55) 0%, rgba(7, 14, 25, 0.82) 100%),
+  background: radial-gradient(circle at 50% 30%, rgba(var(--navy-850-rgb), 0.55) 0%, rgba(var(--navy-950-rgb), 0.82) 100%),
     url('../images/hero.jpg') center/cover no-repeat;
   url('../images/hero.jpg') center/cover no-repeat;
   backdrop-filter: blur(16px);
@@ -2761,7 +2794,7 @@ body.splash-active {
   transform: translate(-50%, -50%);
   width: min(850px, 92vw);
   height: min(850px, 92vw);
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.14) 0%, rgba(212, 175, 55, 0.04) 45%, transparent 70%);
+  background: radial-gradient(circle, rgba(var(--gold-rgb), 0.14) 0%, rgba(var(--gold-rgb), 0.04) 45%, transparent 70%);
   pointer-events: none;
   z-index: 1;
   border-radius: 50%;
@@ -2848,7 +2881,7 @@ body.splash-active {
   height: 68px;
   border-radius: 50%;
   padding: 7px;
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(10, 25, 47, 0.9) 100%);
+  background: radial-gradient(circle, rgba(var(--gold-rgb), 0.22) 0%, rgba(var(--navy-900-rgb), 0.9) 100%);
   border: 2px solid var(--gold-400);
   box-shadow: 0 0 25px var(--gold-glow);
   display: flex;
@@ -2904,7 +2937,7 @@ body.splash-active {
 /* Scripture Presentation Box */
 .splash-scripture-box {
   position: relative;
-  background: rgba(15, 32, 60, 0.65);
+  background: rgba(var(--navy-850-rgb), 0.65);
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
   border-radius: 20px;
@@ -2978,7 +3011,7 @@ body.splash-active {
 }
 
 .splash-tool-btn:hover {
-  background: rgba(212, 175, 55, 0.16);
+  background: rgba(var(--gold-rgb), 0.16);
   border-color: var(--gold-400);
   color: var(--gold-300);
   transform: translateY(-1px);
@@ -3005,7 +3038,7 @@ body.splash-active {
 .splash-spinner {
   width: 44px;
   height: 44px;
-  border: 3.5px solid rgba(212, 175, 55, 0.2);
+  border: 3.5px solid rgba(var(--gold-rgb), 0.2);
   border-top-color: var(--gold-400);
   border-radius: 50%;
   animation: splashSpin 0.9s linear infinite;
@@ -3032,7 +3065,7 @@ body.splash-active {
   padding: 0.95rem 2rem;
   letter-spacing: 0.05em;
   font-family: var(--font-heading);
-  box-shadow: 0 10px 30px rgba(212, 175, 55, 0.35);
+  box-shadow: 0 10px 30px rgba(var(--gold-rgb), 0.35);
   cursor: pointer;
 }
 
@@ -3469,7 +3502,7 @@ body.splash-active {
 .marquee-item:hover .marquee-photo {
   transform: scale(1.18) translateY(-6px);
   border-color: var(--gold-300);
-  box-shadow: 0 0 0 5px rgba(212, 175, 55, 0.25), 0 14px 30px rgba(212, 175, 55, 0.45);
+  box-shadow: 0 0 0 5px rgba(var(--gold-rgb), 0.25), 0 14px 30px rgba(var(--gold-rgb), 0.45);
   filter: grayscale(0%);
 }
 
@@ -3522,24 +3555,24 @@ body.splash-active {
 .marquee-item:focus-visible .marquee-photo {
   transform: scale(1.18) translateY(-6px);
   border-color: var(--gold-300);
-  box-shadow: 0 0 0 5px rgba(212, 175, 55, 0.4);
+  box-shadow: 0 0 0 5px rgba(var(--gold-rgb), 0.4);
   outline: none;
 }
 
 /* Highlight the member that was clicked in the modal */
 .team-member.member-highlight {
   border-color: var(--gold-500);
-  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.35), var(--shadow-xl);
+  box-shadow: 0 0 0 4px rgba(var(--gold-rgb), 0.35), var(--shadow-xl);
   animation: memberPulse 1.6s ease-out 1;
 }
 
 @keyframes memberPulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7), var(--shadow-xl);
+    box-shadow: 0 0 0 0 rgba(var(--gold-rgb), 0.7), var(--shadow-xl);
   }
 
   100% {
-    box-shadow: 0 0 0 14px rgba(212, 175, 55, 0), var(--shadow-xl);
+    box-shadow: 0 0 0 14px rgba(var(--gold-rgb), 0), var(--shadow-xl);
   }
 }
 
@@ -3552,7 +3585,7 @@ body.splash-active {
   border-radius: 50%;
   object-fit: cover;
   border: 4px solid var(--gold-500);
-  box-shadow: 0 0 0 6px rgba(212, 175, 55, 0.3), 0 20px 50px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 6px rgba(var(--gold-rgb), 0.3), 0 20px 50px rgba(0, 0, 0, 0.5);
   pointer-events: none;
   transition:
     top 0.55s cubic-bezier(0.22, 1, 0.36, 1),
@@ -3569,123 +3602,6 @@ body.splash-active {
 
 #membersModal.from-carousel .modal-window {
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* ==========================================================================
-   STATEMENT OF FAITH - 3D RING CAROUSEL (the .ring-stage class is added by script.js)
-   ========================================================================== */
-.faith-pillars-grid.ring-stage {
-  --fw: 340px;
-  --fh: auto;
-  display: block;
-  position: relative;
-  /* No visible container: full screen width, so far cards run off the screen edge instead of being cut or faded */
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  overflow: hidden;
-  user-select: none;
-  touch-action: pan-y;
-}
-
-.faith-pillars-grid.ring-stage:focus-visible {
-  outline: 3px solid var(--gold-400);
-  outline-offset: 4px;
-}
-
-.faith-ring-viewport {
-  position: relative;
-  perspective-origin: 50% 35%;
-}
-
-.faith-ring {
-  position: absolute;
-  left: 50%;
-  width: 0;
-  height: 0;
-  transform-style: preserve-3d;
-}
-
-/* script.js moves every card every frame, so no transform transition here */
-.faith-pillars-grid.ring-stage .faith-pillar-card {
-  position: absolute;
-  top: calc(var(--fh) / -2);
-  left: calc(var(--fw) / -2);
-  width: var(--fw);
-  height: var(--fh);
-  padding: 1.9rem 1.75rem 1.6rem;
-  cursor: pointer;
-  /* dark glass, so each card reads on its own with no panel behind it */
-  background: linear-gradient(150deg, rgba(30, 58, 95, 0.94), rgba(10, 25, 47, 0.92) 60%, rgba(22, 42, 74, 0.94));
-  border: 1px solid rgba(250, 225, 136, 0.35);
-  box-shadow: 0 22px 40px -14px rgba(7, 14, 25, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  transition: box-shadow 0.5s ease, border-color 0.5s ease;
-  will-change: transform, opacity;
-}
-
-.faith-pillars-grid.ring-stage .faith-pillar-card.is-active {
-  cursor: default;
-  border-color: rgba(236, 208, 104, 0.7);
-  box-shadow: 0 0 46px rgba(212, 175, 55, 0.32), 0 28px 50px -14px rgba(7, 14, 25, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-
-.faith-pillars-grid.ring-stage .faith-pillar-icon {
-  background: rgba(212, 175, 55, 0.16);
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  color: var(--gold-300);
-}
-
-.faith-pillars-grid.ring-stage .faith-pillar-card h4 {
-  color: var(--gold-500);
-  font-size: 1.1rem;
-}
-
-.faith-pillars-grid.ring-stage .faith-pillar-card p {
-  color: var(--cream-200);
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-
-.faith-pillars-grid.ring-stage .faith-arrow {
-  z-index: 5;
-  background: var(--navy-900);
-  border-color: var(--gold-500);
-}
-
-.faith-pillars-grid.ring-stage .faith-arrow:hover {
-  background: var(--gold-500);
-}
-
-@media (max-width: 1100px) {
-  .faith-pillars-grid.ring-stage {
-    --fw: 310px;
-  }
-}
-
-@media (max-width: 700px) {
-  .faith-pillars-grid.ring-stage {
-    --fw: min(270px, calc(100vw - 100px));
-  }
-
-  .faith-pillars-grid.ring-stage .faith-pillar-card {
-    padding: 1.4rem 1.25rem 1.2rem;
-  }
-
-  /* Arrows move under the ring so they never cover a card */
-  .faith-pillars-grid.ring-stage .faith-arrow {
-    top: auto;
-    bottom: 16px;
-    transform: none;
-    width: 42px;
-    height: 42px;
-  }
-
-  .faith-pillars-grid.ring-stage .lightbox-prev {
-    left: calc(50% - 56px);
-  }
-
-  .faith-pillars-grid.ring-stage .lightbox-next {
-    right: calc(50% - 56px);
-  }
 }
 
 /* Sunday schoolers carousel: 75% size, reverse flow (left -> right) */
@@ -3790,8 +3706,6 @@ body.splash-active {
   margin-bottom: 0.35rem;
 }
 
-
-
 /* image block */
 img {
   -webkit-user-drag: none;
@@ -3875,7 +3789,7 @@ img {
   outline: none;
   border-color: var(--gold-500);
   background: var(--white);
-  box-shadow: 0 0 0 4px rgba(212, 175, 55, .15);
+  box-shadow: 0 0 0 4px rgba(var(--gold-rgb), .15);
 }
 
 .songs-filters {
@@ -3950,7 +3864,7 @@ img {
   text-transform: uppercase;
   color: var(--gold-700);
   background: var(--gold-subtle);
-  border: 1px solid rgba(212, 175, 55, .3);
+  border: 1px solid rgba(var(--gold-rgb), .3);
   padding: .2rem .65rem;
   border-radius: var(--radius-full);
 }
@@ -3958,7 +3872,7 @@ img {
 /* Songs list theme: navy-600 background, white song titles */
 .songs-modal-window {
   background: var(--navy-600);
-  border-color: rgba(212, 175, 55, 0.35);
+  border-color: rgba(var(--gold-rgb), 0.35);
   border-radius: var(--radius-lg);
 }
 
@@ -4030,7 +3944,7 @@ img {
 
 .songs-modal-window .song-lang-badge {
   color: var(--gold-300);
-  background: rgba(212, 175, 55, 0.15);
+  background: rgba(var(--gold-rgb), 0.15);
 }
 
 .songs-modal-window .songs-empty {
@@ -4109,7 +4023,7 @@ img {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(ellipse at 50% 42%, #19284b 0%, #091022 72%);
+  background: radial-gradient(ellipse at 50% 42%, var(--pal-19284b) 0%, var(--pal-091022) 72%);
 }
 
 .shelf {
@@ -4124,7 +4038,7 @@ img {
   user-select: none;
   cursor: grab;
   margin: 0 1.4rem;
-  border: 1.5px solid rgba(212, 175, 55, .75);
+  border: 1.5px solid rgba(var(--gold-rgb), .75);
   background: radial-gradient(ellipse at 50% 45%, rgba(29, 42, 74, .65) 0%, rgba(9, 16, 34, .92) 78%);
 }
 
@@ -4172,9 +4086,9 @@ img {
   gap: .25rem;
   padding: calc(var(--cw) * .085);
   text-align: left;
-  color: #f7e7a8;
-  background: linear-gradient(155deg, #223568 0%, #0d1736 78%);
-  border: 1px solid rgba(212, 175, 55, .5);
+  color: var(--pal-f7e7a8);
+  background: linear-gradient(155deg, var(--pal-223568) 0%, var(--pal-0d1736) 78%);
+  border: 1px solid rgba(var(--gold-rgb), .5);
   border-radius: 6px;
   box-shadow: 0 14px 30px rgba(0, 0, 0, .5), inset 0 0 0 4px rgba(255, 255, 255, .05);
   overflow: hidden;
@@ -4187,7 +4101,7 @@ img {
 .case.is-front .sleeve {
   filter: none;
   border-color: var(--gold-500);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, .6), 0 0 0 2px var(--gold-500), 0 0 22px rgba(212, 175, 55, .3);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .6), 0 0 0 2px var(--gold-500), 0 0 22px rgba(var(--gold-rgb), .3);
   animation: caseFloat 4s ease-in-out infinite, caseGlow 3s ease-in-out infinite;
 }
 
@@ -4203,7 +4117,7 @@ img {
 
 @keyframes caseGlow {
   50% {
-    box-shadow: 0 26px 46px rgba(0, 0, 0, .55), 0 0 0 2px var(--gold-400), 0 0 44px rgba(212, 175, 55, .65);
+    box-shadow: 0 26px 46px rgba(0, 0, 0, .55), 0 0 0 2px var(--gold-400), 0 0 44px rgba(var(--gold-rgb), .65);
   }
 }
 
@@ -4258,7 +4172,7 @@ img {
   aspect-ratio: 1;
   border-radius: 50%;
   background:
-    radial-gradient(circle, transparent 0 21%, rgba(212, 175, 55, .65) 21.5% 24%, rgba(255, 255, 255, .5) 24.5% 26.5%, transparent 27%),
+    radial-gradient(circle, transparent 0 21%, rgba(var(--gold-rgb), .65) 21.5% 24%, rgba(255, 255, 255, .5) 24.5% 26.5%, transparent 27%),
     repeating-radial-gradient(circle, rgba(255, 255, 255, .07) 0 1px, transparent 1px 4px),
     conic-gradient(from 25deg, #cbd5e1, #f8fafc 45deg, #94a3b8 95deg, #e2e8f0 140deg, #64748b 185deg, #f8fafc 235deg, #cbd5e1 285deg, #94a3b8 330deg, #cbd5e1);
   -webkit-mask: radial-gradient(circle, transparent 0 20.5%, #000 21%);
@@ -4310,7 +4224,7 @@ img {
 .shelf-now {
   flex-shrink: 0;
   text-align: center;
-  color: #f7e7a8;
+  color: var(--pal-f7e7a8);
   font-family: 'Playfair Display', serif;
   font-size: 1.05rem;
   padding: .75rem 1rem .35rem;
@@ -4344,8 +4258,8 @@ img {
   height: 18px;
   border-radius: 50%;
   background: var(--gold-400);
-  border: 2px solid #fff7d6;
-  box-shadow: 0 0 10px rgba(212, 175, 55, .55);
+  border: 2px solid var(--pal-fff7d6);
+  box-shadow: 0 0 10px rgba(var(--gold-rgb), .55);
   cursor: pointer;
 }
 
@@ -4354,8 +4268,8 @@ img {
   height: 18px;
   border-radius: 50%;
   background: var(--gold-400);
-  border: 2px solid #fff7d6;
-  box-shadow: 0 0 10px rgba(212, 175, 55, .55);
+  border: 2px solid var(--pal-fff7d6);
+  box-shadow: 0 0 10px rgba(var(--gold-rgb), .55);
   cursor: pointer;
 }
 
@@ -4363,9 +4277,9 @@ img {
   width: 2.4rem;
   height: 2.4rem;
   border-radius: 50%;
-  border: 1px solid rgba(212, 175, 55, .6);
+  border: 1px solid rgba(var(--gold-rgb), .6);
   background: rgba(255, 255, 255, .06);
-  color: #f7e7a8;
+  color: var(--pal-f7e7a8);
   font-size: 1.4rem;
   line-height: 1;
   cursor: pointer;
@@ -4411,9 +4325,9 @@ img {
   background: linear-gradient(115deg,
       #e9e4d6 0%,
       #e9e4d6 36%,
-      #d4af37 44%,
-      #ffe27a 50%,
-      #d4af37 56%,
+      var(--gold-500) 44%,
+      var(--pal-ffe27a) 50%,
+      var(--gold-500) 56%,
       #e9e4d6 64%,
       #e9e4d6 100%);
   background-size: 250% 100%;
@@ -4428,13 +4342,13 @@ img {
 /* Line 2: deeper gold base, bright white band */
 .hero-title .text-gradient-gold {
   background: linear-gradient(115deg,
-      #a8841c 0%,
-      #a8841c 36%,
-      #e7c04a 43%,
+      var(--pal-a8841c) 0%,
+      var(--pal-a8841c) 36%,
+      var(--pal-e7c04a) 43%,
       #ffffff 50%,
-      #e7c04a 57%,
-      #a8841c 64%,
-      #937418 100%);
+      var(--pal-e7c04a) 57%,
+      var(--pal-a8841c) 64%,
+      var(--gold-700) 100%);
   background-size: 250% 100%;
   background-position: 100% 0;
   -webkit-background-clip: text;
@@ -4466,7 +4380,7 @@ img {
   }
 
   30% {
-    filter: drop-shadow(0 0 18px rgba(250, 225, 136, 0.75)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+    filter: drop-shadow(0 0 18px rgba(var(--gold-300-rgb), 0.75)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
   }
 }
 
@@ -4546,11 +4460,11 @@ img {
   transform: scale(1.25);
 }
 
-.ministry-card.revealed .ministry-thumb {
+.ministries-grid.revealed .ministry-thumb {
   transform: scale(1);
 }
 
-.ministry-card.revealed:hover .ministry-thumb {
+.ministries-grid.revealed .ministry-card:hover .ministry-thumb {
   transform: scale(1.08);
 }
 
@@ -4638,7 +4552,7 @@ img {
   left: 0;
   width: 100%;
   height: 320px;
-  background: radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.22) 0%, transparent 70%);
+  background: radial-gradient(ellipse at 50% 0%, rgba(var(--gold-rgb), 0.22) 0%, transparent 70%);
   opacity: 0;
   pointer-events: none;
   z-index: 0;
@@ -4683,7 +4597,7 @@ img {
 @supports (background-clip: text) or (-webkit-background-clip: text) {
   .section-title:not(.tagline-rotator) {
     /* Same colour at both ends so the loop has no seam */
-    background-image: linear-gradient(100deg, #937418 0%, #b08a1e 30%, #1e3a5f 42%, #0a192f 50%, #1e3a5f 58%, #b08a1e 70%, #937418 100%);
+    background-image: linear-gradient(100deg, var(--gold-700) 0%, var(--pal-b08a1e) 30%, var(--navy-700) 42%, var(--navy-900) 50%, var(--navy-700) 58%, var(--pal-b08a1e) 70%, var(--gold-700) 100%);
     background-size: 200% 100%;
     -webkit-background-clip: text;
     background-clip: text;
@@ -4694,7 +4608,7 @@ img {
   /* Dark backgrounds can take the brighter gold and white */
   [data-theme="dark"] .section-title:not(.tagline-rotator),
   .section-navy .section-title:not(.tagline-rotator) {
-    background-image: linear-gradient(100deg, #d4af37 0%, #ecd068 30%, #fae188 44%, #ffffff 50%, #fae188 56%, #ecd068 70%, #d4af37 100%);
+    background-image: linear-gradient(100deg, var(--gold-500) 0%, var(--gold-400) 30%, var(--gold-300) 44%, #ffffff 50%, var(--gold-300) 56%, var(--gold-400) 70%, var(--gold-500) 100%);
   }
 
   .section-header:not(.header-in) .section-title {
@@ -4703,13 +4617,8 @@ img {
 }
 
 @keyframes titleSweep {
-  from {
-    background-position: 200% 0;
-  }
-
-  to {
-    background-position: 0 0;
-  }
+  from { background-position: 200% 0; }
+  to { background-position: 0 0; }
 }
 
 /* 4. Tagline rotator */
@@ -4800,8 +4709,7 @@ img {
   }
 }
 
-@media print,
-(forced-colors: active) {
+@media print, (forced-colors: active) {
   .section-header .section-title {
     background: none !important;
     -webkit-text-fill-color: currentColor !important;
@@ -4855,7 +4763,7 @@ img {
   }
 
   30% {
-    filter: drop-shadow(0 0 18px rgba(250, 225, 136, 0.75)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+    filter: drop-shadow(0 0 18px rgba(var(--gold-300-rgb), 0.75)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
   }
 }
 
@@ -4942,11 +4850,11 @@ body:not(.splash-active) .hero-content.hero-play> :nth-child(6) {
 
   0%,
   100% {
-    box-shadow: 0 0 35px rgba(212, 175, 55, 0.30);
+    box-shadow: 0 0 35px rgba(var(--gold-rgb), 0.30);
   }
 
   50% {
-    box-shadow: 0 0 60px rgba(212, 175, 55, 0.65);
+    box-shadow: 0 0 60px rgba(var(--gold-rgb), 0.65);
   }
 }
 
@@ -4969,7 +4877,7 @@ body:not(.splash-active) .hero-content.hero-play> :nth-child(6) {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: radial-gradient(circle at 50% 30%, rgba(15, 32, 60, 0.94) 0%, rgba(7, 14, 25, 0.98) 100%);
+  background: radial-gradient(circle at 50% 30%, rgba(var(--navy-850-rgb), 0.94) 0%, rgba(var(--navy-950-rgb), 0.98) 100%);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   overflow-y: auto;
@@ -4989,12 +4897,12 @@ body:not(.splash-active) .hero-content.hero-play> :nth-child(6) {
   width: 100%;
   max-width: 640px;
   margin: auto;
-  background: rgba(10, 25, 47, 0.92);
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: rgba(var(--navy-900-rgb), 0.92);
+  border: 1px solid rgba(var(--gold-rgb), 0.35);
   border-radius: var(--radius-xl);
   padding: 2.25rem 2rem 1.75rem;
   text-align: center;
-  box-shadow: 0 25px 65px -15px rgba(0, 0, 0, 0.8), 0 0 35px rgba(212, 175, 55, 0.16);
+  box-shadow: 0 25px 65px -15px rgba(0, 0, 0, 0.8), 0 0 35px rgba(var(--gold-rgb), 0.16);
   transform: translateY(0) scale(1);
   transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -5033,8 +4941,8 @@ body:not(.splash-active) .hero-content.hero-play> :nth-child(6) {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--gold-300);
-  background: rgba(212, 175, 55, 0.12);
-  border: 1px solid rgba(212, 175, 55, 0.3);
+  background: rgba(var(--gold-rgb), 0.12);
+  border: 1px solid rgba(var(--gold-rgb), 0.3);
   padding: 0.35rem 1.1rem;
   border-radius: var(--radius-full);
 }
@@ -5079,7 +4987,7 @@ body:not(.splash-active) .hero-content.hero-play> :nth-child(6) {
   aspect-ratio: 1 / 1;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  border: 1px solid rgba(212, 175, 55, 0.3);
+  border: 1px solid rgba(var(--gold-rgb), 0.3);
   margin: 0 auto 1.1rem;
   background: linear-gradient(135deg, var(--navy-800), var(--navy-700));
   display: flex;
@@ -5164,7 +5072,7 @@ body:not(.splash-active) .hero-content.hero-play> :nth-child(6) {
   height: 38px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  border: 1px solid rgba(var(--gold-rgb), 0.35);
   color: var(--cream-100);
   transition: all var(--transition-fast);
 }
@@ -5365,8 +5273,8 @@ body:not(.splash-active) .hero-content.hero-play> :nth-child(6) {
   flex-wrap: wrap;
   margin-bottom: 3rem;
   padding: 1.75rem 2rem;
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.14), rgba(212, 175, 55, 0.04));
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: linear-gradient(135deg, rgba(var(--gold-rgb), 0.14), rgba(var(--gold-rgb), 0.04));
+  border: 1px solid rgba(var(--gold-rgb), 0.35);
   border-radius: var(--radius-lg);
 }
 
@@ -5639,7 +5547,7 @@ body {
 
   .navbar,
   .navbar.scrolled {
-    background-color: rgba(7, 14, 25, 0.98);
+    background-color: rgba(var(--navy-950-rgb), 0.98);
   }
 
   .reveal-on-scroll.reveal-blur {
@@ -5679,7 +5587,7 @@ body {
 
 .lite-mode .navbar,
 .lite-mode .navbar.scrolled {
-  background-color: rgba(7, 14, 25, 0.98);
+  background-color: rgba(var(--navy-950-rgb), 0.98);
 }
 
 /* hCaptcha: keep it centered and stop it from stretching the form */
@@ -5730,7 +5638,7 @@ body {
 }
 
 .min-worship {
-  --min-color: #b8860b;
+  --min-color: var(--pal-b8860b);
 }
 
 .min-lol {
@@ -5814,7 +5722,7 @@ body {
   color: #fff;
   background: var(--min-color);
   border: 2px solid #fff;
-  box-shadow: 0 2px 6px rgba(10, 25, 47, 0.35);
+  box-shadow: 0 2px 6px rgba(var(--navy-900-rgb), 0.35);
 }
 
 
@@ -5865,7 +5773,7 @@ body {
 
 .teams-modal-window {
   max-width: 1040px;
-  background: linear-gradient(180deg, #fdf3e3 0%, #eef3fb 55%, var(--white) 100%);
+  background: linear-gradient(180deg, var(--pal-fdf3e3) 0%, #eef3fb 55%, var(--white) 100%);
 }
 
 .teams-modal-header {
@@ -6047,7 +5955,7 @@ body {
   font-size: 1.4rem;
   text-transform: uppercase;
   padding-right: 1.25rem;
-  border-right: 1px solid rgba(212, 175, 55, 0.4);
+  border-right: 1px solid rgba(var(--gold-rgb), 0.4);
 }
 
 .teams-modal-footer span {
@@ -6099,7 +6007,7 @@ body {
   height: 88px;
   object-fit: contain;
   border-radius: 50%;
-  filter: drop-shadow(0 4px 10px rgba(10, 25, 47, 0.25));
+  filter: drop-shadow(0 4px 10px rgba(var(--navy-900-rgb), 0.25));
 }
 
 @media (max-width: 600px) {
@@ -6158,7 +6066,7 @@ body {
   height: 96px;
   border-radius: 50%;
   border: 3px solid var(--gold-400);
-  background: rgba(7, 14, 25, 0.7);
+  background: rgba(var(--navy-950-rgb), 0.7);
   box-shadow: 0 0 22px var(--gold-glow);
   overflow: hidden;
   isolation: isolate;
@@ -6207,7 +6115,7 @@ body {
   justify-content: center;
   font-size: 2.3rem;
   color: var(--white);
-  text-shadow: 0 0 8px rgba(7, 14, 25, 0.7);
+  text-shadow: 0 0 8px rgba(var(--navy-950-rgb), 0.7);
   z-index: 3;
 }
 
@@ -6448,18 +6356,18 @@ body {
 
 /* Buttons that are navy in light mode */
 [data-theme="dark"] .btn-secondary {
-  background-color: #1b2f52;
-  border-color: #2f4a78;
+  background-color: var(--pal-1b2f52);
+  border-color: var(--pal-2f4a78);
 }
 
 [data-theme="dark"] .btn-secondary:hover {
-  background-color: #24406e;
+  background-color: var(--pal-24406e);
 }
 
 /* Pastor signature (was a black shine) */
 [data-theme="dark"] .pastor-signature {
   background: linear-gradient(115deg,
-      #cfd8e6 0%, #cfd8e6 36%, #b8c4d8 43%, #ffe9a6 50%,
+      #cfd8e6 0%, #cfd8e6 36%, #b8c4d8 43%, var(--pal-ffe9a6) 50%,
       #b8c4d8 57%, #cfd8e6 64%, #cfd8e6 100%);
   background-size: 250% 100%;
   background-position: 100% 0;
@@ -6634,7 +6542,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  border: 1px solid rgba(var(--gold-rgb), 0.35);
 }
 
 .bible-modal-window .modal-close-btn {
@@ -6650,7 +6558,7 @@ body {
   padding: 1.5rem 2rem 1rem;
   background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-850) 100%);
   color: var(--white);
-  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  border-bottom: 1px solid rgba(var(--gold-rgb), 0.25);
   flex-shrink: 0;
 }
 
@@ -6679,8 +6587,8 @@ body {
   align-items: center;
   padding: 0.25rem 0.7rem;
   border-radius: var(--radius-full);
-  background: rgba(212, 175, 55, 0.18);
-  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: rgba(var(--gold-rgb), 0.18);
+  border: 1px solid rgba(var(--gold-rgb), 0.45);
   color: var(--gold-300);
   font-size: 0.72rem;
   font-weight: 700;
@@ -6968,13 +6876,13 @@ body {
 }
 
 .bible-verse:hover {
-  background: rgba(212, 175, 55, 0.14);
+  background: rgba(var(--gold-rgb), 0.14);
 }
 
 .bible-verse.selected,
 .bible-verse.flash-highlight {
-  background: rgba(212, 175, 55, 0.26);
-  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.32);
+  background: rgba(var(--gold-rgb), 0.26);
+  box-shadow: 0 0 0 2px rgba(var(--gold-rgb), 0.32);
 }
 
 .bible-vnum {
@@ -7015,7 +6923,7 @@ body {
   font-size: 0.68em;
   font-weight: 700;
   color: var(--navy-700);
-  background: rgba(30, 58, 95, 0.1);
+  background: rgba(var(--navy-700-rgb), 0.1);
   border: none;
   border-radius: 3px;
   padding: 0 0.26rem;
@@ -7129,7 +7037,7 @@ body {
 
 [data-theme="dark"] .bible-note-ref {
   color: var(--gold-300);
-  background: rgba(212, 175, 55, 0.16);
+  background: rgba(var(--gold-rgb), 0.16);
 }
 
 [data-theme="dark"] .bible-footnotes,
@@ -7207,6 +7115,9 @@ body {
   transform: translateY(0);
 }
 
+/* ==========================================================================
+   MINISTRIES COVERFLOW (the .coverflow class is added by script.js)
+   ========================================================================== */
 .ministries-grid.coverflow {
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
@@ -7290,14 +7201,15 @@ body {
   }
 }
 
+/* ==========================================================================
+   PHOTO GALLERY - FULL-SCREEN SLIDER (the .slider class is added by script.js)
+   ========================================================================== */
 .gallery-grid.slider {
   --tw: 130px;
   --th: 180px;
   --gap: 14px;
   --pad: 32px;
-  --lift: 20px;
-  /* space under the thumbnails and caption; phones use more, see below */
-  /* clears the floating corner buttons */
+  --lift: 28px; /* space under the thumbnails and caption; phones use more, see below */
   display: block;
   position: relative;
   isolation: isolate;
@@ -7376,7 +7288,7 @@ body {
 .gallery-grid.slider .gallery-arrow {
   z-index: 4;
   top: 42%;
-  background: rgba(7, 14, 25, 0.55);
+  background: rgba(var(--navy-950-rgb), 0.55);
 }
 
 .gallery-grid.slider .gallery-arrow:hover {
@@ -7389,8 +7301,7 @@ body {
     --th: 108px;
     --gap: 8px;
     --pad: 16px;
-    --lift: 92px;
-    /* clears the floating corner buttons on phones */
+    --lift: 92px; /* clears the floating corner buttons on phones */
   }
 
   /* Caption sits above the thumbnails */
@@ -7421,6 +7332,7 @@ body {
   }
 }
 
+/* Phones: filters stay on one swipeable row so the photos fit on the same screen */
 @media (max-width: 900px) {
   #gallery .gallery-filter-tabs {
     flex-wrap: nowrap;
@@ -7440,6 +7352,7 @@ body {
   }
 }
 
+/* Footer devotional signup: captcha drops onto its own line under the email box */
 .footer-newsletter-form {
   flex-wrap: wrap;
 }
@@ -7451,6 +7364,152 @@ body {
   transform: none;
   max-width: 100%;
   overflow: hidden;
+}
+
+/* ==========================================================================
+   STATEMENT OF FAITH - 3D RING CAROUSEL (the .ring-stage class is added by script.js)
+   ========================================================================== */
+.faith-pillars-grid.ring-stage {
+  --fw: 340px;
+  --fh: auto;
+  display: block;
+  position: relative;
+  /* No visible container: full screen width, so far cards run off the screen edge instead of being cut or faded */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.faith-pillars-grid.ring-stage:focus-visible {
+  outline: 3px solid var(--gold-400);
+  outline-offset: 4px;
+}
+
+.faith-ring-viewport {
+  position: relative;
+  perspective-origin: 50% 35%;
+}
+
+.faith-ring {
+  position: absolute;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+/* script.js moves every card every frame, so no transform transition here */
+.faith-pillars-grid.ring-stage .faith-pillar-card {
+  position: absolute;
+  top: calc(var(--fh) / -2);
+  left: calc(var(--fw) / -2);
+  width: var(--fw);
+  height: var(--fh);
+  padding: 1.9rem 1.75rem 1.6rem;
+  cursor: pointer;
+  /* dark glass, so each card reads on its own with no panel behind it */
+  background: linear-gradient(150deg, rgba(var(--navy-700-rgb), 0.94), rgba(var(--navy-900-rgb), 0.92) 60%, rgba(var(--navy-800-rgb), 0.94));
+  border: 1px solid rgba(var(--gold-300-rgb), 0.35);
+  box-shadow: 0 22px 40px -14px rgba(var(--navy-950-rgb), 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: box-shadow 0.5s ease, border-color 0.5s ease;
+  will-change: transform, opacity;
+}
+
+.faith-pillars-grid.ring-stage .faith-pillar-card.is-active {
+  cursor: default;
+  border-color: rgba(var(--gold-400-rgb), 0.7);
+  box-shadow: 0 0 46px rgba(var(--gold-rgb), 0.32), 0 28px 50px -14px rgba(var(--navy-950-rgb), 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.faith-pillars-grid.ring-stage .faith-pillar-icon {
+  background: rgba(var(--gold-rgb), 0.16);
+  border: 1px solid rgba(var(--gold-rgb), 0.3);
+  color: var(--gold-300);
+}
+
+.faith-pillars-grid.ring-stage .faith-pillar-card h4 {
+  color: var(--white);
+  font-size: 1.1rem;
+}
+
+.faith-pillars-grid.ring-stage .faith-pillar-card p {
+  color: var(--cream-200);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.faith-pillars-grid.ring-stage .faith-arrow {
+  z-index: 5;
+  background: var(--navy-900);
+  border-color: var(--gold-500);
+}
+
+.faith-pillars-grid.ring-stage .faith-arrow:hover {
+  background: var(--gold-500);
+}
+
+/* keep the ring arrows clear of the floating palette circles */
+.gallery-grid.slider .lightbox-prev { left: 96px; }
+.gallery-grid.slider .lightbox-next { right: 96px; }
+@media (max-width: 900px) { .gallery-grid.slider .lightbox-prev { left: 10px; } .gallery-grid.slider .lightbox-next { right: 10px; } }
+.faith-pillars-grid.ring-stage .lightbox-prev { left: 96px; }
+.faith-pillars-grid.ring-stage .lightbox-next { right: 96px; }
+
+@media (max-width: 1100px) {
+  .faith-pillars-grid.ring-stage {
+    --fw: 310px;
+  }
+}
+
+@media (max-width: 700px) {
+  .faith-pillars-grid.ring-stage {
+    --fw: min(270px, calc(100vw - 100px));
+  }
+
+  .faith-pillars-grid.ring-stage .faith-pillar-card {
+    padding: 1.4rem 1.25rem 1.2rem;
+  }
+
+  /* Arrows move under the ring so they never cover a card */
+  .faith-pillars-grid.ring-stage .faith-arrow {
+    top: auto;
+    bottom: 16px;
+    transform: none;
+    width: 42px;
+    height: 42px;
+  }
+
+  .faith-pillars-grid.ring-stage .lightbox-prev {
+    left: calc(50% - 56px);
+  }
+
+  .faith-pillars-grid.ring-stage .lightbox-next {
+    right: calc(50% - 56px);
+  }
+}
+
+/* Light mode: the front card glows navy around its edge, like the gold glow in dark mode */
+:root:not([data-theme="dark"]) .faith-pillars-grid.ring-stage .faith-pillar-card.is-active {
+  border-color: rgba(var(--navy-600-rgb), 0.95);
+  animation: faithNavyGlow 3.6s ease-in-out infinite;
+}
+
+@keyframes faithNavyGlow {
+  0%, 100% {
+    box-shadow: 0 0 14px 2px rgba(var(--navy-600-rgb), 0.55), 0 0 40px rgba(var(--navy-700-rgb), 0.40), 0 28px 50px -14px rgba(var(--navy-950-rgb), 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 22px 4px rgba(var(--navy-glow-rgb), 0.70), 0 0 60px rgba(var(--navy-700-rgb), 0.55), 0 28px 50px -14px rgba(var(--navy-950-rgb), 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-theme="dark"]) .faith-pillars-grid.ring-stage .faith-pillar-card.is-active {
+    animation: none;
+    box-shadow: 0 0 18px 3px rgba(var(--navy-600-rgb), 0.6), 0 0 50px rgba(var(--navy-700-rgb), 0.45), 0 28px 50px -14px rgba(var(--navy-950-rgb), 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
 }
 
 /* Phones only: shorter ministry cards. Tablet and desktop sizes are untouched. */
@@ -7503,4 +7562,428 @@ body {
   .hero-bg-video {
     display: none;
   }
+}
+
+/* ==========================================================================
+   COLOUR PALETTES: <html data-palette="..."> (picked with the floating circles)
+   Each palette swaps the navy and gold families, the cream page tints and the dark-mode
+   surfaces. Light and dark mode both keep working on top of it.
+   ========================================================================== */
+html[data-palette="emerald"] {
+  --navy-950: #05100b;
+  --navy-900: #061d12;
+  --navy-850: #092518;
+  --navy-800: #0e3020;
+  --navy-700: #15412c;
+  --navy-600: #1d543b;
+  --gold-300: #fae18d;
+  --gold-400: #edcf6f;
+  --gold-500: #d4af36;
+  --gold-600: #b69424;
+  --gold-700: #917518;
+  --gold-800: #8f6f05;
+  --gold-900: #e4b10c;
+  --cream-50: #fcffee;
+  --cream-100: #f7f8ee;
+  --cream-200: #eef1e0;
+  --cream-300: #dfe4c6;
+  --d-bg: #071710;
+  --d-bg-alt: #0a2016;
+  --d-card: #0e291c;
+  --d-card-2: #123324;
+  --d-border: #1e4432;
+  --gold-rgb: 212, 175, 54;
+  --gold-300-rgb: 250, 225, 141;
+  --gold-400-rgb: 237, 207, 111;
+  --navy-950-rgb: 5, 16, 11;
+  --navy-900-rgb: 6, 29, 18;
+  --navy-850-rgb: 9, 37, 24;
+  --navy-800-rgb: 14, 48, 32;
+  --navy-700-rgb: 21, 65, 44;
+  --navy-600-rgb: 29, 84, 59;
+  --navy-glow-rgb: 39, 109, 77;
+  --pal-091022: #05130d;
+  --pal-0d1736: #071d13;
+  --pal-19284b: #102f20;
+  --pal-1b2f52: #123625;
+  --pal-223568: #153f2b;
+  --pal-24406e: #184932;
+  --pal-2f4a78: #21533c;
+  --pal-a8841c: #a5851c;
+  --pal-b08a1e: #ad8b1d;
+  --pal-b8860b: #b0890b;
+  --pal-e7c04a: #e6c044;
+  --pal-f7e7a8: #f8e6ae;
+  --pal-fdf3e3: #fcf4d9;
+  --pal-ffe27a: #ffe281;
+  --pal-ffe9a6: #ffe9a2;
+  --pal-fff7d6: #fff7db;
+}
+html[data-palette="burgundy"] {
+  --navy-950: #1c070c;
+  --navy-900: #330a14;
+  --navy-850: #3f0e1b;
+  --navy-800: #4e1624;
+  --navy-700: #681f31;
+  --navy-600: #842b41;
+  --gold-300: #f6dfb7;
+  --gold-400: #ebce9c;
+  --gold-500: #d4ad6a;
+  --gold-600: #c28e35;
+  --gold-700: #9b7025;
+  --gold-800: #9c6912;
+  --gold-900: #e7af4c;
+  --cream-50: #fffdfc;
+  --cream-100: #fdf6f3;
+  --cream-200: #f9ede7;
+  --cream-300: #f2ddd2;
+  --d-bg: #260b12;
+  --d-bg-alt: #341019;
+  --d-card: #411520;
+  --d-card-2: #501b28;
+  --d-border: #632a39;
+  --gold-rgb: 212, 173, 106;
+  --gold-300-rgb: 246, 223, 183;
+  --gold-400-rgb: 235, 206, 156;
+  --navy-950-rgb: 28, 7, 12;
+  --navy-900-rgb: 51, 10, 20;
+  --navy-850-rgb: 63, 14, 27;
+  --navy-800-rgb: 78, 22, 36;
+  --navy-700-rgb: 104, 31, 49;
+  --navy-600-rgb: 132, 43, 65;
+  --navy-glow-rgb: 169, 57, 85;
+  --pal-091022: #22080f;
+  --pal-0d1736: #320b15;
+  --pal-19284b: #4b1724;
+  --pal-1b2f52: #561a29;
+  --pal-223568: #641f30;
+  --pal-24406e: #732337;
+  --pal-2f4a78: #7e2f43;
+  --pal-a8841c: #b1802b;
+  --pal-b08a1e: #b9862e;
+  --pal-b8860b: #bf831b;
+  --pal-e7c04a: #e4bf7f;
+  --pal-f7e7a8: #f6e5c8;
+  --pal-fdf3e3: #fbf3e6;
+  --pal-ffe27a: #f9e0b6;
+  --pal-ffe9a6: #fbe8c8;
+  --pal-fff7d6: #fdf6e9;
+}
+html[data-palette="violet"] {
+  --navy-950: #13091e;
+  --navy-900: #230e3a;
+  --navy-850: #2c1347;
+  --navy-800: #371c57;
+  --navy-700: #4a2773;
+  --navy-600: #5f3590;
+  --gold-300: #fbdfa6;
+  --gold-400: #f0cd87;
+  --gold-500: #daac51;
+  --gold-600: #c38e26;
+  --gold-700: #9c7019;
+  --gold-800: #9b6905;
+  --gold-900: #f3aa19;
+  --cream-50: #fefdff;
+  --cream-100: #fbf6fd;
+  --cream-200: #f7ecfa;
+  --cream-300: #eedbf4;
+  --d-bg: #1b0e2a;
+  --d-bg-alt: #251438;
+  --d-card: #2e1a46;
+  --d-card-2: #392156;
+  --d-border: #4a3168;
+  --gold-rgb: 218, 172, 81;
+  --gold-300-rgb: 251, 223, 166;
+  --gold-400-rgb: 240, 205, 135;
+  --navy-950-rgb: 19, 9, 30;
+  --navy-900-rgb: 35, 14, 58;
+  --navy-850-rgb: 44, 19, 71;
+  --navy-800-rgb: 55, 28, 87;
+  --navy-700-rgb: 74, 39, 115;
+  --navy-600-rgb: 95, 53, 144;
+  --navy-glow-rgb: 123, 70, 183;
+  --pal-091022: #170b25;
+  --pal-0d1736: #220f38;
+  --pal-19284b: #351d51;
+  --pal-1b2f52: #3d215d;
+  --pal-223568: #48266e;
+  --pal-24406e: #532c7f;
+  --pal-2f4a78: #5d3887;
+  --pal-a8841c: #b1801e;
+  --pal-b08a1e: #b98620;
+  --pal-b8860b: #bf830b;
+  --pal-e7c04a: #eabe64;
+  --pal-f7e7a8: #f9e5bd;
+  --pal-fdf3e3: #fdf3e0;
+  --pal-ffe27a: #ffe0a1;
+  --pal-ffe9a6: #ffe8b9;
+  --pal-fff7d6: #fff6e3;
+}
+html[data-palette="ocean"] {
+  --navy-950: #050f12;
+  --navy-900: #071c20;
+  --navy-850: #0a2429;
+  --navy-800: #102e34;
+  --navy-700: #163f47;
+  --navy-600: #1f515b;
+  --gold-300: #ffdacf;
+  --gold-400: #fbc5b5;
+  --gold-500: #eda088;
+  --gold-600: #e97754;
+  --gold-700: #d94215;
+  --gold-800: #da3300;
+  --gold-900: #ffa083;
+  --cream-50: #f9fefe;
+  --cream-100: #f2f9f8;
+  --cream-200: #e6f2f1;
+  --cream-300: #d1e5e3;
+  --d-bg: #081619;
+  --d-bg-alt: #0b1f23;
+  --d-card: #0f272c;
+  --d-card-2: #143137;
+  --d-border: #204248;
+  --gold-rgb: 237, 160, 136;
+  --gold-300-rgb: 255, 218, 207;
+  --gold-400-rgb: 251, 197, 181;
+  --navy-950-rgb: 5, 15, 18;
+  --navy-900-rgb: 7, 28, 32;
+  --navy-850-rgb: 10, 36, 41;
+  --navy-800-rgb: 16, 46, 52;
+  --navy-700-rgb: 22, 63, 71;
+  --navy-600-rgb: 31, 81, 91;
+  --navy-glow-rgb: 42, 105, 118;
+  --pal-091022: #061315;
+  --pal-0d1736: #081c20;
+  --pal-19284b: #112d33;
+  --pal-1b2f52: #13343a;
+  --pal-223568: #163d44;
+  --pal-24406e: #1a464f;
+  --pal-2f4a78: #235059;
+  --pal-a8841c: #ea592d;
+  --pal-b08a1e: #eb663d;
+  --pal-b8860b: #ff511c;
+  --pal-e7c04a: #f9b49f;
+  --pal-f7e7a8: #fee1d8;
+  --pal-fdf3e3: #fff1ed;
+  --pal-ffe27a: #ffdcd1;
+  --pal-ffe9a6: #ffe5dd;
+  --pal-fff7d6: #fff5f1;
+}
+html[data-palette="copper"] {
+  --navy-950: #0d0e10;
+  --navy-900: #17191d;
+  --navy-850: #1e2125;
+  --navy-800: #272a2f;
+  --navy-700: #353a40;
+  --navy-600: #464b53;
+  --gold-300: #fedbc7;
+  --gold-400: #f7c8ad;
+  --gold-500: #e6a47e;
+  --gold-600: #df7e46;
+  --gold-700: #c3591b;
+  --gold-800: #c84a02;
+  --gold-900: #fba371;
+  --cream-50: #fffdfb;
+  --cream-100: #fbf7f3;
+  --cream-200: #f6eee7;
+  --cream-300: #ebdfd3;
+  --d-bg: #131416;
+  --d-bg-alt: #1a1c1f;
+  --d-card: #222428;
+  --d-card-2: #2a2d32;
+  --d-border: #3a3d42;
+  --gold-rgb: 230, 164, 126;
+  --gold-300-rgb: 254, 219, 199;
+  --gold-400-rgb: 247, 200, 173;
+  --navy-950-rgb: 13, 14, 16;
+  --navy-900-rgb: 23, 25, 29;
+  --navy-850-rgb: 30, 33, 37;
+  --navy-800-rgb: 39, 42, 47;
+  --navy-700-rgb: 53, 58, 64;
+  --navy-600-rgb: 70, 75, 83;
+  --navy-glow-rgb: 91, 98, 108;
+  --pal-091022: #0f1113;
+  --pal-0d1736: #17191c;
+  --pal-19284b: #26292e;
+  --pal-1b2f52: #2c3035;
+  --pal-223568: #34383e;
+  --pal-24406e: #3c4148;
+  --pal-2f4a78: #464b51;
+  --pal-a8841c: #de6520;
+  --pal-b08a1e: #e06f2e;
+  --pal-b8860b: #f35f09;
+  --pal-e7c04a: #f3b794;
+  --pal-f7e7a8: #fce2d3;
+  --pal-fdf3e3: #fef2eb;
+  --pal-ffe27a: #ffddc9;
+  --pal-ffe9a6: #ffe5d6;
+  --pal-fff7d6: #fff5ef;
+}
+html[data-palette="sky"] {
+  --navy-950: #090c21;
+  --navy-900: #0d1442;
+  --navy-850: #121a50;
+  --navy-800: #1a2460;
+  --navy-700: #25317f;
+  --navy-600: #33419e;
+  --gold-300: #b8eaff;
+  --gold-400: #92dbfb;
+  --gold-500: #58beea;
+  --gold-600: #18a2dd;
+  --gold-700: #0d80b1;
+  --gold-800: #007baf;
+  --gold-900: #3dc5ff;
+  --cream-50: #fcfdff;
+  --cream-100: #f4f8fd;
+  --cream-200: #e9f0fa;
+  --cream-300: #d6e2f4;
+  --d-bg: #0d112e;
+  --d-bg-alt: #13193e;
+  --d-card: #19204d;
+  --d-card-2: #20285e;
+  --d-border: #303870;
+  --gold-rgb: 88, 190, 234;
+  --gold-300-rgb: 184, 234, 255;
+  --gold-400-rgb: 146, 219, 251;
+  --navy-950-rgb: 9, 12, 33;
+  --navy-900-rgb: 13, 20, 66;
+  --navy-850-rgb: 18, 26, 80;
+  --navy-800-rgb: 26, 36, 96;
+  --navy-700-rgb: 37, 49, 127;
+  --navy-600-rgb: 51, 65, 158;
+  --navy-glow-rgb: 71, 87, 193;
+  --pal-091022: #0a0e29;
+  --pal-0d1736: #0e143f;
+  --pal-19284b: #1c2459;
+  --pal-1b2f52: #202967;
+  --pal-223568: #253079;
+  --pal-24406e: #2b388c;
+  --pal-2f4a78: #364393;
+  --pal-a8841c: #1092ca;
+  --pal-b08a1e: #1199d3;
+  --pal-b8860b: #0097d8;
+  --pal-e7c04a: #6fd0f9;
+  --pal-f7e7a8: #c4edff;
+  --pal-fdf3e3: #e5f7ff;
+  --pal-ffe27a: #bbebff;
+  --pal-ffe9a6: #ccf0ff;
+  --pal-fff7d6: #ebf9ff;
+}
+
+/* ==========================================================================
+   COLOUR PALETTE PICKER (floating circles, sits above the dark / light button)
+   ========================================================================== */
+.palette-picker {
+  position: fixed;
+  left: 28px;
+  bottom: 88px;
+  z-index: 999;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 10px;
+}
+
+.palette-toggle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--navy-900);
+  color: var(--gold-400);
+  border: 1.5px solid var(--gold-500);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+}
+
+.palette-toggle:hover {
+  background: var(--gold-500);
+  color: var(--navy-950);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-gold);
+}
+
+.palette-toggle:focus-visible,
+.palette-dot:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 3px;
+}
+
+.palette-list {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  max-height: 400px;
+  opacity: 1;
+  transition: max-height 0.4s ease, opacity 0.25s ease, transform 0.3s ease;
+  transform-origin: bottom center;
+}
+
+.palette-picker.is-hidden .palette-list {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(12px) scale(0.8);
+  pointer-events: none;
+  visibility: hidden;
+  transition: max-height 0.35s ease, opacity 0.2s ease, transform 0.25s ease, visibility 0s linear 0.35s;
+}
+
+.palette-dot {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  padding: 0;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--sw-a) 0 50%, var(--sw-b) 50% 100%);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.palette-dot:hover {
+  transform: scale(1.15);
+}
+
+.palette-dot[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--sw-b), 0 3px 10px rgba(0, 0, 0, 0.4);
+  transform: scale(1.1);
+}
+
+.palette-dot[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+/* Short screens (phone sideways): circles in a row to the right of the button */
+@media (max-height: 560px) {
+  .palette-picker { flex-direction: row-reverse; bottom: 84px; }
+  .palette-list { flex-direction: row-reverse; max-height: none; max-width: 400px; }
+  .palette-picker.is-hidden .palette-list { max-width: 0; max-height: none; transform: translateX(-12px) scale(0.8); }
+}
+
+@media (max-width: 600px) {
+  .palette-picker { left: 16px; bottom: 76px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palette-list, .palette-picker.is-hidden .palette-list { transition: none; }
+}
+
+@media print {
+  .palette-picker { display: none !important; }
 }
