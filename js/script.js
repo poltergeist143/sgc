@@ -2558,6 +2558,7 @@ document.addEventListener('DOMContentLoaded', () => {
     stage.setAttribute('aria-label', 'Church ministries. Choose an icon to read about that ministry.');
     stage.innerHTML = `
       <div class="legend3d-sparks" aria-hidden="true"></div>
+         <h4 class="legend3d-title"><i class="fa-solid fa-hands-holding-circle" aria-hidden="true"></i> Ministry Teams</h4>
       <div class="legend3d-viewport">
         <div class="legend3d-ring">
           <span class="legend3d-floor" aria-hidden="true"></span>
