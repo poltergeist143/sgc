@@ -1203,6 +1203,166 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ==========================================================================
+   14b. SERVICE CARDS: 3D FLIP (front = title, back = details)
+   Hover on desktop, tap on touch, Enter/Space on keyboard.
+   ========================================================================== */
+  (() => {
+    const cards = document.querySelectorAll('.services-container .service-card');
+    if (!cards.length) return;
+
+    const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const icons = ['fa-sun', 'fa-music', 'fa-hands-praying'];
+    const all = [];
+
+    cards.forEach((card, i) => {
+      const title = (card.querySelector('.service-card-title')?.textContent || 'Service').trim();
+      const badge = (card.querySelector('.service-badge')?.textContent || '').trim();
+
+      // 1. the existing content moves, untouched, onto the BACK face
+      const back = document.createElement('div');
+      back.className = 'service-face service-face-back';
+      back.append(...Array.from(card.childNodes));
+      back.insertAdjacentHTML('afterbegin', '<span class="service-flip-tap" aria-hidden="true"><i class="fa-solid fa-rotate"></i></span>');
+
+      // 2. the FRONT face shows only the title (plus icon and badge)
+      const front = document.createElement('div');
+      front.className = 'service-face service-face-front';
+      front.innerHTML = `
+        <span class="service-flip-tap" aria-hidden="true"><i class="fa-solid fa-rotate"></i></span>
+        <span class="service-front-icon"><i class="fa-solid ${icons[i % icons.length]}" aria-hidden="true"></i></span>
+        ${badge ? `<span class="service-front-badge">${esc(badge)}</span>` : ''}
+        <h3 class="service-front-title">${esc(title)}</h3>
+        <hr class="service-front-rule">`;
+
+      const flip = document.createElement('div');
+      flip.className = 'service-flip';
+      flip.append(front, back);
+      card.appendChild(flip);
+
+      card.classList.add('is-flip');
+      card.tabIndex = 0;
+      card.setAttribute('role', 'group');
+      card.setAttribute('aria-label', `${title}. Press Enter to show the details.`);
+
+      const set = (on) => {
+        card.classList.toggle('is-flipped', on);
+        front.setAttribute('aria-hidden', String(on));
+        back.setAttribute('aria-hidden', String(!on));
+      };
+      set(false);
+      card._setFlip = set;
+      all.push(card);
+
+      // mouse / pen: hover. Touch: tap. The card itself never rotates, so child elements can't interrupt it.
+      let lastType = 'mouse';
+      card.addEventListener('pointerdown', (e) => { lastType = e.pointerType || 'mouse'; });
+      card.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') set(true); });
+      card.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') set(false); });
+      card.addEventListener('click', () => {
+        if (lastType !== 'touch') return;
+        set(!card.classList.contains('is-flipped'));
+      });
+
+      // keyboard
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          set(!card.classList.contains('is-flipped'));
+        } else if (e.key === 'Escape') {
+          set(false);
+        }
+      });
+    });
+
+    // touch: tapping anywhere else flips open cards back to the title
+    document.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch') return;
+      all.forEach(card => { if (!card.contains(e.target)) card._setFlip(false); });
+    });
+  })();
+
+  /* ==========================================================================
+   14c. SERVICE CARDS: STACKED -> SCATTERED when the section is on screen,
+   stacked again when it scrolls away
+   ========================================================================== */
+  (() => {
+    const box = document.querySelector('.services-container');
+    const cards = box ? Array.from(box.querySelectorAll('.service-card')) : [];
+    if (!cards.length || !('IntersectionObserver' in window)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // the old fade-up would fight the stack animation on the same element
+    cards.forEach(c => c.classList.remove('reveal-on-scroll', 'reveal-left', 'reveal-right', 'reveal-zoom', 'reveal-pop', 'reveal-blur'));
+
+    // measure with offsetLeft/offsetTop, which ignore transforms, so the numbers stay right mid-animation
+    const measure = () => {
+      const cx = cards.reduce((s, c) => s + c.offsetLeft + c.offsetWidth / 2, 0) / cards.length;
+      const cy = cards.reduce((s, c) => s + c.offsetTop + c.offsetHeight / 2, 0) / cards.length;
+      const mid = (cards.length - 1) / 2;
+      cards.forEach((c, i) => {
+        const x = c.offsetLeft + c.offsetWidth / 2;
+        const y = c.offsetTop + c.offsetHeight / 2;
+        const k = i - mid;                                   // -1, 0, 1 for three cards
+        c.style.setProperty('--sx', `${(cx - x + k * 10).toFixed(1)}px`);
+        c.style.setProperty('--sy', `${(cy - y + Math.abs(k) * 6).toFixed(1)}px`);
+        c.style.setProperty('--sr', `${(k * 6).toFixed(1)}deg`);
+        c.style.setProperty('--sz', String(10 - Math.abs(Math.round(k))));   // middle card on top
+      });
+    };
+
+    const setStacked = (stacked) => {
+      cards.forEach((c, i) => {
+        // fan out left to right; collapse right to left
+        c.style.setProperty('--stack-delay', `${((stacked ? cards.length - 1 - i : i) * 0.1).toFixed(2)}s`);
+        if (stacked && c._setFlip && !c.matches(':hover')) c._setFlip(false);     // a flipped card turns back before stacking
+      });
+      box.classList.toggle('is-stacked', stacked);
+    };
+
+    measure();
+    box.classList.add('is-stacked');                         // start as a pile
+
+    // The pile stays visible for a moment before it fans out, so slow and fast scrollers both see it.
+    const FAN_OUT_WAIT = 1000;   // ms the section must be on screen before the cards fan out
+    const STACK_WAIT = 150;     // ms after it leaves the middle of the screen before the cards stack
+    let timer = 0;
+
+    // Fan out once at least half of the cards area is on screen; stack again once less than half is.
+    // "Half" is measured against the smaller of the cards area and the screen, so tall phone
+    // layouts (three cards in one column) work too.
+    const HALF = 0.5;
+    let wanted = false;          // false = stacked, true = fanned out
+    const thresholds = Array.from({ length: 21 }, (_, i) => i / 20);
+
+    new IntersectionObserver(([entry]) => {
+      const viewH = (entry.rootBounds && entry.rootBounds.height) || window.innerHeight;
+      const basis = Math.min(entry.boundingClientRect.height, viewH) || 1;
+      const visible = entry.isIntersecting ? entry.intersectionRect.height / basis : 0;
+      const next = visible >= HALF;
+      if (next === wanted) return;             // no change in state: leave any pending timer alone
+      wanted = next;
+
+      clearTimeout(timer);                     // scrolling back and forth cancels a pending change
+      timer = setTimeout(() => {
+        measure();
+        setStacked(!wanted);
+      }, wanted ? FAN_OUT_WAIT : STACK_WAIT);
+    }, { threshold: thresholds }).observe(box);
+
+    window.addEventListener('resize', measure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    // after the cards finish moving, flip the one the mouse is resting on
+    let lastMouse = null;
+    document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') lastMouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+    box.addEventListener('transitionend', (e) => {
+      if (e.propertyName !== 'transform' || !lastMouse) return;
+      const el = document.elementFromPoint(lastMouse.x, lastMouse.y);
+      const hit = el && el.closest('.services-container .service-card');
+      cards.forEach(c => { if (c._setFlip && !('ontouchstart' in window)) c._setFlip(c === hit); });
+    });
+  })();
+
+  /* ==========================================================================
      15. CONTACT FORM VALIDATION & SUBMISSION
      ========================================================================== */
   const contactForm = document.getElementById('contactForm');
