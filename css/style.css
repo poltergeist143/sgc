@@ -4617,8 +4617,13 @@ img {
 }
 
 @keyframes titleSweep {
-  from { background-position: 200% 0; }
-  to { background-position: 0 0; }
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
 }
 
 /* 4. Tagline rotator */
@@ -4709,7 +4714,8 @@ img {
   }
 }
 
-@media print, (forced-colors: active) {
+@media print,
+(forced-colors: active) {
   .section-header .section-title {
     background: none !important;
     -webkit-text-fill-color: currentColor !important;
@@ -7209,7 +7215,8 @@ body {
   --th: 180px;
   --gap: 14px;
   --pad: 32px;
-  --lift: 28px; /* space under the thumbnails and caption; phones use more, see below */
+  --lift: 28px;
+  /* space under the thumbnails and caption; phones use more, see below */
   display: block;
   position: relative;
   isolation: isolate;
@@ -7301,7 +7308,8 @@ body {
     --th: 108px;
     --gap: 8px;
     --pad: 16px;
-    --lift: 92px; /* clears the floating corner buttons on phones */
+    --lift: 92px;
+    /* clears the floating corner buttons on phones */
   }
 
   /* Caption sits above the thumbnails */
@@ -7451,11 +7459,31 @@ body {
 }
 
 /* keep the ring arrows clear of the floating palette circles */
-.gallery-grid.slider .lightbox-prev { left: 96px; }
-.gallery-grid.slider .lightbox-next { right: 96px; }
-@media (max-width: 900px) { .gallery-grid.slider .lightbox-prev { left: 10px; } .gallery-grid.slider .lightbox-next { right: 10px; } }
-.faith-pillars-grid.ring-stage .lightbox-prev { left: 96px; }
-.faith-pillars-grid.ring-stage .lightbox-next { right: 96px; }
+.gallery-grid.slider .lightbox-prev {
+  left: 96px;
+}
+
+.gallery-grid.slider .lightbox-next {
+  right: 96px;
+}
+
+@media (max-width: 900px) {
+  .gallery-grid.slider .lightbox-prev {
+    left: 10px;
+  }
+
+  .gallery-grid.slider .lightbox-next {
+    right: 10px;
+  }
+}
+
+.faith-pillars-grid.ring-stage .lightbox-prev {
+  left: 96px;
+}
+
+.faith-pillars-grid.ring-stage .lightbox-next {
+  right: 96px;
+}
 
 @media (max-width: 1100px) {
   .faith-pillars-grid.ring-stage {
@@ -7497,9 +7525,12 @@ body {
 }
 
 @keyframes faithNavyGlow {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 14px 2px rgba(var(--navy-600-rgb), 0.55), 0 0 40px rgba(var(--navy-700-rgb), 0.40), 0 28px 50px -14px rgba(var(--navy-950-rgb), 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   }
+
   50% {
     box-shadow: 0 0 22px 4px rgba(var(--navy-glow-rgb), 0.70), 0 0 60px rgba(var(--navy-700-rgb), 0.55), 0 28px 50px -14px rgba(var(--navy-950-rgb), 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   }
@@ -7619,6 +7650,7 @@ html[data-palette="emerald"] {
   --pal-ffe9a6: #ffe9a2;
   --pal-fff7d6: #fff7db;
 }
+
 html[data-palette="burgundy"] {
   --navy-950: #1c070c;
   --navy-900: #330a14;
@@ -7669,6 +7701,7 @@ html[data-palette="burgundy"] {
   --pal-ffe9a6: #fbe8c8;
   --pal-fff7d6: #fdf6e9;
 }
+
 html[data-palette="violet"] {
   --navy-950: #13091e;
   --navy-900: #230e3a;
@@ -7719,6 +7752,7 @@ html[data-palette="violet"] {
   --pal-ffe9a6: #ffe8b9;
   --pal-fff7d6: #fff6e3;
 }
+
 html[data-palette="ocean"] {
   --navy-950: #050f12;
   --navy-900: #071c20;
@@ -7769,6 +7803,7 @@ html[data-palette="ocean"] {
   --pal-ffe9a6: #ffe5dd;
   --pal-fff7d6: #fff5f1;
 }
+
 html[data-palette="copper"] {
   --navy-950: #0d0e10;
   --navy-900: #17191d;
@@ -7819,6 +7854,7 @@ html[data-palette="copper"] {
   --pal-ffe9a6: #ffe5d6;
   --pal-fff7d6: #fff5ef;
 }
+
 html[data-palette="sky"] {
   --navy-950: #090c21;
   --navy-900: #0d1442;
@@ -7870,6 +7906,173 @@ html[data-palette="sky"] {
   --pal-fff7d6: #ebf9ff;
 }
 
+/* ---------- Pink & White ---------- */
+html[data-palette="pink-white"] {
+  --navy-950: #6e1240;
+  --navy-900: #d63384;
+  --navy-850: #c92c78;
+  --navy-800: #b8266c;
+  --navy-700: #9e1f5c;
+  --navy-600: #861a4d;
+  --gold-300: #ffffff;
+  --gold-400: #ffe3f0;
+  --gold-500: #ffc2dd;
+  --gold-600: #d6336c;
+  --gold-700: #b0245a;
+  --gold-800: #9c1d4e;
+  --gold-900: #ffd1e6;
+  --cream-50: #fffafc;
+  --cream-100: #fff3f8;
+  --cream-200: #ffe8f1;
+  --cream-300: #fbd3e4;
+  --d-bg: #2b0d1c;
+  --d-bg-alt: #3a1226;
+  --d-card: #4a1830;
+  --d-card-2: #5a1f3a;
+  --d-border: #7a2e52;
+  --gold-rgb: 255, 194, 221;
+  --gold-300-rgb: 255, 255, 255;
+  --gold-400-rgb: 255, 227, 240;
+  --navy-950-rgb: 110, 18, 64;
+  --navy-900-rgb: 214, 51, 132;
+  --navy-850-rgb: 201, 44, 120;
+  --navy-800-rgb: 184, 38, 108;
+  --navy-700-rgb: 158, 31, 92;
+  --navy-600-rgb: 134, 26, 77;
+  --navy-glow-rgb: 240, 100, 165;
+}
+
+/* ---------- Pink & Black ---------- */
+html[data-palette="pink-black"] {
+  --navy-950: #0d0508;
+  --navy-900: #240a16;
+  --navy-850: #2e0e1d;
+  --navy-800: #3a1326;
+  --navy-700: #521b37;
+  --navy-600: #6d2549;
+  --gold-300: #ffc2dc;
+  --gold-400: #ff8fbf;
+  --gold-500: #ff4fa0;
+  --gold-600: #e0307f;
+  --gold-700: #b01f62;
+  --gold-800: #a3175a;
+  --gold-900: #ff6db0;
+  --cream-50: #fffbfd;
+  --cream-100: #fdf4f8;
+  --cream-200: #f9e8f0;
+  --cream-300: #f1d3e1;
+  --d-bg: #160810;
+  --d-bg-alt: #1f0c17;
+  --d-card: #2a1020;
+  --d-card-2: #35162a;
+  --d-border: #4c2440;
+  --gold-rgb: 255, 79, 160;
+  --gold-300-rgb: 255, 194, 220;
+  --gold-400-rgb: 255, 143, 191;
+  --navy-950-rgb: 13, 5, 8;
+  --navy-900-rgb: 36, 10, 22;
+  --navy-850-rgb: 46, 14, 29;
+  --navy-800-rgb: 58, 19, 38;
+  --navy-700-rgb: 82, 27, 55;
+  --navy-600-rgb: 109, 37, 73;
+  --navy-glow-rgb: 150, 50, 100;
+}
+
+/* ---------- Charcoal Gray ---------- */
+html[data-palette="charcoal-gray"] {
+  --navy-950: #171c26;
+  --navy-900: #2d3748;
+  --navy-850: #374357;
+  --navy-800: #404b60;
+  --navy-700: #4a5568;
+  --navy-600: #5b677c;
+  --gold-300: #e2e8f0;
+  --gold-400: #cbd5e1;
+  --gold-500: #a0aec0;
+  --gold-600: #64748b;
+  --gold-700: #475569;
+  --gold-800: #475569;
+  --gold-900: #cbd5e1;
+  --cream-50: #fafbfc;
+  --cream-100: #f4f6f8;
+  --cream-200: #e9edf1;
+  --cream-300: #d6dde4;
+  --d-bg: #14171c;
+  --d-bg-alt: #1a1e25;
+  --d-card: #21262e;
+  --d-card-2: #2a303a;
+  --d-border: #3b4351;
+  --gold-rgb: 160, 174, 192;
+  --gold-300-rgb: 226, 232, 240;
+  --gold-400-rgb: 203, 213, 225;
+  --navy-950-rgb: 23, 28, 38;
+  --navy-900-rgb: 45, 55, 72;
+  --navy-850-rgb: 55, 67, 87;
+  --navy-800-rgb: 64, 75, 96;
+  --navy-700-rgb: 74, 85, 104;
+  --navy-600-rgb: 91, 103, 124;
+  --navy-glow-rgb: 120, 134, 156;
+}
+
+/* ---------- Acid Yellow ---------- */
+html[data-palette="acid-yellow"] {
+  --navy-950: #0b0c05;
+  --navy-900: #17180a;
+  --navy-850: #1f210e;
+  --navy-800: #2a2c12;
+  --navy-700: #3d4019;
+  --navy-600: #52561f;
+  --gold-300: #fbff9e;
+  --gold-400: #f3ff5c;
+  --gold-500: #e6f21a;
+  --gold-600: #b5c40c;
+  --gold-700: #8a9608;
+  --gold-800: #7a8506;
+  --gold-900: #f0ff3a;
+  --cream-50: #fdfef6;
+  --cream-100: #f9fbe9;
+  --cream-200: #f1f5d3;
+  --cream-300: #e4ebb0;
+  --d-bg: #0f1007;
+  --d-bg-alt: #161809;
+  --d-card: #1e2010;
+  --d-card-2: #272a15;
+  --d-border: #3a3f1d;
+  --gold-rgb: 230, 242, 26;
+  --gold-300-rgb: 251, 255, 158;
+  --gold-400-rgb: 243, 255, 92;
+  --navy-950-rgb: 11, 12, 5;
+  --navy-900-rgb: 23, 24, 10;
+  --navy-850-rgb: 31, 33, 14;
+  --navy-800-rgb: 42, 44, 18;
+  --navy-700-rgb: 61, 64, 25;
+  --navy-600-rgb: 82, 86, 31;
+  --navy-glow-rgb: 110, 116, 40;
+}
+
+/* Helper colours used by the song shelf, hero title shine etc. follow each palette */
+html[data-palette="pink-white"],
+html[data-palette="pink-black"],
+html[data-palette="charcoal-gray"],
+html[data-palette="acid-yellow"] {
+  --pal-091022: var(--navy-950);
+  --pal-0d1736: var(--navy-900);
+  --pal-19284b: var(--navy-800);
+  --pal-1b2f52: var(--navy-800);
+  --pal-223568: var(--navy-700);
+  --pal-24406e: var(--navy-700);
+  --pal-2f4a78: var(--navy-600);
+  --pal-a8841c: var(--gold-700);
+  --pal-b08a1e: var(--gold-600);
+  --pal-b8860b: var(--gold-600);
+  --pal-e7c04a: var(--gold-400);
+  --pal-f7e7a8: var(--gold-300);
+  --pal-fdf3e3: var(--cream-200);
+  --pal-ffe27a: var(--gold-300);
+  --pal-ffe9a6: var(--gold-300);
+  --pal-fff7d6: var(--cream-100);
+}
+
 /* ==========================================================================
    COLOUR PALETTE PICKER (floating circles, sits above the dark / light button)
    ========================================================================== */
@@ -7914,9 +8117,9 @@ html[data-palette="sky"] {
 }
 
 .palette-list {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, 30px);
+  gap: 10px 12px;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -7953,7 +8156,7 @@ html[data-palette="sky"] {
 }
 
 .palette-dot[aria-pressed="true"] {
-  box-shadow: 0 0 0 3px var(--sw-b), 0 3px 10px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 3px var(--sw-b, #fff), 0 3px 10px rgba(0, 0, 0, 0.4);
   transform: scale(1.1);
 }
 
@@ -7969,21 +8172,602 @@ html[data-palette="sky"] {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
 }
 
+/* Swatch colours live in CSS, so every dot always has a colour */
+.palette-dot[data-palette="royal"] {
+  --sw-a: #1e3a5f;
+  --sw-b: #d4af37;
+}
+
+.palette-dot[data-palette="emerald"] {
+  --sw-a: #15412c;
+  --sw-b: #d4af36;
+}
+
+.palette-dot[data-palette="burgundy"] {
+  --sw-a: #681f31;
+  --sw-b: #d4ad6a;
+}
+
+.palette-dot[data-palette="violet"] {
+  --sw-a: #4a2773;
+  --sw-b: #daac51;
+}
+
+.palette-dot[data-palette="ocean"] {
+  --sw-a: #163f47;
+  --sw-b: #eda088;
+}
+
+.palette-dot[data-palette="copper"] {
+  --sw-a: #353a40;
+  --sw-b: #e6a47e;
+}
+
+.palette-dot[data-palette="sky"] {
+  --sw-a: #25317f;
+  --sw-b: #58beea;
+}
+
+.palette-dot[data-palette="pink-white"] {
+  --sw-a: #d63384;
+  --sw-b: #ffe3f0;
+}
+
+.palette-dot[data-palette="pink-black"] {
+  --sw-a: #240a16;
+  --sw-b: #ff4fa0;
+}
+
+.palette-dot[data-palette="charcoal-gray"] {
+  --sw-a: #2d3748;
+  --sw-b: #cbd5e1;
+}
+
+.palette-dot[data-palette="acid-yellow"] {
+  --sw-a: #17180a;
+  --sw-b: #e6f21a;
+}
+
 /* Short screens (phone sideways): circles in a row to the right of the button */
+/* 11 palettes = odd count: centre the last one */
+.palette-list li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+/* Short screens (phone sideways): 4 columns so it still fits */
 @media (max-height: 560px) {
-  .palette-picker { flex-direction: row-reverse; bottom: 84px; }
-  .palette-list { flex-direction: row-reverse; max-height: none; max-width: 400px; }
-  .palette-picker.is-hidden .palette-list { max-width: 0; max-height: none; transform: translateX(-12px) scale(0.8); }
+  .palette-picker {
+    bottom: 84px;
+  }
+
+  .palette-list {
+    grid-template-columns: repeat(4, 30px);
+  }
+
+  .palette-picker.is-hidden .palette-list {
+    max-height: 0;
+  }
+}
+
+.palette-picker.is-hidden .palette-list {
+  max-width: 0;
+  max-height: none;
+  transform: translateX(-12px) scale(0.8);
+}
 }
 
 @media (max-width: 600px) {
-  .palette-picker { left: 16px; bottom: 76px; }
+  .palette-picker {
+    left: 16px;
+    bottom: 76px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .palette-list, .palette-picker.is-hidden .palette-list { transition: none; }
+
+  .palette-list,
+  .palette-picker.is-hidden .palette-list {
+    transition: none;
+  }
 }
 
 @media print {
-  .palette-picker { display: none !important; }
+  .palette-picker {
+    display: none !important;
+  }
+}
+
+/* ---------- Palette "paint" animation ---------- */
+.palette-blob {
+  position: fixed;
+  z-index: 3600;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background-size: cover;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.palette-paint-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3500;
+  pointer-events: none;
+}
+
+/* The new colours are revealed as a circle growing from the centre */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* ==========================================================================
+   MINISTRY LEGEND: 3D INFINITE CAROUSEL
+   ========================================================================== */
+.ministry-legend.is-enhanced {
+  display: none;
+}
+
+.legend3d {
+  --l3-icon: 84px;
+  /* JS resizes this per screen */
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin: 0.5rem auto 1rem;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  /* no horizontal page overflow */
+  isolation: isolate;
+  cursor: grab;
+  touch-action: pan-y;
+  /* vertical scroll still works, horizontal swipe spins */
+  user-select: none;
+  -webkit-user-select: none;
+  background:
+    radial-gradient(ellipse at 50% 88%, rgba(var(--gold-rgb), 0.18), transparent 62%),
+    linear-gradient(180deg, var(--navy-900), var(--navy-950));
+  border: 1px solid rgba(var(--gold-rgb), 0.35);
+  box-shadow: var(--shadow-xl), inset 0 0 40px rgba(var(--gold-rgb), 0.08);
+}
+
+.legend3d.is-dragging {
+  cursor: grabbing;
+}
+
+/* ---------- floating light particles ---------- */
+.legend3d-sparks {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.legend3d-spark {
+  position: absolute;
+  width: var(--s, 3px);
+  height: var(--s, 3px);
+  border-radius: 50%;
+  background: var(--gold-300);
+  box-shadow: 0 0 8px 2px rgba(var(--gold-rgb), 0.7);
+  opacity: 0;
+  animation: l3dSpark var(--d, 7s) linear var(--delay, 0s) infinite;
+}
+
+@keyframes l3dSpark {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.4);
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translate3d(14px, -90px, 0) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- 3D scene ---------- */
+.legend3d-viewport {
+  position: relative;
+  z-index: 1;
+  /* height, perspective and perspective-origin are set by JS */
+}
+
+.legend3d-ring {
+  position: absolute;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+/* glowing platform under the ring */
+.legend3d-floor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(var(--gold-rgb), 0.28) 0%, rgba(var(--gold-rgb), 0.1) 45%, rgba(var(--gold-rgb), 0) 70%);
+  border: 2px dashed rgba(var(--gold-rgb), 0.55);
+  box-shadow: inset 0 0 30px rgba(var(--gold-rgb), 0.25), 0 0 30px rgba(var(--gold-rgb), 0.2);
+  transform: translateY(var(--fy, 60px)) rotateX(90deg);
+  animation: l3dFloor 22s linear infinite;
+}
+
+.legend3d-floor::after {
+  content: "";
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--gold-rgb), 0.35);
+}
+
+@keyframes l3dFloor {
+  from {
+    transform: translateY(var(--fy, 60px)) rotateX(90deg) rotate(0deg);
+  }
+
+  to {
+    transform: translateY(var(--fy, 60px)) rotateX(90deg) rotate(360deg);
+  }
+}
+
+/* ---------- one ministry icon ---------- */
+.legend3d-item {
+  position: absolute;
+  width: var(--l3-icon);
+  height: var(--l3-icon);
+  left: calc(var(--l3-icon) / -2);
+  top: calc(var(--l3-icon) / -2);
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  /* lets the icon pop out in real 3D */
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.legend3d-halo {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: var(--min-color, var(--gold-500));
+  filter: blur(16px);
+  opacity: 0.22;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.legend3d-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: calc(var(--l3-icon) * 0.42);
+  color: #fff;
+  background: var(--min-color, var(--navy-700));
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.55) 0, rgba(255, 255, 255, 0) 42%),
+    linear-gradient(150deg, var(--min-color, var(--navy-700)) 0%, color-mix(in srgb, var(--min-color, var(--navy-700)) 55%, #000) 100%);
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.45),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.25),
+    inset 0 3px 6px rgba(255, 255, 255, 0.35);
+  filter: brightness(var(--dim, 1));
+  /* inactive icons are darker */
+  transform: translateZ(1px);
+  transition:
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.legend3d-icon i {
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* glowing outline ring (hover / focus / tap) */
+.legend3d-icon::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-300);
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.legend3d-item:focus-visible .legend3d-icon {
+  outline: 3px solid var(--gold-300);
+  outline-offset: 6px;
+}
+
+/* front icon: spring bounce when it arrives, then a soft pulse */
+.legend3d-item.is-active .legend3d-icon {
+  animation: l3dSpring 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) both,
+    l3dPulse 2.4s ease-in-out 0.8s infinite;
+}
+
+.legend3d-item.is-active .legend3d-halo {
+  opacity: 0.55;
+}
+
+@keyframes l3dSpring {
+  0% {
+    scale: 0.82;
+  }
+
+  35% {
+    scale: 1.16;
+  }
+
+  55% {
+    scale: 0.95;
+  }
+
+  75% {
+    scale: 1.05;
+  }
+
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes l3dPulse {
+  50% {
+    box-shadow:
+      0 12px 24px rgba(0, 0, 0, 0.45),
+      0 0 26px 4px rgba(var(--gold-rgb), 0.55),
+      inset 0 -6px 12px rgba(0, 0, 0, 0.25),
+      inset 0 3px 6px rgba(255, 255, 255, 0.35);
+  }
+}
+
+/* hover / keyboard focus / first tap on touch */
+.legend3d-item.is-hover .legend3d-icon {
+  transform: translateZ(46px) scale(1.18);
+  border-color: var(--gold-300);
+  filter: brightness(1.12);
+  box-shadow:
+    0 18px 30px rgba(0, 0, 0, 0.5),
+    0 0 28px 6px rgba(var(--gold-rgb), 0.6),
+    inset 0 3px 6px rgba(255, 255, 255, 0.4);
+}
+
+.legend3d-item.is-hover .legend3d-icon::before {
+  opacity: 1;
+  transform: scale(1);
+  animation: l3dRing 1.2s ease-out infinite;
+}
+
+.legend3d-item.is-hover .legend3d-halo {
+  opacity: 0.95;
+  transform: scale(1.25);
+}
+
+@keyframes l3dRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--gold-rgb), 0.55);
+  }
+
+  100% {
+    box-shadow: 0 0 0 14px rgba(var(--gold-rgb), 0);
+  }
+}
+
+/* click: comes toward the viewer, grows and flashes (must stay after the rules above) */
+.legend3d-item.is-selected .legend3d-icon {
+  animation: l3dSelect 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.25) forwards;
+}
+
+.legend3d-item.is-selected .legend3d-halo {
+  opacity: 1;
+  transform: scale(2.3);
+}
+
+@keyframes l3dSelect {
+  0% {
+    transform: translateZ(1px) scale(1);
+  }
+
+  35% {
+    transform: translateZ(90px) scale(1.7);
+  }
+
+  55% {
+    transform: translateZ(70px) scale(1.4);
+  }
+
+  100% {
+    transform: translateZ(110px) scale(1.55);
+    border-color: var(--gold-300);
+    filter: brightness(1.2);
+    box-shadow: 0 0 0 4px var(--gold-300), 0 0 60px 18px rgba(var(--gold-rgb), 0.8);
+  }
+}
+
+/* ---------- floating name label (2D layer, always on top) ---------- */
+.legend3d-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  padding: 0.4rem 1rem;
+  border-radius: var(--radius-full);
+  background: var(--lc, var(--navy-700));
+  color: #fff;
+  border: 2px solid #fff;
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(var(--gold-rgb), 0.45);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -100%) scale(0.8);
+  transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.legend3d-label.show {
+  opacity: 1;
+  transform: translate(-50%, calc(-100% - 12px)) scale(1);
+}
+
+.legend3d-label::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + var(--ax, 0px));
+  bottom: -8px;
+  width: 10px;
+  height: 10px;
+  background: var(--lc, var(--navy-700));
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.legend3d-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  z-index: 2;
+  margin: 0;
+  text-align: center;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(var(--gold-300-rgb), 0.8);
+  pointer-events: none;
+  bottom: 6px;
+}
+
+@media (max-width: 720px) {
+  .legend3d-label {
+    font-size: 0.7rem;
+    padding: 0.32rem 0.8rem;
+  }
+
+  .legend3d-hint {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legend3d-spark {
+    display: none;
+  }
+
+  .legend3d-floor,
+  .legend3d-item.is-active .legend3d-icon,
+  .legend3d-item.is-hover .legend3d-icon::before {
+    animation: none;
+  }
+}
+
+/* ---------- ministry card popup ---------- */
+.legend-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1.25rem;
+  overflow-y: auto;
+  background: rgba(var(--navy-950-rgb), 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.legend-modal[hidden] {
+  display: none;
+}
+
+.legend-modal.is-open {
+  opacity: 1;
+}
+
+.legend-modal-stage {
+  position: relative;
+  width: min(440px, 100%);
+  margin: auto;
+}
+
+.legend-modal-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--navy-900);
+  color: var(--gold-300);
+  border: 1.5px solid var(--gold-500);
+  font-size: 1.5rem;
+  line-height: 1;
+  box-shadow: var(--shadow-lg);
+  transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.legend-modal-close:hover,
+.legend-modal-close:focus-visible {
+  background: var(--gold-500);
+  color: var(--navy-950);
+  transform: rotate(90deg);
+  outline: none;
+}
+
+/* the cloned .team-card, shown larger */
+.legend-modal-card .team-card {
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(var(--gold-rgb), 0.6), 0 0 50px rgba(var(--gold-rgb), 0.25);
+}
+
+.legend-modal-card .team-card:hover {
+  transform: none;
+}
+
+.legend-modal-card .team-card-head h4 {
+  font-size: 1.25rem;
+}
+
+.legend-modal-card .team-card-body p {
+  font-size: 1.02rem;
+}
+
+.legend-modal-card .team-tagline {
+  font-size: 1rem;
 }

@@ -484,17 +484,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 15000);
   }
   /* ==========================================================================
-   6c. COLOUR PALETTE PICKER (floating circles above the dark / light button)
-   ========================================================================== */
+ 6c. COLOUR PALETTE PICKER (floating circles above the dark / light button)
+ Click a circle: it floats to the centre of the screen, then the new colours
+ "paint" the page outward from there.
+ ========================================================================== */
   const palettePicker = document.getElementById('palettePicker');
   if (palettePicker) {
     const rootEl = document.documentElement;
     const toggle = document.getElementById('paletteToggle');
     const dots = palettePicker.querySelectorAll('.palette-dot');
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    const NAV = { royal: '#0a192f', emerald: '#07241a', burgundy: '#2a0b13', violet: '#1a0d30', ocean: '#08242a', copper: '#16191d', sky: '#0d1340' };
+    const NAV = {
+      royal: '#0a192f', emerald: '#07241a', burgundy: '#2a0b13', violet: '#1a0d30',
+      ocean: '#08242a', copper: '#16191d', sky: '#0d1340',
+      'pink-white': '#d63384', 'pink-black': '#240a16',
+      'charcoal-gray': '#2d3748', 'acid-yellow': '#17180a'
+    };
 
-    // The site always opens in the original colours; a palette lasts until the page is reloaded
+    const currentPalette = () => rootEl.getAttribute('data-palette') || 'royal';
+
+    // Applies a palette instantly (no animation)
     const setPalette = (id) => {
       if (!NAV[id]) id = 'royal';
       if (id === 'royal') rootEl.removeAttribute('data-palette');
@@ -503,9 +512,86 @@ document.addEventListener('DOMContentLoaded', () => {
       if (metaTheme) metaTheme.setAttribute('content', NAV[id]);
     };
     setPalette('royal');
-    dots.forEach(d => d.addEventListener('click', () => setPalette(d.dataset.palette)));
 
-    // Hide / show the circles (choice remembered)
+    // Animated version: blob floats to the centre, then the colour spreads over the page
+    let painting = false;
+    const paintTo = async (dot) => {
+      const id = dot.dataset.palette;
+      if (painting || id === currentPalette()) return;
+      if (reduceMotion) { setPalette(id); return; }
+      painting = true;
+
+      const r = dot.getBoundingClientRect();
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      const dx = cx - (r.left + r.width / 2);
+      const dy = cy - (r.top + r.height / 2);
+      const endScale = 3;
+
+      // 1. a copy of the clicked circle, placed exactly on top of it
+      const blob = document.createElement('div');
+      blob.className = 'palette-blob';
+      Object.assign(blob.style, {
+        left: r.left + 'px', top: r.top + 'px',
+        width: r.width + 'px', height: r.height + 'px',
+        backgroundImage: getComputedStyle(dot).backgroundImage
+      });
+      document.body.appendChild(blob);
+
+      try {
+        // 2. float to the middle of the screen along a small arc, growing as it goes
+        await blob.animate([
+          { transform: 'translate(0, 0) scale(1)' },
+          { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 50}px) scale(1.9)`, offset: 0.5 },
+          { transform: `translate(${dx}px, ${dy}px) scale(${endScale})` }
+        ], { duration: 850, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' }).finished;
+
+        // 3. a short hover at the centre
+        await blob.animate([
+          { transform: `translate(${dx}px, ${dy}px) scale(${endScale})` },
+          { transform: `translate(${dx}px, ${dy - 8}px) scale(${endScale * 1.1})` },
+          { transform: `translate(${dx}px, ${dy}px) scale(${endScale})` }
+        ], { duration: 350, easing: 'ease-in-out', fill: 'forwards' }).finished;
+      } catch (e) { /* animation cancelled: carry on and paint anyway */ }
+
+      // 4. paint: new colours spread from the blob until they cover the whole page
+      const startR = (r.width * endScale) / 2;
+      const endR = Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy));
+      const clip = [
+        `circle(${startR}px at ${cx}px ${cy}px)`,
+        `circle(${endR}px at ${cx}px ${cy}px)`
+      ];
+      const grow = { duration: 1000, easing: 'cubic-bezier(.4,0,.2,1)' };
+
+      try {
+        if (document.startViewTransition) {
+          // Real reveal: the page already has the new palette underneath
+          const vt = document.startViewTransition(() => { blob.remove(); setPalette(id); });
+          await vt.ready;
+          rootEl.animate({ clipPath: clip }, { ...grow, pseudoElement: '::view-transition-new(root)' });
+          await vt.finished;
+        } else {
+          // Fallback (older browsers): a coloured sheet grows, palette swaps, sheet fades
+          const sheet = document.createElement('div');
+          sheet.className = 'palette-paint-overlay';
+          sheet.style.background = dot.style.getPropertyValue('--sw-a').trim() || '#000';
+          document.body.appendChild(sheet);
+          await sheet.animate({ clipPath: clip }, { ...grow, fill: 'forwards' }).finished;
+          blob.remove();
+          setPalette(id);
+          await sheet.animate({ opacity: [1, 0] }, { duration: 500, fill: 'forwards' }).finished;
+          sheet.remove();
+        }
+      } catch (e) {
+        blob.remove();
+        setPalette(id);
+      }
+      painting = false;
+    };
+
+    dots.forEach(d => d.addEventListener('click', () => paintTo(d)));
+
+    // Hide / show the circles
     const setOpen = (open, save) => {
       palettePicker.classList.toggle('is-hidden', !open);
       const label = open ? 'Hide colour palettes' : 'Show colour palettes';
@@ -515,9 +601,9 @@ document.addEventListener('DOMContentLoaded', () => {
       toggle.querySelector('i').className = open ? 'fa-solid fa-xmark' : 'fa-solid fa-palette';
       if (save) { try { localStorage.setItem('sgc_palette_open', open ? '1' : '0'); } catch (e) { } }
     };
-    let startOpen = true;
-    try { startOpen = localStorage.getItem('sgc_palette_open') !== '0'; } catch (e) { }
-    setOpen(startOpen, false);
+    // Palette stays closed on page load; user can open it by clicking the toggle
+    try { localStorage.removeItem('sgc_palette_open'); } catch (e) { }
+    setOpen(false, false);
     toggle.addEventListener('click', () => setOpen(palettePicker.classList.contains('is-hidden'), true));
   }
   /* ==========================================================================
@@ -2276,6 +2362,423 @@ document.addEventListener('DOMContentLoaded', () => {
       `<span class="team-ministry-chip min-${k}"><i class="fa-solid ${MINISTRIES[k].icon}"></i> ${MINISTRIES[k].label}</span>`).join('')}</div>`;
     info.appendChild(box);
   });
+
+  /* ==========================================================================
+   19d. MINISTRY LEGEND -> 3D INFINITE CAROUSEL
+   Reads the existing <ul class="ministry-legend">, builds a rotating 3D ring of
+   icons, and opens a copy of the matching .team-card when an icon is chosen.
+   ========================================================================== */
+  (() => {
+    const legend = document.querySelector('.ministry-legend');
+    const lis = legend ? Array.from(legend.querySelectorAll('li')) : [];
+    if (lis.length < 2) return;
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const canHover = window.matchMedia('(hover: hover)');
+    const lite = document.documentElement.classList.contains('lite-mode');
+    const mod = (a, b) => ((a % b) + b) % b;
+    const attr = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    /* ---------- data from the existing legend ---------- */
+    const data = lis.map(li => {
+      const minClass = Array.from(li.classList).find(c => c.startsWith('min-')) || '';
+      const key = minClass.slice(4);                               // e.g. "prayer"
+      const src = key ? document.querySelector(`#ministryTeamsModal .team-card.team-${key}`) : null;
+      const name = ((src && src.querySelector('h4') && src.querySelector('h4').textContent) || li.textContent)
+        .replace(/\s+/g, ' ').trim();
+      const icon = (li.querySelector('i') || {}).className || 'fa-solid fa-cross';
+      return { key, minClass, name, icon };
+    });
+
+    /* ---------- build the stage ---------- */
+    const stage = document.createElement('div');
+    stage.className = 'legend3d';
+    stage.setAttribute('role', 'group');
+    stage.setAttribute('aria-roledescription', 'carousel');
+    stage.setAttribute('aria-label', 'Church ministries. Choose an icon to read about that ministry.');
+    stage.innerHTML = `
+      <div class="legend3d-sparks" aria-hidden="true"></div>
+      <div class="legend3d-viewport">
+        <div class="legend3d-ring">
+          <span class="legend3d-floor" aria-hidden="true"></span>
+          ${data.map((d, i) => `
+            <button type="button" class="legend3d-item ${attr(d.minClass)}" data-i="${i}" aria-label="${attr(d.name)}">
+              <span class="legend3d-halo"></span>
+              <span class="legend3d-icon"><i class="${attr(d.icon)}" aria-hidden="true"></i></span>
+            </button>`).join('')}
+        </div>
+      </div>
+      <div class="legend3d-label" aria-hidden="true"><span></span></div>
+      <p class="legend3d-hint" aria-hidden="true"></p>`;
+    legend.after(stage);
+    legend.classList.add('is-enhanced');
+
+    const viewport = stage.querySelector('.legend3d-viewport');
+    const ring = stage.querySelector('.legend3d-ring');
+    const floor = stage.querySelector('.legend3d-floor');
+    const items = Array.from(stage.querySelectorAll('.legend3d-item'));
+    const label = stage.querySelector('.legend3d-label');
+    const labelText = label.firstElementChild;
+    stage.querySelector('.legend3d-hint').textContent = canHover.matches
+      ? 'Hover to preview \u00b7 Click to open \u00b7 Drag to spin'
+      : 'Tap to preview \u00b7 Tap again to open \u00b7 Swipe to spin';
+
+    // light particles (skipped on lightweight in-app browsers)
+    if (!lite && !reduce.matches) {
+      const box = stage.querySelector('.legend3d-sparks');
+      const count = isMobile ? 10 : 22;
+      for (let k = 0; k < count; k++) {
+        const s = document.createElement('span');
+        s.className = 'legend3d-spark';
+        s.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;top:${(30 + Math.random() * 65).toFixed(1)}%;` +
+          `--s:${(2 + Math.random() * 3).toFixed(1)}px;--d:${(5 + Math.random() * 6).toFixed(1)}s;--delay:${(-Math.random() * 8).toFixed(1)}s`;
+        box.appendChild(s);
+      }
+    }
+
+    /* ---------- geometry (recomputed on resize, so any number of ministries fits) ---------- */
+    const n = items.length;
+    const step = 360 / n;
+    const TILT = 8;         // camera looks slightly down on the ring
+    const BASE = 0.22;        // items per second: one full lap is about 27 s with 6 ministries
+    let R = 200, iconPx = 84, pxPerItem = 100;
+
+    const layout = () => {
+      const w = stage.clientWidth || 320;
+      iconPx = w < 480 ? 56 : w < 720 ? 64 : 72;
+      stage.style.setProperty('--l3-icon', iconPx + 'px');
+      // never let neighbours touch: radius grows with the number of icons
+      const minR = (iconPx * 1.45) / 2 / Math.tan(Math.PI / n);
+      R = Math.max(minR, Math.min(w * 0.3, 150));
+      pxPerItem = Math.max(50, (2 * Math.PI * R / n) * 0.7);
+
+      const s = R * Math.sin(TILT * Math.PI / 180);
+      const top = 46 + iconPx * 0.6 + s;                         // 46px of room for the name label
+      viewport.style.height = Math.round(top + s + iconPx * 0.6 + 26) + 'px';
+      viewport.style.perspective = Math.round(R * 4) + 'px';
+      viewport.style.perspectiveOrigin = `50% ${Math.round(top)}px`;
+      ring.style.top = top + 'px';
+      ring.style.transform = `translateZ(${-R}px) rotateX(${-TILT}deg)`;
+
+      const d = 2.15 * R;
+      floor.style.cssText = `width:${d}px;height:${d}px;margin:${-d / 2}px 0 0 ${-d / 2}px;--fy:${Math.round(iconPx * 0.5 + 8)}px`;
+    };
+
+    /* ---------- state ---------- */
+    let pos = 0, spd = 0, dir = 1;          // pos is in "items"; spd eases between 0 and +-BASE
+    let snap = null;                        // when set, the ring eases to this position
+    let dragging = false, selecting = false;
+    let holdUntil = 0, coastUntil = 0;
+    let hoverItem = null, focusItem = null, pickItem = null;
+    let hoverTimer = 0, pickTimer = 0;
+    let lastType = 'mouse', activeIdx = -1, shown = null;
+
+    const wrap = (d) => mod(d + n / 2, n) - n / 2;   // shortest signed distance round the ring
+    const current = () => (selecting ? null : (hoverItem || pickItem || focusItem));
+
+    /* ---------- floating name label ---------- */
+    const place = () => {
+      if (!shown) return;
+      const ir = shown.querySelector('.legend3d-icon').getBoundingClientRect();
+      const sr = stage.getBoundingClientRect();
+      const x = ir.left + ir.width / 2 - sr.left;
+      const half = label.offsetWidth / 2 + 8;
+      const cx = Math.max(half, Math.min(sr.width - half, x));
+      label.style.left = cx + 'px';
+      label.style.top = Math.max(ir.top - sr.top, label.offsetHeight + 18) + 'px';
+      label.style.setProperty('--ax', (x - cx) + 'px');
+    };
+
+    const sync = () => {
+      const cur = current();
+      items.forEach(el => el.classList.toggle('is-hover', el === cur));
+      if (cur === shown) return;
+      shown = cur;
+      if (cur) {
+        labelText.textContent = data[+cur.dataset.i].name;
+        label.style.setProperty('--lc', getComputedStyle(cur).getPropertyValue('--min-color').trim());
+        label.classList.add('show');
+        place();
+      } else {
+        label.classList.remove('show');
+      }
+    };
+
+    /* ---------- per-frame drawing ---------- */
+    const render = (time) => {
+      const t = time / 1000;
+      let nearest = 0, best = 99;
+      items.forEach((el, i) => {
+        const rel = wrap(i - pos);
+        const a = rel * step;
+        const f = (Math.cos(a * Math.PI / 180) + 1) / 2;         // 1 at the front, 0 at the back
+        const bob = reduce.matches ? 0 : Math.sin(t * 1.8 + i * 1.3) * (5 + 4 * f);
+        const scale = 0.72 + 0.28 * f + 0.2 * Math.pow(f, 4);    // front icon is the biggest
+        const dim = 0.42 + 0.58 * Math.pow(f, 1.4);              // back icons are darker
+        // the icon turns with the ring, then turns back (and un-tilts) so it always faces you
+        el.style.transform =
+          `rotateY(${a.toFixed(2)}deg) translateZ(${R.toFixed(1)}px) rotateY(${(-a).toFixed(2)}deg) ` +
+          `rotateX(${TILT}deg) translateY(${bob.toFixed(2)}px) scale(${scale.toFixed(3)})`;
+        el.style.setProperty('--dim', dim.toFixed(3));
+        if (Math.abs(rel) < best) { best = Math.abs(rel); nearest = i; }
+      });
+      if (nearest !== activeIdx) {
+        if (activeIdx >= 0) items[activeIdx].classList.remove('is-active');
+        items[nearest].classList.add('is-active');                // re-triggers the spring bounce
+        activeIdx = nearest;
+      }
+      place();
+    };
+
+    let frame = 0, last = 0;
+    const tick = (time) => {
+      frame = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (time - last) / 1000 || 0);
+      last = time;
+
+      const hot = current() && time > coastUntil;
+      const paused = hot || dragging || selecting || time < holdUntil;
+      if (!paused) snap = null;
+
+      // speed eases: quick stop when you interact, slow smooth restart afterwards,
+      // and a smooth U-turn through zero when the direction changes
+      const goal = paused || reduce.matches ? 0 : BASE * dir;
+      spd += (goal - spd) * (1 - Math.exp(-dt * (paused ? 8 : 2.2)));
+      if (!dragging) pos += spd * dt;
+      if (snap !== null) pos += (snap - pos) * (1 - Math.exp(-dt * 7));
+
+      render(time);
+    };
+
+    const setRunning = (on) => {
+      if (on && !frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+      if (!on && frame) { cancelAnimationFrame(frame); frame = 0; }
+    };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => setRunning(entry.isIntersecting)).observe(stage);
+    } else {
+      setRunning(true);
+    }
+
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => { layout(); render(performance.now()); }).observe(stage);
+    } else {
+      window.addEventListener('resize', () => { layout(); render(performance.now()); });
+    }
+    layout();
+    render(0);
+
+    /* ---------- hover (mouse / pen) ---------- */
+    stage.addEventListener('pointerover', (e) => {
+      if (e.pointerType === 'touch') return;
+      const it = e.target.closest('.legend3d-item');
+      if (!it) return;
+      clearTimeout(hoverTimer);
+      hoverItem = it;
+      sync();
+    });
+    stage.addEventListener('pointerout', (e) => {
+      if (e.pointerType === 'touch') return;
+      const it = e.target.closest('.legend3d-item');
+      if (!it || it.contains(e.relatedTarget)) return;
+      clearTimeout(hoverTimer);
+      // short grace period, so the pop-out animation can't make the label flicker
+      hoverTimer = setTimeout(() => { hoverItem = null; holdUntil = performance.now() + 250; sync(); }, 120);
+    });
+
+    /* ---------- keyboard ---------- */
+    stage.addEventListener('focusin', (e) => {
+      const it = e.target.closest('.legend3d-item');
+      if (it && it.matches(':focus-visible')) { focusItem = it; sync(); }
+    });
+    stage.addEventListener('focusout', () => { focusItem = null; sync(); });
+    stage.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      holdUntil = performance.now() + 2500;
+      snap = (snap === null ? Math.round(pos) : snap) + (e.key === 'ArrowRight' ? -1 : 1);
+    });
+
+    /* ---------- drag / swipe ---------- */
+    let down = false, moved = false, startX = 0, startPos = 0, lastX = 0, lastT = 0, vel = 0;
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      lastType = e.pointerType || 'mouse';
+      if (pickItem && !e.target.closest('.legend3d-item')) { pickItem = null; sync(); }
+      down = true; moved = false;
+      startX = lastX = e.clientX;
+      startPos = pos;
+      vel = 0;
+      lastT = performance.now();
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 6) {
+        moved = true; dragging = true; snap = null;
+        pickItem = null; hoverItem = null; sync();
+        stage.classList.add('is-dragging');
+        try { stage.setPointerCapture(e.pointerId); } catch (err) { }
+      }
+      if (!moved) return;
+      pos = startPos - dx / pxPerItem;              // drag right: the left icon comes to the front
+      const now = performance.now();
+      const inst = -((e.clientX - lastX) / pxPerItem) / Math.max((now - lastT) / 1000, 0.008);
+      vel = 0.75 * vel + 0.25 * inst;
+      lastX = e.clientX; lastT = now;
+    });
+
+    const endDrag = () => {
+      if (!down) return;
+      down = false;
+      if (!moved) return;
+      dragging = false;
+      stage.classList.remove('is-dragging');
+      const v = Math.max(-2.2, Math.min(2.2, vel));
+      if (Math.abs(v) > 0.25) {                     // a flick spins on, then settles into the new direction
+        dir = Math.sign(v);
+        spd = v;
+        coastUntil = performance.now() + 900;
+      } else {
+        holdUntil = performance.now() + 400;
+      }
+    };
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+
+    /* ---------- click / tap ---------- */
+    stage.addEventListener('click', (e) => {         // a drag also ends in a click: ignore it
+      if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; }
+    }, true);
+
+    stage.addEventListener('click', (e) => {
+      const it = e.target.closest('.legend3d-item');
+      if (!it || selecting) return;
+      const byKeyboard = e.detail === 0;
+      const touch = !byKeyboard && (lastType === 'touch' || !canHover.matches);
+      if (touch && pickItem !== it) {
+        // first tap: bring it to the front and show its name
+        pickItem = it;
+        snap = pos + wrap(+it.dataset.i - pos);
+        clearTimeout(pickTimer);
+        pickTimer = setTimeout(() => { pickItem = null; holdUntil = performance.now() + 300; sync(); }, 4000);
+        sync();
+        return;
+      }
+      openMinistry(it);
+    });
+
+    /* ---------- selecting a ministry ---------- */
+    const finishSelect = (it) => {
+      selecting = false;
+      snap = null;
+      pickItem = null;
+      holdUntil = performance.now() + 400;
+      if (it) it.classList.remove('is-selected');
+      sync();
+    };
+
+    const openMinistry = (it) => {
+      selecting = true;
+      clearTimeout(pickTimer);
+      snap = pos + wrap(+it.dataset.i - pos);       // turn it to the front
+      it.classList.add('is-selected');              // enlarge + glow + move toward the viewer
+      sync();
+      setTimeout(() => openCard(it), reduce.matches ? 0 : 800);
+    };
+
+    /* ---------- ministry card popup (a clone of the original .team-card) ---------- */
+    let modal = null, cardHost = null, closeBtn = null, openFrom = null, closing = false;
+
+    const buildModal = () => {
+      modal = document.createElement('div');
+      modal.className = 'legend-modal';
+      modal.hidden = true;
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.innerHTML = `
+        <div class="legend-modal-stage">
+          <button type="button" class="legend-modal-close" aria-label="Close ministry card">&times;</button>
+          <div class="legend-modal-card"></div>
+        </div>`;
+      document.body.appendChild(modal);
+      cardHost = modal.querySelector('.legend-modal-card');
+      closeBtn = modal.querySelector('.legend-modal-close');
+      closeBtn.addEventListener('click', () => closeCard());
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeCard(); });
+    };
+
+    const iconCenter = (it) => {
+      const r = it.querySelector('.legend3d-icon').getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    };
+
+    const openCard = (it) => {
+      const d = data[+it.dataset.i];
+      const src = d.key && document.querySelector(`#ministryTeamsModal .team-card.team-${d.key}`);
+      if (!src) {                                    // no matching card: use the existing teams popup
+        const teamsBtn = document.querySelector('.open-ministry-teams-btn');
+        if (teamsBtn) teamsBtn.click();
+        finishSelect(it);
+        return;
+      }
+      if (!modal) buildModal();
+      cardHost.replaceChildren(src.cloneNode(true)); // original card stays untouched
+      modal.setAttribute('aria-label', d.name);
+      openFrom = it;
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      void modal.offsetWidth;
+      modal.classList.add('is-open');
+      closeBtn.focus({ preventScroll: true });
+      if (reduce.matches) return;
+
+      // the card flies out of the icon
+      const c = iconCenter(it);
+      const r = cardHost.getBoundingClientRect();
+      const dx = c.x - (r.left + r.width / 2);
+      const dy = c.y - (r.top + r.height / 2);
+      cardHost.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(0.12) rotate(-12deg)`, opacity: 0 },
+        { transform: 'translate(0, 0) scale(1.05) rotate(1deg)', opacity: 1, offset: 0.7 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 700, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' });
+    };
+
+    const closeCard = async () => {
+      if (!modal || modal.hidden || closing) return;
+      closing = true;
+      modal.classList.remove('is-open');
+      if (!reduce.matches && openFrom) {
+        // ...and flies back into the icon
+        const c = iconCenter(openFrom);
+        const r = cardHost.getBoundingClientRect();
+        const dx = c.x - (r.left + r.width / 2);
+        const dy = c.y - (r.top + r.height / 2);
+        try {
+          await cardHost.animate([
+            { transform: 'none', opacity: 1 },
+            { transform: `translate(${dx}px, ${dy}px) scale(0.1) rotate(10deg)`, opacity: 0 }
+          ], { duration: 480, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)', fill: 'forwards' }).finished;
+        } catch (err) { }
+      }
+      modal.hidden = true;
+      cardHost.getAnimations().forEach(a => a.cancel());
+      cardHost.replaceChildren();
+      document.body.style.overflow = '';
+      const it = openFrom;
+      openFrom = null;
+      closing = false;
+      finishSelect(it);
+      if (it) it.focus({ preventScroll: true });
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal && !modal.hidden) closeCard();
+    });
+  })();
 
   /* ==========================================================================
      20. MEMBERS INFINITE PHOTO CAROUSEL

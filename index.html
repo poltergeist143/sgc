@@ -39,7 +39,7 @@
       if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
       try {
         var pal = localStorage.getItem('sgc_palette');
-        if (/^(emerald|burgundy|violet|ocean|copper|sky)$/.test(pal)) document.documentElement.setAttribute('data-palette', pal);
+        if (/^(emerald|burgundy|violet|ocean|copper|sky|pink-white|pink-black|charcoal-gray|acid-yellow)$/.test(pal)) document.documentElement.setAttribute('data-palette', pal);
       } catch (e) { }
     })();
   </script>
@@ -64,7 +64,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=2112">
+  <link rel="stylesheet" href="css/style.css?v=2121">
   <!-- block google from accessing my images -->
   <meta name="robots" content="noimageindex">
 </head>
@@ -1705,7 +1705,7 @@
             </button>
           </form>
           <div style="font-size: 0.78rem; color: var(--slate-400);">No spam. Unsubscribe at any time.</div>
-          <div class="text-golden version-number">Version 2.11.2</div>
+          <div class="text-golden version-number">Version 2.12.1</div>
         </div>
       </div>
 
@@ -2679,6 +2679,15 @@
           aria-label="Charcoal & Copper colours" aria-pressed="false" title="Charcoal & Copper"></button></li>
       <li><button type="button" class="palette-dot" data-palette="sky" style="--sw-a:#25317f;--sw-b:#58beea"
           aria-label="Indigo & Sky colours" aria-pressed="false" title="Indigo & Sky"></button></li>
+      <!-- These get generated automatically by JS from the NAV object -->
+      <li><button type="button" class="palette-dot" data-palette="pink-white" aria-label="Pink & White colours"
+          title="Pink & White"></button></li>
+      <li><button type="button" class="palette-dot" data-palette="pink-black" aria-label="Pink & Black colours"
+          title="Pink & Black"></button></li>
+      <li><button type="button" class="palette-dot" data-palette="charcoal-gray" aria-label="Charcoal Gray colours"
+          title="Charcoal Gray"></button></li>
+      <li><button type="button" class="palette-dot" data-palette="acid-yellow" aria-label="Acid Yellow colours"
+          title="Acid Yellow"></button></li>
     </ul>
   </div>
   <!-- Floating dark / light mode toggle (lower left) -->
@@ -2692,13 +2701,13 @@
   <!-- Main JavaScript File -->
   <script src="js/songs.js"></script>
   <script src="js/announcements.js"></script>
-  <script src="js/quiz.js?v=2112"></script>
-  <script src="js/script.js?v=2112"></script>
-  <script src="js/bible.js?v=2112"></script>
+  <script src="js/quiz.js?v=2121"></script>
+  <script src="js/script.js?v=2121"></script>
+  <script src="js/bible.js?v=2121"></script>
   <!-- hCaptcha for the Contact form (Web3Forms free plan, no keys needed) -->
   <script src="https://web3forms.com/client/script.js" async defer></script>
 
-  <!-- Version 2.11.2 series November 2026 -->
+  <!-- Version 2.12.1 series November 2026 -->
 </body>
 
 </html>
