@@ -2708,11 +2708,40 @@ document.addEventListener('DOMContentLoaded', () => {
       closeBtn = modal.querySelector('.legend-modal-close');
       closeBtn.addEventListener('click', () => closeCard());
       modal.addEventListener('click', (e) => { if (e.target === modal) closeCard(); });
+      // a member photo: close this popup, then open the members modal on that person
+      cardHost.addEventListener('click', (e) => {
+        const m = e.target.closest('.legend-member');
+        if (!m) return;
+        openMemberFromCarousel(m);   // starts the fly-in from this photo (defined in section 21)
+        closeCard(true);             // popup disappears at once so the members modal is visible
+      });
     };
 
     const iconCenter = (it) => {
       const r = it.querySelector('.legend3d-icon').getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    };
+
+    // small clickable member photos for one ministry (from MEMBER_MINISTRIES)
+    const buildMemberRow = (key) => {
+      const names = Object.keys(MEMBER_MINISTRIES).filter(nm => (MEMBER_MINISTRIES[nm] || []).includes(key));
+      const people = names.map(nm => {
+        const card = Array.from(document.querySelectorAll('#membersModal .team-member'))
+          .find(c => (c.querySelector('.team-name')?.textContent || '').trim() === nm);
+        const img = card && card.querySelector('.team-photo');
+        return img ? { name: nm, src: img.getAttribute('src') } : null;
+      }).filter(Boolean);
+      if (!people.length) return null;
+
+      const row = document.createElement('div');
+      row.className = 'legend-members';
+      row.innerHTML = `<span class="legend-members-title">Serving in this ministry</span>
+        <div class="legend-members-list">${people.map(p => `
+          <button type="button" class="legend-member" data-name="${attr(p.name)}" aria-label="View ${attr(p.name)} in church members">
+            <img src="${attr(p.src)}" alt="" class="marquee-photo">
+            <span class="marquee-name">${attr(p.name)}</span>
+          </button>`).join('')}</div>`;
+      return row;
     };
 
     const openCard = (it) => {
@@ -2725,7 +2754,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       if (!modal) buildModal();
-      cardHost.replaceChildren(src.cloneNode(true)); // original card stays untouched
+      const clone = src.cloneNode(true);             // original card stays untouched
+      const memberRow = buildMemberRow(d.key);
+      if (memberRow) clone.querySelector('.team-card-body').appendChild(memberRow);
+      cardHost.replaceChildren(clone);
       modal.setAttribute('aria-label', d.name);
       openFrom = it;
       modal.hidden = false;
@@ -2747,11 +2779,11 @@ document.addEventListener('DOMContentLoaded', () => {
       ], { duration: 700, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' });
     };
 
-    const closeCard = async () => {
+    const closeCard = async (quick) => {
       if (!modal || modal.hidden || closing) return;
       closing = true;
       modal.classList.remove('is-open');
-      if (!reduce.matches && openFrom) {
+      if (!quick && !reduce.matches && openFrom) {
         // ...and flies back into the icon
         const c = iconCenter(openFrom);
         const r = cardHost.getBoundingClientRect();
