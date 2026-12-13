@@ -2754,7 +2754,6 @@ h6 {
   padding: 12px;
   background: radial-gradient(circle at 50% 30%, rgba(var(--navy-850-rgb), 0.55) 0%, rgba(var(--navy-950-rgb), 0.82) 100%),
     url('../images/hero.jpg') center/cover no-repeat;
-  url('../images/hero.jpg') center/cover no-repeat;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   opacity: 1;
