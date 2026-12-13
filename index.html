@@ -64,7 +64,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=2131">
+  <link rel="stylesheet" href="css/style.css?v=2132">
   <!-- block google from accessing my images -->
   <meta name="robots" content="noimageindex">
 </head>
@@ -1713,7 +1713,7 @@
             </button>
           </form>
           <div style="font-size: 0.78rem; color: var(--slate-400);">No spam. Unsubscribe at any time.</div>
-          <div class="text-golden version-number">Version 2.13.1</div>
+          <div class="text-golden version-number">Version 2.13.2</div>
         </div>
       </div>
 
@@ -2571,6 +2571,27 @@
             <span class="game-card-play">Play <i class="fa-solid fa-arrow-right"></i></span>
           </button>
 
+          <button type="button" class="game-card" data-game="scramble">
+            <span class="game-card-icon"><i class="fa-solid fa-shuffle"></i></span>
+            <span class="game-card-title">Verse Scramble</span>
+            <span class="game-card-desc">Put the jumbled words of a Bible verse back in the right order.</span>
+            <span class="game-card-play">Play <i class="fa-solid fa-arrow-right"></i></span>
+          </button>
+
+          <button type="button" class="game-card" data-game="memory">
+            <span class="game-card-icon"><i class="fa-solid fa-layer-group"></i></span>
+            <span class="game-card-title">Memory Match</span>
+            <span class="game-card-desc">Flip the cards and find all the matching pairs in the fewest moves.</span>
+            <span class="game-card-play">Play <i class="fa-solid fa-arrow-right"></i></span>
+          </button>
+
+          <button type="button" class="game-card" data-game="whoami">
+            <span class="game-card-icon"><i class="fa-solid fa-user-question"></i></span>
+            <span class="game-card-title">Who Am I?</span>
+            <span class="game-card-desc">Guess the Bible character from the clues. Fewer clues, more points.</span>
+            <span class="game-card-play">Play <i class="fa-solid fa-arrow-right"></i></span>
+          </button>
+
           <div class="game-card is-soon" aria-disabled="true">
             <span class="game-card-icon"><i class="fa-solid fa-puzzle-piece"></i></span>
             <span class="game-card-title">More Games</span>
@@ -2579,6 +2600,24 @@
           </div>
 
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME PLAY MODAL (shared by Verse Scramble, Memory Match, Who Am I?) -->
+  <div class="modal-backdrop" id="gamePlayModal" role="dialog" aria-modal="true" aria-labelledby="gamePlayTitle">
+    <div class="modal-window games-modal-window">
+      <button class="modal-close-btn" id="gamePlayClose" aria-label="Close modal">&times;</button>
+      <div class="modal-header">
+        <div class="modal-eyebrow">Fun &amp; Games</div>
+        <h3 id="gamePlayTitle">Game</h3>
+        <p id="gamePlaySub"></p>
+      </div>
+      <div class="modal-body">
+        <div id="gamePlayBody"></div>
+        <button type="button" class="song-back-btn" id="gamePlayBack">
+          <i class="fa-solid fa-arrow-left"></i> Back to games
+        </button>
       </div>
     </div>
   </div>
@@ -2741,13 +2780,13 @@
   <!-- Main JavaScript File -->
   <script src="js/songs.js"></script>
   <script src="js/announcements.js"></script>
-  <script src="js/quiz.js?v=2131"></script>
-  <script src="js/script.js?v=2131"></script>
-  <script src="js/bible.js?v=2131"></script>
+  <script src="js/quiz.js?v=2132"></script>
+  <script src="js/script.js?v=2132"></script>
+  <script src="js/bible.js?v=2132"></script>
   <!-- hCaptcha for the Contact form (Web3Forms free plan, no keys needed) -->
   <script src="https://web3forms.com/client/script.js" async defer></script>
 
-  <!-- Version 2.13.1 series November 2026 -->
+  <!-- Version 2.13.2 series November 2026 -->
 </body>
 
 </html>

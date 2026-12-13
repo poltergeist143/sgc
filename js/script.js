@@ -3690,19 +3690,282 @@ document.addEventListener('DOMContentLoaded', () => {
    ========================================================================== */
   setupSimpleModal('gamesModal', 'gamesModalClose', '.open-games-btn');
 
-  // the drawer button also closes the mobile menu
-  document.querySelectorAll('.mobile-only-btn.open-games-btn').forEach(btn => {
-    btn.addEventListener('click', closeMobileNav);
-  });
-
-  // choosing the quiz: the quiz modal opens (quiz code above), so just hide the games list.
-  // The page stays scroll-locked because the quiz modal is taking over.
+  // choosing the quiz: hide the games list, and bring it back when the quiz closes
   const gameQuizCard = document.getElementById('gameQuizCard');
-  if (gameQuizCard) {
+  let quizFromGames = false;
+  if (gameQuizCard && quizModal) {
     gameQuizCard.addEventListener('click', () => {
+      quizFromGames = true;
       document.getElementById('gamesModal').classList.remove('active');
     });
+
+    new MutationObserver(() => {
+      if (quizFromGames && !quizModal.classList.contains('active')) {
+        quizFromGames = false;
+        document.getElementById('gamesModal').classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+    }).observe(quizModal, { attributes: true, attributeFilter: ['class'] });
   }
+
+  /* ==========================================================================
+   GAMES: Verse Scramble, Memory Match, Who Am I?
+   ========================================================================== */
+  (() => {
+    const playModal = document.getElementById('gamePlayModal');
+    const listModal = document.getElementById('gamesModal');
+    if (!playModal || !listModal) return;
+
+    const body = document.getElementById('gamePlayBody');
+    const titleEl = document.getElementById('gamePlayTitle');
+    const subEl = document.getElementById('gamePlaySub');
+    const gEsc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const gShuffle = (arr) => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    let timers = [];
+    const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); };
+
+    /* ---------------- VERSE SCRAMBLE ---------------- */
+    const startScramble = () => {
+      titleEl.textContent = 'Verse Scramble';
+      subEl.textContent = 'Tap the words in the right order to rebuild the verse.';
+      const pool = KJV_DEVOTIONALS.filter(v => v.text.split(/\s+/).length <= 24);
+      let lastRef = '';
+
+      const round = () => {
+        let v;
+        do { v = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && v.reference === lastRef);
+        lastRef = v.reference;
+        const words = v.text.split(/\s+/);
+        let bank = gShuffle(words.map((_, i) => i));
+        let answer = [];
+        let done = false;
+        let msg = '';
+
+        const draw = () => {
+          body.innerHTML = `
+            <div class="gm-answer">${answer.length
+              ? answer.map(id => `<button type="button" class="gm-word" data-a="${id}">${gEsc(words[id])}</button>`).join('')
+              : '<span class="gm-placeholder">Tap the words below in the right order</span>'}</div>
+            <div class="gm-bank">${bank.map(id => `<button type="button" class="gm-word" data-b="${id}">${gEsc(words[id])}</button>`).join('')}</div>
+            <div class="gm-msg">${msg}</div>
+                       <div class="quiz-actions">
+              ${done ? '' : '<button type="button" class="btn btn-secondary btn-sm" data-act="hint"><i class="fa-regular fa-lightbulb"></i> Hint</button>'}
+              ${done ? '' : '<button type="button" class="btn btn-secondary btn-sm" data-act="reset"><i class="fa-solid fa-rotate-left"></i> Reset</button>'}
+              ${done ? '<button type="button" class="btn btn-secondary btn-sm" data-act="replay"><i class="fa-solid fa-rotate"></i> Play again</button>' : ''}
+              <button type="button" class="btn btn-primary btn-sm" data-act="new"><i class="fa-solid fa-shuffle"></i> ${done ? 'Next verse' : 'Skip'}</button>
+            </div>`;
+        };
+
+        body.onclick = (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          if (b.dataset.b !== undefined && !done) {
+            const id = +b.dataset.b;
+            bank = bank.filter(x => x !== id);
+            answer.push(id);
+            msg = '';
+            if (!bank.length) {
+              if (answer.map(i => words[i]).join(' ') === words.join(' ')) {
+                done = true;
+                msg = `<strong>\u2713 Correct!</strong> ${gEsc(v.reference)} (KJV)`;
+              } else {
+                msg = 'Not quite. Tap a word to take it back, or press Reset.';
+              }
+            }
+            draw();
+          } else if (b.dataset.a !== undefined && !done) {
+            const id = +b.dataset.a;
+            answer = answer.filter(x => x !== id);
+            bank.push(id);
+            msg = '';
+            draw();
+          } else if (b.dataset.act === 'hint') {
+            msg = `Hint: this verse is ${gEsc(v.reference)}. It starts with \u201C${gEsc(words.slice(0, 3).join(' '))}\u2026\u201D`;
+            draw();
+          } else if (b.dataset.act === 'reset') {
+            bank = gShuffle(words.map((_, i) => i)); answer = []; msg = ''; draw();
+          } else if (b.dataset.act === 'new') {
+            round();
+          } else if (b.dataset.act === 'replay') {
+            bank = gShuffle(words.map((_, i) => i)); answer = []; done = false; msg = ''; draw();
+          }
+        };
+        draw();
+      };
+      round();
+    };
+
+    /* ---------------- MEMORY MATCH ---------------- */
+    const startMemory = () => {
+      titleEl.textContent = 'Memory Match';
+      subEl.textContent = 'Find all 6 matching pairs in the fewest moves.';
+      const icons = ['fa-cross', 'fa-dove', 'fa-book-bible', 'fa-church', 'fa-hands-praying', 'fa-heart'];
+
+      const play = () => {
+        const deck = gShuffle([...icons, ...icons]);
+        let open = [], matched = 0, moves = 0, lock = false;
+
+        body.innerHTML = `
+          <div class="quiz-progress"><span>Moves: <b id="mmMoves">0</b></span><span class="quiz-score-live">Pairs: <b id="mmPairs">0</b> / ${icons.length}</span></div>
+          <div class="mm-grid">${deck.map((ic, i) => `
+            <button type="button" class="mm-card" data-i="${i}" data-ic="${ic}" aria-label="Card ${i + 1}">
+              <span class="mm-inner">
+                <span class="mm-face mm-front"><i class="fa-solid fa-question"></i></span>
+                <span class="mm-face mm-back"><i class="fa-solid ${ic}"></i></span>
+              </span>
+            </button>`).join('')}</div>
+          <div class="gm-msg" id="mmMsg"></div>
+          <div class="quiz-actions"><button type="button" class="btn btn-secondary btn-sm" data-act="again"><i class="fa-solid fa-rotate"></i> Play Again</button></div>`;
+
+        body.onclick = (e) => {
+          if (e.target.closest('[data-act="again"]')) { play(); return; }
+          const card = e.target.closest('.mm-card');
+          if (!card || lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+          card.classList.add('flipped');
+          open.push(card);
+          if (open.length < 2) return;
+          moves++;
+          document.getElementById('mmMoves').textContent = moves;
+          const [a, b] = open;
+          if (a.dataset.ic === b.dataset.ic) {
+            a.classList.add('matched'); b.classList.add('matched');
+            open = [];
+            matched++;
+            document.getElementById('mmPairs').textContent = matched;
+            if (matched === icons.length) {
+              const rating = moves <= 8 ? 'Amazing memory!' : moves <= 14 ? 'Well done!' : 'Good job, try for fewer moves!';
+              document.getElementById('mmMsg').innerHTML = `<strong>\u2713 All pairs found in ${moves} moves.</strong> ${rating}`;
+              const again = body.querySelector('[data-act="again"]');
+              if (again) again.classList.replace('btn-secondary', 'btn-primary');
+            }
+          } else {
+            lock = true;
+            later(() => { a.classList.remove('flipped'); b.classList.remove('flipped'); open = []; lock = false; }, 800);
+          }
+        };
+      };
+      play();
+    };
+
+    /* ---------------- WHO AM I? ---------------- */
+    const PEOPLE = [
+      { name: 'Moses', clues: ['I was placed in a basket on a river as a baby.', 'God spoke to me from a burning bush.', 'I led Israel out of Egypt.'] },
+      { name: 'David', clues: ['I was a shepherd boy.', 'I defeated a giant with a sling and a stone.', 'I became king of Israel and wrote many psalms.'] },
+      { name: 'Noah', clues: ['I was a righteous man in a wicked generation.', 'God told me to build an ark.', 'I saved my family and the animals from the flood.'] },
+      { name: 'Daniel', clues: ['I was taken captive to Babylon.', 'I refused to eat the king\u2019s food.', 'I was thrown into a den of lions, and God shut their mouths.'] },
+      { name: 'Esther', clues: ['I was a Jewish orphan raised by my cousin.', 'I became queen of Persia.', 'I risked my life to save my people.'] },
+      { name: 'Peter', clues: ['I was a fisherman called by Jesus.', 'I walked on water for a moment.', 'I denied Jesus three times, yet was forgiven.'] },
+      { name: 'Paul', clues: ['I once persecuted the church.', 'I met Jesus on the road to Damascus.', 'I wrote many letters in the New Testament.'] },
+      { name: 'Joseph', clues: ['My brothers sold me into slavery.', 'I interpreted Pharaoh\u2019s dreams.', 'I became a ruler in Egypt and forgave my brothers.'] },
+      { name: 'Jonah', clues: ['God told me to go to Nineveh.', 'I ran away on a ship and a great storm came.', 'I spent three days inside a great fish.'] },
+      { name: 'Ruth', clues: ['I came from the land of Moab.', 'I stayed with my mother-in-law Naomi.', 'I gathered grain in the fields of Boaz.'] }
+    ];
+
+    const startWho = () => {
+      titleEl.textContent = 'Who Am I?';
+      subEl.textContent = 'Guess the Bible character. 3 points with 1 clue, 2 with 2 clues, 1 with 3 clues.';
+      const ROUNDS = 5;
+
+      const play = () => {
+        const picks = gShuffle(PEOPLE).slice(0, ROUNDS);
+        let r = 0, score = 0;
+
+        const question = () => {
+          const p = picks[r];
+          const options = gShuffle([p.name, ...gShuffle(PEOPLE.filter(x => x.name !== p.name)).slice(0, 3).map(x => x.name)]);
+          let shown = 1, answered = false;
+
+          const draw = (feedback) => {
+            const letters = ['A', 'B', 'C', 'D'];
+            body.innerHTML = `
+              <div class="quiz-progress"><span>Round ${r + 1} of ${ROUNDS}</span><span class="quiz-score-live">Score: ${score}</span></div>
+              <div class="quiz-bar"><span style="width:${(r / ROUNDS) * 100}%"></span></div>
+              <div class="wai-clues">${p.clues.slice(0, shown).map((c, i) => `<p class="wai-clue"><b>Clue ${i + 1}</b>${gEsc(c)}</p>`).join('')}</div>
+              <div class="quiz-options">${options.map((o, i) => `
+                <button type="button" class="quiz-option ${answered ? (o === p.name ? 'correct' : (o === answered ? 'wrong' : 'dim')) : ''}" data-o="${gEsc(o)}" ${answered ? 'disabled' : ''}>
+                  <span class="quiz-letter">${letters[i]}</span><span>${gEsc(o)}</span>
+                </button>`).join('')}</div>
+              ${feedback ? `<div class="quiz-feedback">${feedback}</div>` : ''}
+              <div class="quiz-actions">
+                ${answered ? `<button type="button" class="btn btn-primary btn-sm" data-act="next">${r === ROUNDS - 1 ? 'See My Score' : 'Next'} <i class="fa-solid fa-arrow-right"></i></button>`
+                : `<button type="button" class="btn btn-secondary btn-sm" data-act="clue" ${shown >= p.clues.length ? 'disabled' : ''}><i class="fa-regular fa-lightbulb"></i> Show next clue</button>`}
+              </div>`;
+          };
+
+          body.onclick = (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            if (btn.dataset.act === 'clue' && shown < p.clues.length) { shown++; draw(); }
+            else if (btn.dataset.act === 'next') { r++; r < ROUNDS ? question() : result(); }
+            else if (btn.dataset.o !== undefined && !answered) {
+              answered = btn.dataset.o;
+              if (answered === p.name) {
+                const pts = 4 - shown;
+                score += pts;
+                draw(`<strong>\u2713 Correct!</strong> You are right, it is ${gEsc(p.name)}. +${pts} point${pts > 1 ? 's' : ''}.`);
+              } else {
+                draw(`<strong>\u2717 Not quite.</strong> The answer was ${gEsc(p.name)}.`);
+              }
+            }
+          };
+          draw();
+        };
+
+        const result = () => {
+          const max = ROUNDS * 3;
+          const msg = score >= max * 0.8 ? 'Excellent! You know your Bible well.' : score >= max * 0.5 ? 'Great job! Keep reading the Word.' : 'Good try! Play again to learn more.';
+          body.innerHTML = `
+            <div class="quiz-result">
+              <div class="quiz-intro-icon"><i class="fa-solid fa-trophy"></i></div>
+              <div class="quiz-result-score">${score} / ${max}</div>
+              <p>${msg}</p>
+              <div class="quiz-actions"><button type="button" class="btn btn-primary" data-act="again"><i class="fa-solid fa-rotate"></i> Play Again</button></div>
+            </div>`;
+          body.onclick = (e) => { if (e.target.closest('[data-act="again"]')) play(); };
+        };
+        question();
+      };
+      play();
+    };
+
+    /* ---------------- open / close ---------------- */
+    const games = { scramble: startScramble, memory: startMemory, whoami: startWho };
+
+    listModal.querySelectorAll('.game-card[data-game]').forEach(card => {
+      card.addEventListener('click', () => {
+        timers.forEach(clearTimeout); timers = [];
+        games[card.dataset.game]();
+        listModal.classList.remove('active');
+        playModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        playModal.querySelector('.modal-window').scrollTop = 0;
+      });
+    });
+
+    const stopPlay = () => { timers.forEach(clearTimeout); timers = []; body.onclick = null; };
+
+    // leave the current game and show the games list again
+    const backToList = () => {
+      stopPlay();
+      playModal.classList.remove('active');
+      listModal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    };
+
+    document.getElementById('gamePlayBack').addEventListener('click', backToList);
+    document.getElementById('gamePlayClose').addEventListener('click', backToList);
+    playModal.addEventListener('click', (e) => { if (e.target === playModal) backToList(); });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && playModal.classList.contains('active')) backToList();
+    });
+  })();
   /* ==========================================================================
      DISABLE RIGHT-CLICK, IMAGE DRAGGING AND COMMON SAVE SHORTCUTS
      ========================================================================== */
