@@ -3734,7 +3734,7 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ---------------- VERSE SCRAMBLE ---------------- */
     const startScramble = () => {
       titleEl.textContent = 'Verse Scramble';
-      subEl.textContent = 'Tap the words in the right order to rebuild the verse.';
+      subEl.textContent = 'Rebuild the verse shown below by tapping the words in the right order.';
       const pool = KJV_DEVOTIONALS.filter(v => v.text.split(/\s+/).length <= 24);
       let lastRef = '';
 
@@ -3750,6 +3750,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const draw = () => {
           body.innerHTML = `
+          <div class="gm-target"><i class="fa-solid fa-book-bible"></i> Build this verse: <strong>${gEsc(v.reference)} (KJV)</strong></div>
             <div class="gm-answer">${answer.length
               ? answer.map(id => `<button type="button" class="gm-word" data-a="${id}">${gEsc(words[id])}</button>`).join('')
               : '<span class="gm-placeholder">Tap the words below in the right order</span>'}</div>
@@ -3787,7 +3788,7 @@ document.addEventListener('DOMContentLoaded', () => {
             msg = '';
             draw();
           } else if (b.dataset.act === 'hint') {
-            msg = `Hint: this verse is ${gEsc(v.reference)}. It starts with \u201C${gEsc(words.slice(0, 3).join(' '))}\u2026\u201D`;
+            msg = `Hint: ${gEsc(v.reference)} starts with \u201C${gEsc(words.slice(0, 3).join(' '))}\u2026\u201D`;
             draw();
           } else if (b.dataset.act === 'reset') {
             bank = gShuffle(words.map((_, i) => i)); answer = []; msg = ''; draw();

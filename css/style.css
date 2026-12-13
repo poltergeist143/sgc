@@ -9416,3 +9416,30 @@ button.game-card:focus-visible {
     transition: none;
   }
 }
+
+/* Verse Scramble: which verse to build */
+.gm-target {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  padding: 0.7rem 1rem;
+  text-align: center;
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, var(--navy-800), var(--navy-950));
+  border: 1px solid rgba(var(--gold-rgb), 0.5);
+  color: var(--cream-100);
+  font-size: 0.92rem;
+}
+
+.gm-target i,
+.gm-target strong {
+  color: var(--gold-300);
+}
+
+.gm-target strong {
+  font-family: var(--font-heading);
+  letter-spacing: 0.06em;
+}
