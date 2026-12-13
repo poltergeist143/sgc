@@ -64,7 +64,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=2123">
+  <link rel="stylesheet" href="css/style.css?v=2131">
   <!-- block google from accessing my images -->
   <meta name="robots" content="noimageindex">
 </head>
@@ -245,6 +245,11 @@
           <i class="fa-solid fa-book-open text-gold"></i>
           <span>Holy Bible</span>
         </button>
+
+        <button type="button" class="top-bar-item top-bar-action open-games-btn" aria-label="Open Fun and Games">
+          <i class="fa-solid fa-gamepad text-gold"></i>
+          <span>Fun &amp; Games</span>
+        </button>
       </div>
       <div class="top-bar-socials">
         <span>Connect:</span>
@@ -291,6 +296,9 @@
         </button>
         <button type="button" class="btn btn-outline-gold btn-sm mobile-only-btn open-bible-btn">
           <i class="fa-solid fa-book-open"></i> Read Holy Bible
+        </button>
+        <button type="button" class="btn btn-outline-gold btn-sm mobile-only-btn open-games-btn">
+          <i class="fa-solid fa-gamepad"></i> Fun &amp; Games
         </button>
       </nav>
 
@@ -1705,17 +1713,17 @@
             </button>
           </form>
           <div style="font-size: 0.78rem; color: var(--slate-400);">No spam. Unsubscribe at any time.</div>
-          <div class="text-golden version-number">Version 2.12.3</div>
+          <div class="text-golden version-number">Version 2.13.1</div>
         </div>
       </div>
 
       <div class="footer-quiz">
         <div class="footer-quiz-text">
-          <h4><i class="fa-solid fa-circle-question"></i> Test Your Knowledge</h4>
-          <p>How well do you know Saved by Grace Church? Take a quick quiz with random questions.</p>
+          <h4><i class="fa-solid fa-gamepad"></i> Fun &amp; Games</h4>
+          <p>Test your knowledge about Saved by Grace Church and play more games.</p>
         </div>
-        <button type="button" class="btn btn-primary open-quiz-btn">
-          <i class="fa-solid fa-lightbulb"></i> Take the Quiz
+        <button type="button" class="btn btn-primary open-games-btn">
+          <i class="fa-solid fa-puzzle-piece"></i> Play Games
         </button>
       </div>
 
@@ -2543,6 +2551,38 @@
     </div>
   </div>
 
+  <!-- FUN & GAMES MODAL -->
+  <div class="modal-backdrop" id="gamesModal" role="dialog" aria-modal="true" aria-labelledby="gamesModalTitle">
+    <div class="modal-window games-modal-window">
+      <button class="modal-close-btn" id="gamesModalClose" aria-label="Close modal">&times;</button>
+      <div class="modal-header">
+        <div class="modal-eyebrow">Fun &amp; Games</div>
+        <h3 id="gamesModalTitle">Choose a Game</h3>
+        <p>Learn, play and enjoy with the church family.</p>
+      </div>
+      <div class="modal-body">
+        <div class="games-grid">
+
+          <button type="button" class="game-card open-quiz-btn" id="gameQuizCard">
+            <span class="game-card-icon"><i class="fa-solid fa-lightbulb"></i></span>
+            <span class="game-card-title">Church Quiz</span>
+            <span class="game-card-desc">Answer 10 random questions about our church history, beliefs and
+              ministries.</span>
+            <span class="game-card-play">Play <i class="fa-solid fa-arrow-right"></i></span>
+          </button>
+
+          <div class="game-card is-soon" aria-disabled="true">
+            <span class="game-card-icon"><i class="fa-solid fa-puzzle-piece"></i></span>
+            <span class="game-card-title">More Games</span>
+            <span class="game-card-desc">New Bible games are on the way. Check back soon!</span>
+            <span class="game-card-play">Coming soon</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- HOLY BIBLE READER MODAL (HelloAO Free Use Bible API) -->
   <div class="modal-backdrop" id="bibleModal" role="dialog" aria-modal="true" aria-labelledby="bibleModalTitle">
     <div class="modal-window bible-modal-window">
@@ -2701,13 +2741,13 @@
   <!-- Main JavaScript File -->
   <script src="js/songs.js"></script>
   <script src="js/announcements.js"></script>
-  <script src="js/quiz.js?v=2123"></script>
-  <script src="js/script.js?v=2123"></script>
-  <script src="js/bible.js?v=2123"></script>
+  <script src="js/quiz.js?v=2131"></script>
+  <script src="js/script.js?v=2131"></script>
+  <script src="js/bible.js?v=2131"></script>
   <!-- hCaptcha for the Contact form (Web3Forms free plan, no keys needed) -->
   <script src="https://web3forms.com/client/script.js" async defer></script>
 
-  <!-- Version 2.12.3 series November 2026 -->
+  <!-- Version 2.13.1 series November 2026 -->
 </body>
 
 </html>

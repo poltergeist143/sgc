@@ -3684,6 +3684,25 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.key === 'Escape' && quizModal.classList.contains('active')) closeQuiz();
     });
   }
+
+  /* ==========================================================================
+   FUN & GAMES MODAL (the quiz is game card #1)
+   ========================================================================== */
+  setupSimpleModal('gamesModal', 'gamesModalClose', '.open-games-btn');
+
+  // the drawer button also closes the mobile menu
+  document.querySelectorAll('.mobile-only-btn.open-games-btn').forEach(btn => {
+    btn.addEventListener('click', closeMobileNav);
+  });
+
+  // choosing the quiz: the quiz modal opens (quiz code above), so just hide the games list.
+  // The page stays scroll-locked because the quiz modal is taking over.
+  const gameQuizCard = document.getElementById('gameQuizCard');
+  if (gameQuizCard) {
+    gameQuizCard.addEventListener('click', () => {
+      document.getElementById('gamesModal').classList.remove('active');
+    });
+  }
   /* ==========================================================================
      DISABLE RIGHT-CLICK, IMAGE DRAGGING AND COMMON SAVE SHORTCUTS
      ========================================================================== */
