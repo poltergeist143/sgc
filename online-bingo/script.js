@@ -1363,6 +1363,11 @@
       }
       if (!this.rt.useFirebase) {
         $("host-demo-badge").classList.remove("hidden");
+        const qrDesc = document.querySelector(".qr-desc");
+        if (qrDesc) {
+          qrDesc.textContent = "Demo Mode (same browser only). Configure firebase-config.js so phones can scan & join.";
+          qrDesc.style.color = "#fbbf24";
+        }
       }
 
       this.build75NumberBoard();
@@ -2162,7 +2167,15 @@
 
       const room = await this.rt.getRoomOnce(this.roomId);
       if (!room) {
-        this.showStateScreen("🔍", "ROOM NOT FOUND", "ROOM NOT FOUND. PLEASE SCAN THE CORRECT QR CODE.");
+        if (!this.rt.useFirebase) {
+          this.showStateScreen(
+            "⚠️",
+            "DEMO MODE — ROOM NOT FOUND",
+            "Firebase is not configured yet (online-bingo/firebase-config.js still has placeholder keys). Demo Mode only works between tabs in the same browser—configure Firebase for cross-device QR scanning."
+          );
+        } else {
+          this.showStateScreen("🔍", "ROOM NOT FOUND", "ROOM NOT FOUND. PLEASE SCAN THE CORRECT QR CODE.");
+        }
         return;
       }
       if (room.status === "ENDED") {
