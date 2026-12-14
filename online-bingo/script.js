@@ -909,7 +909,20 @@
         hostAuthUid: this.authUid || initialData.hostId
       };
       if (this.useFirebase) {
-        await this.db.ref(`rooms/${roomId}`).set(payload);
+        // Use update() with only populated top-level keys that match child .write rules in database.rules.json
+        const cleanPayload = {
+          roomId: payload.roomId,
+          hostId: payload.hostId,
+          hostAuthUid: payload.hostAuthUid,
+          status: payload.status || "ACTIVE",
+          roundId: payload.roundId || 1,
+          createdAt: payload.createdAt || Date.now(),
+          settings: payload.settings || {
+            pauseOnClaim: true,
+            autoMarkPlayers: false
+          }
+        };
+        await this.db.ref(`rooms/${roomId}`).update(cleanPayload);
       } else {
         this._demoWriteRoom(roomId, payload);
       }
@@ -1733,10 +1746,15 @@
         calledNumbers: [],
         currentNumber: null,
         previousNumber: null,
-        claims: null,
         winner: null,
         lastEvent: { type: "RESET", roundId: nextRound, at: Date.now() }
       };
+
+      if (this.roomData && this.roomData.claims) {
+        for (const cid of Object.keys(this.roomData.claims)) {
+          updates[`claims/${cid}`] = null;
+        }
+      }
 
       if (this.roomData && this.roomData.players) {
         for (const pid of Object.keys(this.roomData.players)) {

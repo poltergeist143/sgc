@@ -3,6 +3,7 @@
     "rooms": {
       "$roomId": {
         ".read": "auth != null",
+        ".write": "auth != null && !data.exists() && newData.child('hostAuthUid').val() === auth.uid",
         "hostAuthUid": {
           ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
         },
@@ -55,6 +56,7 @@
           }
         },
         "claims": {
+          ".write": "auth != null && root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid",
           "$claimId": {
             ".write": "auth != null && (root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid || (!data.exists() && newData.child('playerId').val() === auth.uid && newData.child('status').val() === 'pending' && root.child('rooms').child($roomId).child('status').val() !== 'ENDED'))"
           }
