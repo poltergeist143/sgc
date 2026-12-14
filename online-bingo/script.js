@@ -922,7 +922,14 @@
             autoMarkPlayers: false
           }
         };
-        await this.db.ref(`rooms/${roomId}`).update(cleanPayload);
+        try {
+          await this.db.ref(`rooms/${roomId}`).update(cleanPayload);
+        } catch (err) {
+          if (String(err && err.message).includes("PERMISSION_DENIED")) {
+            throw new Error("PERMISSION_DENIED creating room. Please publish online-bingo/database.rules.json in Firebase Console -> Realtime Database -> Rules.");
+          }
+          throw err;
+        }
       } else {
         this._demoWriteRoom(roomId, payload);
       }
