@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <radialGradient id="ballGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFE066"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </radialGradient>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="#0F172A" stroke="url(#ringGrad)" stroke-width="6"/>
+  <circle cx="64" cy="64" r="44" fill="url(#ballGrad)"/>
+  <circle cx="64" cy="64" r="28" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="64" y="58" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="16" fill="#0F172A" letter-spacing="1">BINGO</text>
+  <text x="64" y="80" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="22" fill="#DC2626">75</text>
+  <ellipse cx="47" cy="40" rx="10" ry="6" transform="rotate(-30 47 40)" fill="#FFFFFF" fill-opacity="0.45"/>
+</svg>

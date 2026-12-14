@@ -1,0 +1,65 @@
+{
+  "rules": {
+    "rooms": {
+      "$roomId": {
+        ".read": "auth != null",
+        "hostAuthUid": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+        },
+        "hostId": {
+          ".write": "auth != null && (!data.exists() || root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid)"
+        },
+        "roomId": {
+          ".write": "auth != null && (!data.exists() || root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid)"
+        },
+        "createdAt": {
+          ".write": "auth != null && (!data.exists() || root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid)"
+        },
+        "roundId": {
+          ".write": "auth != null && (!data.exists() || root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid)"
+        },
+        "status": {
+          ".write": "auth != null && (!data.exists() || root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid)",
+          ".validate": "newData.isString() && (newData.val() === 'ACTIVE' || newData.val() === 'PAUSED' || newData.val() === 'ENDED')"
+        },
+        "calledNumbers": {
+          ".write": "auth != null && root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid"
+        },
+        "currentNumber": {
+          ".write": "auth != null && root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid"
+        },
+        "previousNumber": {
+          ".write": "auth != null && root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid"
+        },
+        "settings": {
+          ".write": "auth != null && (!data.exists() || root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid)"
+        },
+        "lastEvent": {
+          ".write": "auth != null && (!data.exists() || root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid)"
+        },
+        "winner": {
+          ".write": "auth != null && root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid"
+        },
+        "players": {
+          "$playerId": {
+            ".write": "auth != null && ($playerId === auth.uid || root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid)",
+            "playerId": {
+              ".validate": "newData.val() === $playerId"
+            },
+            "card": {
+              ".write": "auth != null && ($playerId === auth.uid && (!data.exists() || !root.child('rooms').child($roomId).child('currentNumber').exists()) || root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid)"
+            },
+            "markedCells": {
+              ".validate": "newData.exists()"
+            }
+          }
+        },
+        "claims": {
+          "$claimId": {
+            ".write": "auth != null && (root.child('rooms').child($roomId).child('hostAuthUid').val() === auth.uid || (!data.exists() && newData.child('playerId').val() === auth.uid && newData.child('status').val() === 'pending' && root.child('rooms').child($roomId).child('status').val() !== 'ENDED'))"
+          }
+        }
+      }
+    }
+  }
+}

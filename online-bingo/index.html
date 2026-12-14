@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>LIVE BINGO 75 — Real-Time Multiplayer Bingo</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/bingo-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app-loading">
+  <!-- Loading Splash -->
+  <div id="app-splash" class="app-splash" aria-live="polite">
+    <div class="splash-card">
+      <img src="assets/images/bingo-logo.svg" alt="Bingo Logo" class="splash-logo" />
+      <div class="splash-title">LIVE BINGO 75</div>
+      <div class="splash-sub" id="splash-status">Initializing real-time session...</div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- HOST MODE INTERFACE                                       -->
+  <!-- ========================================================= -->
+  <div id="host-view" class="host-view hidden" aria-label="Host Dashboard">
+    <!-- Top Header Bar -->
+    <header class="host-header">
+      <div class="host-brand">
+        <img src="assets/images/bingo-logo.svg" alt="Live Bingo Logo" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name" id="host-event-title">LIVE BINGO 75</span>
+          <span class="brand-tag">HOST CONSOLE</span>
+        </div>
+      </div>
+
+      <div class="host-status-strip">
+        <div class="pill pill-room" title="Current Room ID">
+          <span class="pill-label">ROOM</span>
+          <strong id="host-room-id" class="mono">------</strong>
+        </div>
+        <div class="pill pill-session-status status-active" id="host-session-pill">
+          <span class="status-dot"></span>
+          <span id="host-session-status-text">ACTIVE</span>
+        </div>
+        <div class="pill pill-conn disconnected" id="host-conn-pill">
+          <span class="conn-dot"></span>
+          <span id="host-conn-text">CONNECTING...</span>
+        </div>
+        <div class="pill pill-backend hidden" id="host-demo-badge" title="Configure firebase-config.js for cross-device multiplayer">
+          DEMO MODE (SAME BROWSER)
+        </div>
+      </div>
+
+      <div class="host-header-actions">
+        <button type="button" class="btn-icon-text" id="btn-host-sound" aria-pressed="true" title="Toggle Sound Effects">
+          <span class="icon-speaker" aria-hidden="true">🔊</span>
+          <span id="host-sound-label">SOUND ON</span>
+        </button>
+        <button type="button" class="btn-icon-text" id="btn-host-settings" title="Game Settings">
+          <span aria-hidden="true">⚙️</span>
+          <span>SETTINGS</span>
+        </button>
+        <button type="button" class="btn-icon-text" id="btn-fullscreen" title="Toggle Fullscreen">
+          <span aria-hidden="true">⛶</span>
+          <span id="fullscreen-label">FULLSCREEN</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Host Settings Popover -->
+    <aside id="host-settings-panel" class="settings-popover hidden" aria-label="Host Settings">
+      <div class="settings-header">
+        <strong>Host Settings</strong>
+        <button type="button" class="btn-close-sm" id="btn-close-settings" aria-label="Close settings">✕</button>
+      </div>
+      <label class="toggle-row">
+        <span>Pause Auto Call on BINGO Claim</span>
+        <input type="checkbox" id="opt-pause-on-claim" checked />
+      </label>
+      <label class="toggle-row">
+        <span>Auto-mark called numbers on player cards</span>
+        <input type="checkbox" id="opt-auto-mark-players" />
+      </label>
+      <div class="setting-field">
+        <label for="opt-base-url">Production Join Base URL (for QR)</label>
+        <div class="setting-url-row">
+          <input type="url" id="opt-base-url" placeholder="https://your-site.com/index.html" />
+          <button type="button" class="btn-sm btn-primary" id="btn-save-base-url">Apply</button>
+        </div>
+        <small class="setting-hint">Defaults to current HTTPS URL or <code>firebase-config.js</code>.</small>
+      </div>
+    </aside>
+
+    <!-- Non-obstructive Floating Claim Notification Banner -->
+    <div id="host-claim-banner" class="claim-banner hidden" role="alert" aria-live="assertive">
+      <div class="claim-banner-icon">🏆</div>
+      <div class="claim-banner-body">
+        <div class="claim-banner-title">BINGO CLAIM RECEIVED!</div>
+        <div class="claim-banner-meta">
+          <span id="banner-claim-player">Player 001</span> •
+          <span id="banner-claim-status" class="claim-status-verifying">VERIFYING...</span>
+        </div>
+      </div>
+      <div class="claim-banner-actions">
+        <button type="button" class="btn-sm btn-gold" id="btn-banner-inspect">REVIEW CLAIM</button>
+      </div>
+    </div>
+
+    <!-- Main Host 3-Column Game-Show Grid -->
+    <main class="host-main-grid">
+      <!-- LEFT: BINGO BOTTLE & DRAW CONTROLS -->
+      <section class="panel panel-machine" aria-label="Bingo Ball Machine">
+        <div class="machine-stage">
+          <div class="bottle-arena" id="bingo-bottle-wrapper">
+            <div class="bottle-cap">
+              <div class="bottle-chute"></div>
+            </div>
+            <div class="bottle-glass">
+              <canvas id="bottle-canvas" width="320" height="320" aria-label="Interactive Bingo Bottle"></canvas>
+              <div class="bottle-reflection"></div>
+              <div class="bottle-glow-ring"></div>
+            </div>
+            <div class="bottle-base">
+              <span class="bottle-base-label">75-BALL MIXER</span>
+            </div>
+            <!-- Animated flying ball on draw -->
+            <div id="released-ball-flight" class="released-ball-flight hidden" aria-hidden="true">
+              <span id="flight-ball-letter">B</span>
+              <strong id="flight-ball-num">12</strong>
+            </div>
+          </div>
+
+          <div class="draw-readout">
+            <div class="current-ball-box">
+              <div class="readout-label">CURRENT NUMBER</div>
+              <div id="host-current-ball" class="current-ball-badge letter-none">
+                <span class="ball-inner-ring">
+                  <span class="ball-letter" id="host-current-letter">--</span>
+                  <span class="ball-number" id="host-current-number">--</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="secondary-readouts">
+              <div class="mini-stat-box">
+                <span class="mini-stat-label">PREVIOUS</span>
+                <strong id="host-previous-ball" class="mini-stat-val mono">--</strong>
+              </div>
+              <div class="mini-stat-box">
+                <span class="mini-stat-label">REMAINING</span>
+                <strong id="host-remaining-count" class="mini-stat-val mono">75</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-strip-box">
+          <span class="history-label">LAST 5:</span>
+          <div id="host-last-five" class="last-five-pills">
+            <span class="history-empty">Waiting for first draw</span>
+          </div>
+        </div>
+
+        <div class="controls-dock">
+          <button type="button" id="btn-generate" class="btn-generate">
+            <span class="btn-gen-glow"></span>
+            <span class="btn-gen-text">🎱 GENERATE NUMBER</span>
+          </button>
+
+          <div class="autocall-row">
+            <button type="button" id="btn-autocall" class="btn-ctrl btn-auto">
+              ▶ AUTO CALL
+            </button>
+            <button type="button" id="btn-stop-autocall" class="btn-ctrl btn-stop hidden">
+              ⏹ STOP AUTO
+            </button>
+            <div class="interval-group" role="group" aria-label="Auto call interval">
+              <button type="button" class="btn-interval" data-sec="3">3s</button>
+              <button type="button" class="btn-interval active" data-sec="5">5s</button>
+              <button type="button" class="btn-interval" data-sec="10">10s</button>
+            </div>
+          </div>
+
+          <div class="session-actions-row">
+            <button type="button" id="btn-pause" class="btn-ctrl btn-warn-outline">⏸ PAUSE</button>
+            <button type="button" id="btn-reset" class="btn-ctrl btn-neutral">🔄 RESET GAME</button>
+            <button type="button" id="btn-end-game" class="btn-ctrl btn-danger-outline">🛑 END GAME</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER: 75-NUMBER CALLED BOARD -->
+      <section class="panel panel-board" aria-label="75-Number Bingo Board">
+        <div class="panel-header board-header">
+          <div class="panel-title-group">
+            <h2>CALLED NUMBER BOARD</h2>
+            <span class="progress-text mono" id="host-progress-text">0 / 75 CALLED</span>
+          </div>
+          <div class="progress-bar-track" aria-hidden="true">
+            <div class="progress-bar-fill" id="host-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bingo-board-columns" id="host-board-grid">
+          <!-- Populated dynamically into 5 columns: B (1-15), I (16-30), N (31-45), G (46-60), O (61-75) -->
+        </div>
+      </section>
+
+      <!-- RIGHT: QR JOIN + LIVE PLAYER MONITORING & CLAIMS -->
+      <aside class="panel panel-sidebar" aria-label="Join Info and Player Monitor">
+        <!-- QR Join Box -->
+        <div class="qr-card">
+          <div class="qr-canvas-wrap">
+            <canvas id="qr-canvas" width="160" height="160" aria-label="Join Game QR Code"></canvas>
+          </div>
+          <div class="qr-info">
+            <div class="qr-join-badge">JOIN THE GAME</div>
+            <p class="qr-desc">Scan with your phone camera to get a live Bingo card.</p>
+            <div class="qr-room-line">
+              Room: <strong id="qr-room-label" class="mono">------</strong>
+            </div>
+            <div class="qr-btn-row">
+              <button type="button" class="btn-sm btn-primary" id="btn-copy-link">📋 COPY LINK</button>
+              <button type="button" class="btn-sm btn-secondary" id="btn-download-qr">⬇ QR PNG</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Player Monitoring Stats -->
+        <div class="monitor-section">
+          <div class="monitor-header">
+            <h3>PLAYER MONITORING</h3>
+            <span class="monitor-badge mono" id="host-online-badge">0 ONLINE</span>
+          </div>
+          <div class="monitor-kpi-grid">
+            <div class="kpi-tile">
+              <span class="kpi-num mono" id="kpi-joined">0</span>
+              <span class="kpi-lbl">JOINED</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-num mono kpi-green" id="kpi-connected">0</span>
+              <span class="kpi-lbl">CONNECTED</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-num mono" id="kpi-claims-total">0</span>
+              <span class="kpi-lbl">CLAIMS</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-num mono kpi-amber" id="kpi-claims-pending">0</span>
+              <span class="kpi-lbl">PENDING</span>
+            </div>
+          </div>
+
+          <!-- Pending Claims Queue -->
+          <div class="claims-queue-wrap" id="host-claims-wrap">
+            <div class="sub-list-title">BINGO CLAIMS</div>
+            <div id="host-claims-list" class="claims-list">
+              <div class="empty-list-msg">No BINGO claims submitted yet.</div>
+            </div>
+          </div>
+
+          <!-- Connected Players List -->
+          <div class="players-list-wrap">
+            <div class="sub-list-title">CONNECTED PLAYERS</div>
+            <div id="host-players-list" class="players-list">
+              <div class="empty-list-msg">Waiting for players to scan QR code...</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PLAYER MODE INTERFACE                                     -->
+  <!-- ========================================================= -->
+  <div id="player-view" class="player-view hidden" aria-label="Player Bingo Card">
+    <!-- Reconnection / Alert Banner -->
+    <div id="player-reconnect-banner" class="player-alert-banner hidden" role="status">
+      ⚠️ Connection lost — attempting to reconnect...
+    </div>
+
+    <!-- Number Match Toast -->
+    <div id="player-match-toast" class="player-match-toast hidden" role="status" aria-live="polite">
+      🎯 NUMBER CALLED! <strong id="player-match-text">B-12</strong>
+    </div>
+
+    <!-- Error / Ended State Screen -->
+    <div id="player-state-screen" class="player-state-screen hidden">
+      <div class="state-card">
+        <img src="assets/images/bingo-logo.svg" alt="Bingo Logo" class="state-logo" />
+        <div class="state-icon" id="player-state-icon">🚫</div>
+        <h1 id="player-state-title">ROOM NOT FOUND</h1>
+        <p id="player-state-message">ROOM NOT FOUND. PLEASE SCAN THE CORRECT QR CODE.</p>
+        <button type="button" class="btn-primary btn-lg" id="btn-player-retry">RETRY CONNECTION</button>
+      </div>
+    </div>
+
+    <!-- Active Player Main Shell -->
+    <div id="player-active-shell" class="player-shell">
+      <header class="player-header">
+        <div class="player-brand">
+          <img src="assets/images/bingo-logo.svg" alt="Bingo Logo" class="player-logo" />
+          <div>
+            <div class="player-title" id="player-event-title">LIVE BINGO 75</div>
+            <div class="player-sub mono">
+              ROOM <span id="player-room-id">------</span> • <span id="player-label">Player</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="player-header-right">
+          <span class="pill pill-conn disconnected" id="player-conn-pill">
+            <span class="conn-dot"></span>
+            <span id="player-conn-text">CONNECTING</span>
+          </span>
+          <button type="button" class="btn-icon-sm" id="btn-player-sound" aria-pressed="true" title="Toggle Sound">🔊</button>
+        </div>
+      </header>
+
+      <!-- Current Call & History Ticker -->
+      <section class="player-ticker" aria-label="Called Numbers">
+        <div class="player-current-wrap">
+          <span class="ticker-lbl">NOW CALLING</span>
+          <div id="player-current-ball" class="player-current-pill letter-none">--</div>
+        </div>
+        <div class="player-history-wrap">
+          <span class="ticker-lbl">LAST 5</span>
+          <div id="player-last-five" class="player-last-five">
+            <span class="history-empty-sm">None yet</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Paused Notice -->
+      <div id="player-paused-bar" class="player-paused-bar hidden">
+        ⏸ Game is paused by the host.
+      </div>
+
+      <!-- Interactive 5x5 Bingo Card -->
+      <main class="player-card-stage">
+        <div class="bingo-card-frame">
+          <div class="bingo-card-headers" aria-hidden="true">
+            <div class="card-col-hdr col-B">B</div>
+            <div class="card-col-hdr col-I">I</div>
+            <div class="card-col-hdr col-N">N</div>
+            <div class="card-col-hdr col-G">G</div>
+            <div class="card-col-hdr col-O">O</div>
+          </div>
+          <div id="player-card-grid" class="bingo-card-grid" role="grid" aria-label="Your 5 by 5 Bingo Card">
+            <!-- 25 cells rendered dynamically -->
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Controls & BINGO! Button -->
+      <footer class="player-footer">
+        <div class="player-meta-row">
+          <span class="marked-counter">
+            Marked: <strong id="player-marked-count" class="mono">1</strong> / 25
+            <span class="called-hint">• Ring = Called</span>
+          </span>
+          <button type="button" id="btn-new-card" class="btn-sm btn-secondary">🔀 NEW CARD</button>
+        </div>
+
+        <button type="button" id="btn-claim-bingo" class="btn-bingo-claim">
+          🏆 BINGO!
+        </button>
+
+        <div id="player-claim-status" class="player-claim-status hidden" role="status" aria-live="polite"></div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SHARED MODALS & OVERLAYS                                  -->
+  <!-- ========================================================= -->
+
+  <!-- Host Claim Verification Modal -->
+  <div id="claim-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="claim-modal-title">
+    <div class="modal-card modal-claim">
+      <div class="modal-header">
+        <h3 id="claim-modal-title">🏆 BINGO CLAIM VERIFICATION</h3>
+        <button type="button" class="btn-close-sm" id="btn-close-claim-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="claim-modal-body">
+        <div class="claim-meta-panel">
+          <div class="claim-meta-row">
+            <span>Player:</span>
+            <strong id="modal-claim-player">--</strong>
+          </div>
+          <div class="claim-meta-row">
+            <span>Submitted:</span>
+            <strong id="modal-claim-time" class="mono">--</strong>
+          </div>
+          <div class="claim-verdict-box" id="modal-claim-verdict">
+            Checking against authoritative database...
+          </div>
+          <div class="claim-legend">
+            <span><i class="dot-marked"></i> Marked</span>
+            <span><i class="dot-called"></i> Called by Host</span>
+            <span><i class="dot-win"></i> Winning Line</span>
+          </div>
+        </div>
+        <div class="claim-card-preview-wrap">
+          <div class="preview-headers">
+            <span class="col-B">B</span><span class="col-I">I</span><span class="col-N">N</span><span class="col-G">G</span><span class="col-O">O</span>
+          </div>
+          <div id="modal-claim-grid" class="preview-grid"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-ctrl btn-danger" id="btn-reject-claim">✕ REJECT CLAIM</button>
+        <button type="button" class="btn-ctrl btn-success" id="btn-approve-claim">✓ APPROVE WINNER</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Host Player Card Inspector Modal -->
+  <div id="player-inspect-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="inspect-modal-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="inspect-modal-title">PLAYER CARD</h3>
+        <button type="button" class="btn-close-sm" id="btn-close-inspect" aria-label="Close">✕</button>
+      </div>
+      <div class="inspect-body">
+        <div class="inspect-player-info" id="inspect-player-info"></div>
+        <div class="preview-headers">
+          <span class="col-B">B</span><span class="col-I">I</span><span class="col-N">N</span><span class="col-G">G</span><span class="col-O">O</span>
+        </div>
+        <div id="inspect-card-grid" class="preview-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card modal-confirm">
+      <h3 id="confirm-title">Confirm Action</h3>
+      <p id="confirm-message">Are you sure?</p>
+      <div class="modal-footer">
+        <button type="button" class="btn-ctrl btn-neutral" id="btn-confirm-cancel">Cancel</button>
+        <button type="button" class="btn-ctrl btn-danger" id="btn-confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Winner Celebration Overlay (Host & Player) -->
+  <div id="winner-overlay" class="winner-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="winner-heading">
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+    <div class="winner-card">
+      <div class="winner-trophy">🏆</div>
+      <div class="winner-kicker">OFFICIAL BINGO WINNER!</div>
+      <h2 id="winner-heading" class="winner-player-name">Player 001</h2>
+      <div id="winner-pattern-badge" class="winner-pattern-badge">Row 3</div>
+      <div id="winner-mini-grid" class="winner-mini-grid"></div>
+      <div class="winner-actions">
+        <button type="button" class="btn-primary btn-lg" id="btn-dismiss-winner">CONTINUE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Toast -->
+  <div id="app-toast" class="app-toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Firebase Compat SDKs (Gracefully falls back to Demo Mode if offline or unconfigured) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
