@@ -22,17 +22,8 @@ window.BINGO_APP_CONFIG = {
   autoMarkPlayerDefault: false
 };
 
-<script type="module">
-  // Import the functions you need from the SDKs you need
-  import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-  import {getAnalytics} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyBFk6_3lHRxnhuvTljuXG0sNzYfAxUQhpo",
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBFk6_3lHRxnhuvTljuXG0sNzYfAxUQhpo",
   authDomain: "online-bingo-953bd.firebaseapp.com",
   databaseURL: "https://online-bingo-953bd-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "online-bingo-953bd",
@@ -40,12 +31,7 @@ window.BINGO_APP_CONFIG = {
   messagingSenderId: "398625364454",
   appId: "1:398625364454:web:38a3354e99d245d75dde27",
   measurementId: "G-TBZFVKJG8E"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-</script>
+};
 
 /**
  * Returns true if FIREBASE_CONFIG has been populated with real project credentials.
