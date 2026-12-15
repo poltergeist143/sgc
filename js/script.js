@@ -3943,7 +3943,7 @@ document.addEventListener('DOMContentLoaded', () => {
       subEl.textContent = 'Tap the books in Bible order before time runs out. A wrong tap costs 2 seconds.';
       const sec = (a, b) => BOOKS.slice(BOOKS.indexOf(a), BOOKS.indexOf(b) + 1);
       const MODES = [
-        { name: 'The Gospels', books: sec('Matthew', 'John'), secs: 15 },
+        { name: 'The Gospels', books: sec('Matthew', 'John'), secs: 10 },
         { name: 'Law of Moses', books: sec('Genesis', 'Deuteronomy'), secs: 20 },
         { name: 'OT History', books: sec('Joshua', 'Esther'), secs: 45 },
         { name: 'Paul\u2019s Letters', books: sec('Romans', 'Philemon'), secs: 50 },
