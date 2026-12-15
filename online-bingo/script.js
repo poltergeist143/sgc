@@ -1571,7 +1571,33 @@
       $("btn-close-patterns").addEventListener("click", () => $("pattern-modal").classList.add("hidden"));
       $("btn-save-patterns").addEventListener("click", () => this.savePatterns());
       $("pattern-list").addEventListener("change", () => this.updatePatternSaveState());
-
+      // Generator full screen. The whole page goes full screen and CSS enlarges this panel,
+      // so claim, confirm and winner pop-ups can still appear on top of it.
+      const genPanel = document.querySelector(".panel-machine");
+      const genButton = $("btn-gen-full");
+      let enteredFullscreen = false;
+      const setGenFull = (on) => {
+        genPanel.classList.toggle("gen-full", on);
+        genButton.textContent = on ? "✕ EXIT FULL SCREEN" : "⛶ FULL SCREEN";
+        genButton.setAttribute("aria-pressed", String(on));
+      };
+      genButton.addEventListener("click", () => {
+        const on = !genPanel.classList.contains("gen-full");
+        setGenFull(on);
+        if (on && !document.fullscreenElement) {
+          enteredFullscreen = true;
+          document.documentElement.requestFullscreen?.().catch(() => { });
+        } else if (!on && enteredFullscreen && document.fullscreenElement) {
+          document.exitFullscreen();
+        }
+      });
+      // Esc leaves browser full screen, so shrink the panel too.
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement) {
+          enteredFullscreen = false;
+          setGenFull(false);
+        }
+      });
       // Settings popover
       $("btn-host-settings").addEventListener("click", () => {
         $("host-settings-panel").classList.toggle("hidden");
