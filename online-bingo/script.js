@@ -629,7 +629,7 @@
         audioCtx = new Ctx();
       }
       if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
+        audioCtx.resume().catch(() => { });
       }
       return audioCtx;
     }
@@ -895,6 +895,7 @@
 
         this.db.ref(".info/connected").on("value", (snap) => {
           const isConnected = snap.val() === true;
+          this.connected = isConnected;
           this.connListeners.forEach((cb) => cb(isConnected));
         });
       } else {
@@ -925,6 +926,7 @@
 
     onConnectionChange(cb) {
       this.connListeners.add(cb);
+      if (this.connected !== undefined) cb(this.connected);
     }
 
     _demoKey(roomId) {
