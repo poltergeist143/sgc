@@ -2203,7 +2203,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   })();
 
-  if (isDismissedToday) {
+  if (window.__sgcSplashEarlyClosed) {
+    // the visitor already pressed Skip / Enter before this script finished loading
+    if (splashScreen) splashScreen.classList.add('hidden');
+    document.body.classList.remove('splash-active');
+    setTimeout(() => window.sgcShowAnnouncements && window.sgcShowAnnouncements(), 450);
+  } else if (isDismissedToday) {
     if (splashScreen) splashScreen.classList.add('hidden');
     document.body.classList.remove('splash-active');
     // NEW:

@@ -181,11 +181,33 @@
 
         <label class="splash-remember-box">
           <input type="checkbox" id="splashRememberCheck">
-          <span>Don't show this splash page again today</span>
+          <span>Don't show this verse again today</span>
         </label>
       </div>
     </div>
   </div>
+  <!-- Splash buttons work immediately, even while the verse or script.js is still loading -->
+  <script>
+    (function () {
+      var s = document.getElementById('splashScreen');
+      function closeNow() {
+        if (!s || s.classList.contains('hidden')) return;
+        var c = document.getElementById('splashRememberCheck');
+        if (c && c.checked) {
+          try { localStorage.setItem('sgc_splash_dismissed_date', new Date().toISOString().slice(0, 10)); } catch (e) { }
+        }
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
+        s.classList.add('hidden');
+        s.classList.remove('show-forced');
+        document.body.classList.remove('splash-active');
+        window.__sgcSplashEarlyClosed = true;
+      }
+      ['splashSkipBtn', 'splashEnterBtn'].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.addEventListener('click', closeNow);
+      });
+    })();
+  </script>
   <!-- ANNOUNCEMENTS FLASH PAGE -->
   <div class="announce-screen hidden" id="announceScreen" role="dialog" aria-modal="true"
     aria-labelledby="announceHeading">
@@ -1710,7 +1732,7 @@
             </button>
           </form>
           <div style="font-size: 0.78rem; color: var(--slate-400);">No spam. Unsubscribe at any time.</div>
-          <div class="text-golden version-number">Version 2.15.3</div>
+          <div class="text-golden version-number">Version 2.15.4</div>
         </div>
       </div>
 
@@ -3064,13 +3086,13 @@
   <!-- Main JavaScript File -->
   <script src="js/songs.js"></script>
   <script src="js/announcements.js"></script>
-  <script src="js/quiz.js?v=2153"></script>
-  <script src="js/script.js?v=2153"></script>
-  <script src="js/bible.js?v=2153"></script>
+  <script src="js/quiz.js?v=2154"></script>
+  <script src="js/script.js?v=2154"></script>
+  <script src="js/bible.js?v=2154"></script>
   <!-- hCaptcha for the Contact form (Web3Forms free plan, no keys needed) -->
   <script src="https://web3forms.com/client/script.js" async defer></script>
 
-  <!-- Version 2.15.3 series November 2026 -->
+  <!-- Version 2.15.4 series November 2026 -->
 </body>
 
 </html>
