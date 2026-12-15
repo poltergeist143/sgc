@@ -1952,6 +1952,73 @@ button:disabled {
 }
 
 /* ==========================================================================
+   WINNING PATTERNS & PLAYER NAME
+   ========================================================================== */
+
+.pat-thumb {
+  display: inline-grid;
+  grid-template-columns: repeat(5, 5px);
+  grid-auto-rows: 5px;
+  gap: 1px;
+  flex-shrink: 0;
+}
+.pat-thumb i { background: rgba(148, 163, 184, 0.25); border-radius: 1px; }
+.pat-thumb i.on { background: var(--gold); }
+
+.modal-patterns { max-width: 720px; max-height: calc(100dvh - 32px); }
+.pattern-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 6px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.pattern-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--panel-border);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.pattern-option:has(input:checked) { border-color: var(--gold); background: rgba(251, 191, 36, 0.12); }
+
+.pattern-summary {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-ticker { flex-wrap: wrap; }
+.player-patterns-wrap { width: 100%; min-width: 0; }
+.player-patterns { display: flex; gap: 6px; overflow-x: auto; padding-top: 3px; }
+.pattern-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.name-input {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: #020617;
+  color: #fff;
+  font: inherit;
+  font-size: 1rem;
+}
+.name-error { color: #fca5a5; font-size: 0.82rem; min-height: 1.2em; }
+
+/* ==========================================================================
    KEYFRAME ANIMATIONS
    ========================================================================== */
 

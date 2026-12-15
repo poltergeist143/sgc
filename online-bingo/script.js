@@ -31,6 +31,73 @@
     O: { main: "#7c3aed", light: "#d8b4fe", dark: "#4c1d95" }
   };
 
+  // Each shape is 5 rows of 5 bits; "1" = cell required to win.
+  const shape = (rows) => rows.split(" ").flatMap((bits, r) => [...bits].flatMap((b, c) => (b === "1" ? [`${r},${c}`] : [])));
+  const five = [0, 1, 2, 3, 4];
+  const square = (size) => {
+    const out = [];
+    for (let r = 0; r <= 5 - size; r++) {
+      for (let c = 0; c <= 5 - size; c++) {
+        const coords = [];
+        for (let y = r; y < r + size; y++) for (let x = c; x < c + size; x++) coords.push(`${y},${x}`);
+        out.push({ name: `${size}×${size} Square`, coords });
+      }
+    }
+    return out;
+  };
+  const single = (id, label, rows) => ({ id, label, variants: [{ name: label, coords: shape(rows) }] });
+  const X_SHAPE = "10001 01010 00100 01010 10001";
+
+  // A pattern wins if ANY one of its variants is complete.
+  const PATTERNS = [
+    { id: "horizontal", label: "Horizontal Line", variants: five.map((r) => ({ name: `Row ${r + 1}`, coords: five.map((c) => `${r},${c}`) })) },
+    { id: "vertical", label: "Vertical Line", variants: five.map((c) => ({ name: `Column ${"BINGO"[c]}`, coords: five.map((r) => `${r},${c}`) })) },
+    { id: "diag-down", label: "Diagonal (Top Left to Bottom Right)", variants: [{ name: "Main Diagonal (↘)", coords: five.map((i) => `${i},${i}`) }] },
+    { id: "diag-up", label: "Diagonal (Top Right to Bottom Left)", variants: [{ name: "Opposite Diagonal (↙)", coords: five.map((i) => `${i},${4 - i}`) }] },
+    single("four-corners", "Four Corners", "10001 00000 00000 00000 10001"),
+    single("x-pattern", "X Pattern", X_SHAPE),
+    single("plus", "Plus Sign (+)", "00100 00100 11111 00100 00100"),
+    { id: "square-2", label: "Small Square (2×2)", variants: square(2) },
+    { id: "square-3", label: "Large Square (3×3)", variants: square(3) },
+    single("blackout", "Full Card / Blackout", "11111 11111 11111 11111 11111"),
+    single("letter-t", "Letter T", "11111 00100 00100 00100 00100"),
+    single("letter-l", "Letter L", "10000 10000 10000 10000 11111"),
+    single("letter-h", "Letter H", "10001 10001 11111 10001 10001"),
+    single("letter-x", "Letter X", X_SHAPE),
+    single("letter-z", "Letter Z", "11111 00010 00100 01000 11111"),
+    single("letter-u", "Letter U", "10001 10001 10001 10001 11111"),
+    single("letter-c", "Letter C", "11111 10000 10000 10000 11111"),
+    single("letter-e", "Letter E", "11111 10000 11111 10000 11111"),
+    single("letter-f", "Letter F", "11111 10000 11111 10000 10000"),
+    single("frame", "Picture Frame (Outer Border)", "11111 10001 10001 10001 11111"),
+    single("diamond", "Diamond", "00100 01010 10001 01010 00100"),
+    single("cross", "Cross", "00100 11111 00100 00100 00100"),
+    single("checkerboard", "Checkerboard", "10101 01010 10101 01010 10101"),
+    single("arrow", "Arrow", "00100 01110 10101 00100 00100"),
+    single("pinwheel", "Pinwheel", "11001 01011 00100 11010 10011"),
+    single("letter-n", "Letter N", "10001 11001 10101 10011 10001"),
+    single("letter-p", "Letter P", "11111 10001 11111 10000 10000"),
+    single("letter-o", "Letter O", "01110 10001 10001 10001 01110"),
+    single("letter-w", "Letter W", "10001 10001 10101 11011 10001"),
+    single("letter-m", "Letter M", "10001 11011 10101 10001 10001")
+  ];
+  const DEFAULT_PATTERNS = ["horizontal", "vertical", "diag-down", "diag-up"];
+  const NAME_MAX = 20;
+
+  function getSelectedPatterns(roomData) {
+    const ids = toStringArray(roomData && roomData.settings && roomData.settings.patterns);
+    const selected = PATTERNS.filter((p) => ids.includes(p.id));
+    return selected.length ? selected : PATTERNS.filter((p) => DEFAULT_PATTERNS.includes(p.id));
+  }
+
+  // Decorative: the pattern's name is always printed next to it.
+  function patternThumb(pattern) {
+    const on = new Set(pattern.variants[0].coords);
+    let cells = "";
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) cells += on.has(`${r},${c}`) ? '<i class="on"></i>' : "<i></i>";
+    return `<span class="pat-thumb" aria-hidden="true">${cells}</span>`;
+  }
+
   function $(id) {
     return document.getElementById(id);
   }
@@ -742,28 +809,7 @@
       }
     }
 
-    // Build all 12 standard winning lines
-    const lines = [];
-    for (let r = 0; r < 5; r++) {
-      lines.push({
-        name: `Row ${r + 1}`,
-        coords: [0, 1, 2, 3, 4].map((c) => `${r},${c}`)
-      });
-    }
-    for (let c = 0; c < 5; c++) {
-      lines.push({
-        name: `Column ${LETTERS[c]}`,
-        coords: [0, 1, 2, 3, 4].map((r) => `${r},${c}`)
-      });
-    }
-    lines.push({
-      name: "Main Diagonal (↘)",
-      coords: [0, 1, 2, 3, 4].map((i) => `${i},${i}`)
-    });
-    lines.push({
-      name: "Opposite Diagonal (↙)",
-      coords: [0, 1, 2, 3, 4].map((i) => `${i},${4 - i}`)
-    });
+    const lines = getSelectedPatterns(roomData).flatMap((p) => p.variants);
 
     const winningPatterns = [];
     const winningCoordSet = new Set();
@@ -800,7 +846,7 @@
     }
 
     // Build helpful rejection reason
-    let reason = "No complete 5-in-a-row winning pattern with called numbers.";
+    let reason = "No selected winning pattern is complete with called numbers.";
     if (invalidMarkedCoords.length > 0) {
       const badNums = invalidMarkedCoords.map((coord) => {
         const [r, c] = coord.split(",").map(Number);
@@ -1409,7 +1455,8 @@
         previousNumber: null,
         settings: {
           pauseOnClaim: this.pauseOnClaim,
-          autoMarkPlayers: this.autoMarkPlayers
+          autoMarkPlayers: this.autoMarkPlayers,
+          patterns: DEFAULT_PATTERNS
         },
         players: {},
         claims: {},
@@ -1517,6 +1564,12 @@
         $("fullscreen-label").textContent = document.fullscreenElement ? "EXIT FULL" : "FULLSCREEN";
       });
 
+      // Winning pattern picker
+      $("btn-host-patterns").addEventListener("click", () => this.openPatternModal());
+      $("btn-close-patterns").addEventListener("click", () => $("pattern-modal").classList.add("hidden"));
+      $("btn-save-patterns").addEventListener("click", () => this.savePatterns());
+      $("pattern-list").addEventListener("change", () => this.updatePatternSaveState());
+
       // Settings popover
       $("btn-host-settings").addEventListener("click", () => {
         $("host-settings-panel").classList.toggle("hidden");
@@ -1596,6 +1649,45 @@
         $("winner-overlay").classList.add("hidden");
         ConfettiEngine.stop();
       });
+    }
+
+    patternsLocked() {
+      const room = this.roomData;
+      return !room || room.status === "ENDED" || this.isDrawing || toNumberArray(room.calledNumbers).length > 0;
+    }
+
+    openPatternModal() {
+      const selected = new Set(getSelectedPatterns(this.roomData).map((p) => p.id));
+      const locked = this.patternsLocked();
+      $("pattern-list").innerHTML = PATTERNS.map(
+        (p) => `<label class="pattern-option">
+          <input type="checkbox" value="${p.id}" ${selected.has(p.id) ? "checked" : ""} ${locked ? "disabled" : ""} />
+          ${patternThumb(p)}<span>${p.label}</span>
+        </label>`
+      ).join("");
+      $("pattern-hint").textContent = locked
+        ? "Patterns are locked while a game is in progress. Reset the game to change them."
+        : "Pick one or more. Completing any selected pattern wins.";
+      this.updatePatternSaveState();
+      $("pattern-modal").classList.remove("hidden");
+    }
+
+    updatePatternSaveState() {
+      $("btn-save-patterns").disabled = this.patternsLocked() || !$("pattern-list").querySelector("input:checked");
+    }
+
+    async savePatterns() {
+      const ids = Array.from($("pattern-list").querySelectorAll("input:checked"), (el) => el.value);
+      if (this.patternsLocked() || !ids.length) return;
+      try {
+        await this.rt.updateRoomFields(this.roomId, { "settings/patterns": ids });
+      } catch (err) {
+        console.error("Saving patterns failed:", err);
+        showToast("Could not save patterns. Check your database rules.");
+        return;
+      }
+      $("pattern-modal").classList.add("hidden");
+      showToast(`${ids.length} winning pattern${ids.length > 1 ? "s" : ""} set.`);
     }
 
     openConfirmModal(title, message, onConfirm) {
@@ -1811,6 +1903,11 @@
       const sPill = $("host-session-pill");
       sPill.className = `pill pill-session-status status-${(room.status || "ACTIVE").toLowerCase()}`;
       $("host-session-status-text").textContent = room.status || "ACTIVE";
+
+      const patterns = getSelectedPatterns(room);
+      $("host-pattern-count").textContent = String(patterns.length);
+      $("host-pattern-summary").textContent = `WIN WITH: ${patterns.map((p) => p.label).join(" • ")}`;
+      $("host-pattern-summary").title = $("host-pattern-summary").textContent;
 
       // Current Number Badge
       const cBadge = $("host-current-ball");
@@ -2208,7 +2305,7 @@
         return;
       }
 
-      await this.initializePlayerIdentityAndCard(room);
+      if (!(await this.initializePlayerIdentityAndCard(room))) return;
 
       this.rt.subscribeRoom(this.roomId, (updatedRoom) => {
         if (!updatedRoom) {
@@ -2226,6 +2323,49 @@
       });
     }
 
+    /** Blocks until the player submits a name not already used in this room. */
+    askPlayerName() {
+      $("app-splash").classList.add("hidden");
+      document.body.classList.remove("app-loading");
+      $("player-active-shell").inert = true;
+      $("name-modal").classList.remove("hidden");
+      const form = $("name-form");
+      const input = $("name-input");
+      input.maxLength = NAME_MAX;
+      input.focus();
+
+      return new Promise((resolve) => {
+        form.onsubmit = async (e) => {
+          e.preventDefault();
+          const name = input.value.trim().replace(/\s+/g, " ").slice(0, NAME_MAX);
+          const error = $("name-error");
+          if (!name) {
+            error.textContent = "Please enter your name.";
+            return;
+          }
+          let room;
+          try {
+            room = await this.rt.getRoomOnce(this.roomId);
+          } catch (_) {
+            error.textContent = "Could not reach the game. Try again.";
+            return;
+          }
+          // shortcut: check-then-write, so two joins in the same instant can share a name; enforce in database rules if that matters.
+          const taken = Object.entries((room && room.players) || {}).some(
+            ([id, p]) => id !== this.playerId && String(p.playerName).toLowerCase() === name.toLowerCase()
+          );
+          if (taken) {
+            error.textContent = "That name is already taken. Try another.";
+            return;
+          }
+          form.onsubmit = null;
+          $("name-modal").classList.add("hidden");
+          $("player-active-shell").inert = false;
+          resolve({ name, room });
+        };
+      });
+    }
+
     async initializePlayerIdentityAndCard(room) {
       const saved = this.loadSavedState();
       const existingPlayers = room.players || {};
@@ -2236,23 +2376,35 @@
         this.playerId = (saved && saved.playerId) || generateUid("plr");
       }
 
+      const knownName =
+        (existingPlayers[this.playerId] && existingPlayers[this.playerId].playerName) ||
+        (saved && saved.playerId === this.playerId && saved.playerName);
+      if (knownName) {
+        this.playerName = knownName;
+      } else {
+        const answer = await this.askPlayerName();
+        this.playerName = answer.name;
+        room = answer.room;
+        if (!room || room.status === "ENDED") {
+          this.showStateScreen("🏁", "GAME ENDED", "THIS BINGO GAME HAS ALREADY ENDED.");
+          return false;
+        }
+      }
+
       // Restore card from DB first if player already registered, else from localStorage, else generate new
       const dbPlayer = existingPlayers[this.playerId];
       if (dbPlayer && Array.isArray(dbPlayer.card)) {
         this.card = dbPlayer.card;
-        this.playerName = dbPlayer.playerName || (saved && saved.playerName) || this.assignFriendlyName(existingPlayers);
         this.markedCells = new Set(dbPlayer.markedCells ? toStringArray(dbPlayer.markedCells) : ["2,2"]);
         this.roundId = room.roundId || 1;
         this.activeClaimId = (saved && saved.activeClaimId) || null;
       } else if (saved && saved.roomId === this.roomId && Array.isArray(saved.card) && saved.playerId === this.playerId) {
         this.card = saved.card;
-        this.playerName = saved.playerName || this.assignFriendlyName(existingPlayers);
         this.markedCells = new Set(Array.isArray(saved.markedCells) ? saved.markedCells : ["2,2"]);
         this.roundId = room.roundId || 1;
         this.activeClaimId = saved.activeClaimId || null;
       } else {
         this.card = generateBingoCard();
-        this.playerName = this.assignFriendlyName(existingPlayers);
         this.markedCells = new Set(["2,2"]);
         this.roundId = room.roundId || 1;
         this.activeClaimId = null;
@@ -2278,15 +2430,7 @@
       this.isRegistered = true;
       this.renderCard();
       showToast(`Connected as ${this.playerName}!`);
-    }
-
-    assignFriendlyName(existingPlayers) {
-      const usedNames = new Set(Object.values(existingPlayers || {}).map((p) => p.playerName));
-      let n = Object.keys(existingPlayers || {}).length + 1;
-      while (usedNames.has(`Player ${String(n).padStart(3, "0")}`)) {
-        n++;
-      }
-      return `Player ${String(n).padStart(3, "0")}`;
+      return true;
     }
 
     showStateScreen(icon, title, message) {
@@ -2449,6 +2593,10 @@
 
       // Enable NEW CARD only before the first number is called and when no claim pending
       $("btn-new-card").disabled = called.length > 0;
+
+      $("player-patterns").innerHTML = getSelectedPatterns(room)
+        .map((p) => `<span class="pattern-chip">${patternThumb(p)}<span>${p.label}</span></span>`)
+        .join("");
 
       // Update Current Number Ticker
       const curEl = $("player-current-ball");
