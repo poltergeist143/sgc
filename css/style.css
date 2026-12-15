@@ -9675,3 +9675,211 @@ button.game-card.has-art:active {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   GAME CARDS: 3D FLIP + STACKED <-> SCATTERED (added by script.js)
+   ========================================================================== */
+.games-grid {
+  position: relative;
+}
+
+.games-grid .game-card.is-flip,
+.games-grid button.game-card.is-flip:hover,
+.games-grid button.game-card.is-flip:focus-visible,
+.games-grid button.game-card.is-flip:active {
+  display: block;
+  position: relative;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  border-radius: 20px;
+  box-shadow: none;
+  opacity: 1;
+  font: inherit;
+  perspective: 1600px;
+  -webkit-tap-highlight-color: transparent;
+  transform: none;
+  transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1) var(--stack-delay, 0s);
+}
+
+.games-grid .game-card.is-flip:focus-visible {
+  outline: 3px solid var(--gold-400);
+  outline-offset: 5px;
+}
+
+.games-grid.is-stacked .game-card.is-flip {
+  transform: translate(var(--sx, 0px), var(--sy, 0px)) rotate(var(--sr, 0deg));
+  z-index: var(--sz, 1);
+}
+
+.games-grid.is-instant .game-card.is-flip {
+  transition: none;
+}
+
+.game-flip {
+  display: grid;
+  height: 100%;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+
+.game-card.is-flipped .game-flip {
+  transform: translateZ(45px) rotateY(180deg);
+}
+
+.game-face {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1.5px solid rgba(var(--gold-rgb), 0.5);
+  background: linear-gradient(170deg, var(--navy-800) 0%, var(--navy-900) 55%, var(--navy-950) 100%);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.game-face-front {
+  transform: rotateY(0deg) translateZ(1px);
+}
+
+.is-soon .game-face-front {
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1.6rem 1.25rem;
+  border-style: dashed;
+}
+
+.game-face-back {
+  transform: rotateY(180deg) translateZ(1px);
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1.25rem 1.1rem;
+  text-align: center;
+  border: 2px solid var(--gold-500);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(var(--gold-rgb), 0.22), transparent 65%),
+    linear-gradient(160deg, var(--navy-800), var(--navy-950));
+}
+
+.game-back-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+
+.game-back-title {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--white);
+}
+
+.game-back-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  width: 100%;
+  counter-reset: step;
+  text-align: left;
+}
+
+.game-back-step {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--cream-200);
+  counter-increment: step;
+}
+
+.game-back-step::before {
+  content: counter(step);
+  flex: 0 0 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--navy-950);
+  background: var(--gold-gradient);
+}
+
+.game-back-play {
+  margin-top: 0.3rem;
+  padding: 0.38rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--navy-950);
+  background: var(--gold-gradient);
+}
+
+/* Complete the Verse */
+.gm-blank {
+  display: inline-block;
+  width: 5.5em;
+  border-bottom: 3px solid var(--gold-500);
+}
+
+.gm-ref {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.gm-type {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.gm-type .form-input {
+  flex: 1 1 200px;
+  width: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .games-grid .game-card.is-flip,
+  .game-flip {
+    transition: none;
+  }
+
+  .game-card.is-flipped .game-flip {
+    transform: none;
+  }
+
+  .game-face {
+    -webkit-backface-visibility: visible;
+    backface-visibility: visible;
+  }
+
+  .game-face-back {
+    transform: none;
+    opacity: 0;
+  }
+
+  .game-card.is-flipped .game-face-back {
+    opacity: 1;
+  }
+
+  .game-card.is-flipped .game-face-front {
+    opacity: 0;
+  }
+}

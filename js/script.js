@@ -3707,7 +3707,121 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }).observe(quizModal, { attributes: true, attributeFilter: ['class'] });
   }
+  /* ==========================================================================
+   GAME CARDS: 3D FLIP (back = how to play) + STACKED -> SCATTERED,
+   same timing as the service cards
+   ========================================================================== */
+  (() => {
+    const modal = document.getElementById('gamesModal');
+    const grid = modal && modal.querySelector('.games-grid');
+    if (!grid) return;
+    const win = modal.querySelector('.modal-window');
+    const cards = Array.from(grid.querySelectorAll('.game-card'));
 
+    // Edit the instructions here. The key is the card's data-game ("quiz" and "soon" are special).
+    const HOW_TO = {
+      quiz: ['Answer 10 random questions about our church.', 'Pick one answer for each question.', 'Read the note, then tap Next.'],
+      scramble: ['Read the reference shown.', 'Tap the words in the right order.', 'Stuck? Use Hint or Reset.'],
+      memory: ['Flip two cards at a time.', 'Matching pairs stay open.', 'Find all 6 pairs in few moves.'],
+      whoami: ['Read the first clue.', 'Pick the Bible character.', 'Fewer clues give more points.'],
+      sort: ['Choose a section of the Bible.', 'Tap the books in Bible order.', 'A wrong tap costs 2 seconds.'],
+      trivia: ['Choose Easy, Medium or Hard.', 'Answer 10 multiple-choice questions.', 'See your score at the end.'],
+      truefalse: ['Read each statement.', 'Decide if it is True or False.', 'Check the reference, then go on.'],
+      complete: ['Choose to pick or type answers.', 'Fill in the missing word.', 'Verses are from the KJV.'],
+      soon: ['New Bible games are on the way.', 'Check back soon!']
+    };
+
+    cards.forEach(card => {
+      const soon = card.classList.contains('is-soon');
+      const key = soon ? 'soon' : (card.dataset.game || 'quiz');
+      const title = (card.querySelector('.game-card-title')?.textContent || 'Game').trim();
+      const steps = HOW_TO[key] || [];
+
+      const front = document.createElement('span');
+      front.className = 'game-face game-face-front';
+      front.append(...Array.from(card.childNodes));
+
+      const back = document.createElement('span');
+      back.className = 'game-face game-face-back';
+      back.innerHTML = `
+        <span class="game-back-eyebrow">${soon ? 'Coming soon' : 'How to Play'}</span>
+        <span class="game-back-title">${title}</span>
+        <span class="game-back-steps">${steps.map(s => `<span class="game-back-step">${s}</span>`).join('')}</span>
+        ${soon ? '' : '<span class="game-back-play">Play <i class="fa-solid fa-arrow-right"></i></span>'}`;
+
+      const flip = document.createElement('span');
+      flip.className = 'game-flip';
+      flip.append(front, back);
+      card.appendChild(flip);
+      card.classList.add('is-flip');
+      if (soon) card.tabIndex = 0;
+      card.setAttribute('aria-label', `${title}. How to play: ${steps.join(' ')}`);
+
+      card._setFlip = (on) => card.classList.toggle('is-flipped', on);
+      card.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') card._setFlip(true); });
+      card.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') card._setFlip(false); });
+      card.addEventListener('focus', () => { if (card.matches(':focus-visible')) card._setFlip(true); });
+      card.addEventListener('blur', () => card._setFlip(false));
+    });
+
+    // Touch: the first tap flips to the instructions, the second tap plays.
+    // Runs in the capture phase so the first tap never reaches the card's "start game" listeners.
+    let lastType = 'mouse';
+    grid.addEventListener('pointerdown', (e) => { lastType = e.pointerType || 'mouse'; }, true);
+    grid.addEventListener('keydown', () => { lastType = 'keyboard'; }, true);
+    grid.addEventListener('click', (e) => {
+      const card = e.target.closest('.game-card');
+      if (!card || lastType !== 'touch' || card.classList.contains('is-flipped')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      cards.forEach(c => c._setFlip(c === card));
+    }, true);
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      new MutationObserver(() => { if (!modal.classList.contains('active')) cards.forEach(c => c._setFlip(false)); })
+        .observe(modal, { attributes: true, attributeFilter: ['class'] });
+      return;
+    }
+
+    // offsetTop / offsetLeft ignore transforms, so the numbers stay right while cards move
+    const measure = () => {
+      const cx = cards.reduce((s, c) => s + c.offsetLeft + c.offsetWidth / 2, 0) / cards.length;
+      let cy = cards.reduce((s, c) => s + c.offsetTop + c.offsetHeight / 2, 0) / cards.length;
+      // the list can be taller than the window (phones): keep the pile where it can be seen
+      let gridTop = 0;
+      for (let el = grid; el && el !== win && el !== modal; el = el.offsetParent) gridTop += el.offsetTop;
+      const seenMiddle = cards[0].offsetTop + Math.max(cards[0].offsetHeight / 2, (win.clientHeight - gridTop) / 2);
+      cy = Math.min(cy, seenMiddle);
+
+      const mid = (cards.length - 1) / 2;
+      cards.forEach((c, i) => {
+        const k = i - mid;
+        c.style.setProperty('--sx', `${(cx - (c.offsetLeft + c.offsetWidth / 2) + k * 5).toFixed(1)}px`);
+        c.style.setProperty('--sy', `${(cy - (c.offsetTop + c.offsetHeight / 2) + Math.abs(k) * 2).toFixed(1)}px`);
+        c.style.setProperty('--sr', `${(k * 3).toFixed(1)}deg`);
+        c.style.setProperty('--sz', String(20 - Math.round(Math.abs(k))));
+      });
+    };
+
+    let timer = 0, open = false;
+    new MutationObserver(() => {
+      const now = modal.classList.contains('active');
+      if (now === open) return;
+      open = now;
+      clearTimeout(timer);
+      cards.forEach(c => c._setFlip(false));
+
+      // jump straight into the pile (no animation), then fan out left to right after 1 second
+      grid.classList.add('is-instant', 'is-stacked');
+      if (!open) return;
+      win.scrollTop = 0;
+      measure();
+      cards.forEach((c, i) => c.style.setProperty('--stack-delay', `${(i * 0.1).toFixed(2)}s`));
+      void grid.offsetWidth;
+      grid.classList.remove('is-instant');
+      timer = setTimeout(() => grid.classList.remove('is-stacked'), 1000);
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+  })();
   /* ==========================================================================
    GAMES: Verse Scramble, Memory Match, Who Am I?
    ========================================================================== */
@@ -4031,7 +4145,240 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     /* ---------------- open / close ---------------- */
-    const games = { scramble: startScramble, memory: startMemory, whoami: startWho, sort: startSort };
+    /* ---------------- shared round runner (Trivia, True or False, Complete the Verse) ---------------- */
+    const ROUND = 10;
+
+    const scoreScreen = (score, total, again, menu) => {
+      const msg = score >= total * 0.8 ? 'Excellent! You know your Bible well.' : score >= total * 0.5 ? 'Great job! Keep reading the Word.' : 'Good try! Play again to learn more.';
+      body.innerHTML = `
+        <div class="quiz-result">
+          <div class="quiz-intro-icon"><i class="fa-solid fa-trophy"></i></div>
+          <div class="quiz-result-score">${score} / ${total}</div>
+          <p>${msg}</p>
+          <div class="quiz-actions">
+            <button type="button" class="btn btn-primary" data-act="again"><i class="fa-solid fa-rotate"></i> Play Again</button>
+            ${menu ? '<button type="button" class="btn btn-secondary" data-act="menu">Change level</button>' : ''}
+          </div>
+        </div>`;
+      body.onclick = (e) => {
+        const a = e.target.closest('[data-act]');
+        if (a) a.dataset.act === 'again' ? again() : menu();
+      };
+    };
+
+    // items: [{ prompt (html), answer, options (array) or null for typing, why }]
+    const runRound = (items, again, menu) => {
+      let n = 0, score = 0;
+      const clean = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+
+      const ask = () => {
+        const q = items[n];
+        let picked = null;
+
+        const draw = () => {
+          const answered = picked !== null;
+          const right = answered && clean(picked) === clean(q.answer);
+          const letters = ['A', 'B', 'C', 'D'];
+          const choices = q.options
+            ? `<div class="quiz-options">${q.options.map((o, i) => `
+                <button type="button" class="quiz-option ${answered ? (o === q.answer ? 'correct' : (o === picked ? 'wrong' : 'dim')) : ''}" data-o="${gEsc(o)}" ${answered ? 'disabled' : ''}>
+                  <span class="quiz-letter">${letters[i]}</span><span>${gEsc(o)}</span>
+                </button>`).join('')}</div>`
+            : `<form class="gm-type">
+                <input type="text" class="form-input" placeholder="Type the missing word" aria-label="Missing word" autocomplete="off" autocapitalize="off" spellcheck="false" value="${answered ? gEsc(picked) : ''}" ${answered ? 'disabled' : ''}>
+                ${answered ? '' : '<button type="submit" class="btn btn-primary btn-sm">Check</button>'}
+              </form>`;
+
+          body.innerHTML = `
+            <div class="quiz-progress"><span>Question ${n + 1} of ${items.length}</span><span class="quiz-score-live">Score: ${score}</span></div>
+            <div class="quiz-bar"><span style="width:${(n / items.length) * 100}%"></span></div>
+            <h4 class="quiz-question">${q.prompt}</h4>
+            ${choices}
+            ${answered ? `
+              <div class="quiz-feedback"><strong>${right ? '\u2713 Correct!' : `\u2717 Not quite. The answer is ${gEsc(q.answer)}.`}</strong> ${gEsc(q.why)}</div>
+              <div class="quiz-actions"><button type="button" class="btn btn-primary btn-sm" data-act="next">${n === items.length - 1 ? 'See My Score' : 'Next'} <i class="fa-solid fa-arrow-right"></i></button></div>` : ''}`;
+
+          const form = body.querySelector('.gm-type');
+          if (form) form.onsubmit = (e) => {
+            e.preventDefault();
+            const value = form.querySelector('input').value.trim();
+            if (value && picked === null) answer(value);
+          };
+          if (answered) body.querySelector('[data-act="next"]').focus({ preventScroll: true });
+          else if (form && !window.matchMedia('(hover: none)').matches) form.querySelector('input').focus({ preventScroll: true });
+        };
+
+        const answer = (value) => {
+          picked = value;
+          if (clean(value) === clean(q.answer)) score++;
+          draw();
+        };
+
+        body.onclick = (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          if (b.dataset.act === 'next') { n++; n < items.length ? ask() : scoreScreen(score, items.length, again, menu); }
+          else if (b.dataset.o !== undefined && picked === null) answer(b.dataset.o);
+        };
+        draw();
+      };
+      ask();
+    };
+
+    const levelMenu = (levels, pick) => {
+      body.innerHTML = `<div class="quiz-options">${levels.map((l, i) => `
+        <button type="button" class="quiz-option" data-m="${i}">
+          <span class="quiz-letter"><i class="fa-solid ${l.icon}"></i></span><span><b>${l.name}</b> &ndash; ${l.note}</span>
+        </button>`).join('')}</div>`;
+      body.onclick = (e) => { const b = e.target.closest('[data-m]'); if (b) pick(levels[+b.dataset.m]); };
+    };
+
+    /* ---------------- BIBLE TRIVIA CHALLENGE ---------------- */
+    // [question, correct answer, [wrong answers], reference]
+    const TRIVIA = {
+      easy: [
+        ['Who built the ark?', 'Noah', ['Moses', 'Abraham', 'David'], 'Genesis 6:14\u201322'],
+        ['Who defeated Goliath?', 'David', ['Saul', 'Samson', 'Jonathan'], '1 Samuel 17'],
+        ['Where was Jesus born?', 'Bethlehem', ['Nazareth', 'Jerusalem', 'Capernaum'], 'Matthew 2:1'],
+        ['Who was the first man God created?', 'Adam', ['Noah', 'Abel', 'Cain'], 'Genesis 2:7, 19'],
+        ['How many apostles did Jesus choose?', 'Twelve', ['Seven', 'Ten', 'Forty'], 'Luke 6:13'],
+        ['Who was swallowed by a great fish?', 'Jonah', ['Peter', 'Elijah', 'Paul'], 'Jonah 1:17'],
+        ['What is the first book of the Bible?', 'Genesis', ['Exodus', 'Matthew', 'Psalms'], 'Genesis 1:1'],
+        ['Who led Israel out of Egypt?', 'Moses', ['Joshua', 'Aaron', 'Joseph'], 'Exodus 3:10'],
+        ['Who was the mother of Jesus?', 'Mary', ['Martha', 'Elizabeth', 'Sarah'], 'Luke 1:30\u201331'],
+        ['Who was thrown into the den of lions?', 'Daniel', ['Jeremiah', 'Samson', 'Elisha'], 'Daniel 6:16'],
+        ['In how many days did God create everything before He rested?', 'Six', ['Three', 'Seven', 'Ten'], 'Genesis 2:2'],
+        ['What did God give Moses on Mount Sinai?', 'Tables of stone with the commandments', ['A golden crown', 'The ark of Noah', 'A sling and five stones'], 'Exodus 31:18']
+      ],
+      medium: [
+        ['Who interpreted Pharaoh\u2019s dreams?', 'Joseph', ['Daniel', 'Moses', 'Jacob'], 'Genesis 41'],
+        ['Who led Israel after Moses died?', 'Joshua', ['Caleb', 'Aaron', 'Gideon'], 'Joshua 1:1\u20132'],
+        ['Which disciple walked on the water?', 'Peter', ['John', 'Andrew', 'Thomas'], 'Matthew 14:29'],
+        ['What was Matthew\u2019s work before he followed Jesus?', 'Tax collector', ['Fisherman', 'Tentmaker', 'Physician'], 'Matthew 9:9; 10:3'],
+        ['How many books are in the New Testament?', '27', ['39', '66', '24'], 'Matthew to Revelation'],
+        ['Who was Abraham\u2019s son of promise?', 'Isaac', ['Ishmael', 'Jacob', 'Esau'], 'Genesis 21:3'],
+        ['On the road to which city did Saul meet Jesus?', 'Damascus', ['Jericho', 'Emmaus', 'Antioch'], 'Acts 9:3\u20135'],
+        ['What was the first miracle of Jesus?', 'Turning water into wine', ['Feeding the five thousand', 'Calming the storm', 'Raising Lazarus'], 'John 2:11'],
+        ['How many days had Lazarus been in the grave?', 'Four', ['One', 'Three', 'Seven'], 'John 11:39'],
+        ['Who climbed a sycomore tree to see Jesus?', 'Zacchaeus', ['Nicodemus', 'Bartimaeus', 'Philip'], 'Luke 19:4'],
+        ['Who asked God for a sign with a fleece of wool?', 'Gideon', ['Samuel', 'Elijah', 'Hezekiah'], 'Judges 6:37'],
+        ['Which queen risked her life to save the Jews?', 'Esther', ['Vashti', 'Jezebel', 'Bathsheba'], 'Esther 4:16']
+      ],
+      hard: [
+        ['Who lived 969 years?', 'Methuselah', ['Adam', 'Enoch', 'Jared'], 'Genesis 5:27'],
+        ['Which king of Salem blessed Abram?', 'Melchizedek', ['Abimelech', 'Chedorlaomer', 'Balak'], 'Genesis 14:18\u201319'],
+        ['Who was chosen to take the place of Judas?', 'Matthias', ['Barnabas', 'Stephen', 'Silas'], 'Acts 1:26'],
+        ['Which left-handed judge defeated King Eglon?', 'Ehud', ['Othniel', 'Jephthah', 'Shamgar'], 'Judges 3:15\u201322'],
+        ['Who fell from a window while Paul was preaching?', 'Eutychus', ['Onesimus', 'Tychicus', 'Trophimus'], 'Acts 20:9'],
+        ['On which island was John when he received the Revelation?', 'Patmos', ['Cyprus', 'Crete', 'Melita'], 'Revelation 1:9'],
+        ['What is the shortest book of the Old Testament?', 'Obadiah', ['Haggai', 'Nahum', 'Malachi'], 'It has only one chapter'],
+        ['Who was Timothy\u2019s grandmother?', 'Lois', ['Eunice', 'Lydia', 'Priscilla'], '2 Timothy 1:5'],
+        ['Who was the wife of the prophet Hosea?', 'Gomer', ['Keturah', 'Zipporah', 'Abigail'], 'Hosea 1:3'],
+        ['Where were the disciples first called Christians?', 'Antioch', ['Jerusalem', 'Ephesus', 'Corinth'], 'Acts 11:26'],
+        ['Which king saw the handwriting on the wall?', 'Belshazzar', ['Nebuchadnezzar', 'Darius', 'Cyrus'], 'Daniel 5:1\u20135'],
+        ['Who was the king\u2019s cupbearer who rebuilt the wall of Jerusalem?', 'Nehemiah', ['Ezra', 'Zerubbabel', 'Mordecai'], 'Nehemiah 1:11']
+      ]
+    };
+
+    const startTrivia = () => {
+      titleEl.textContent = 'Bible Trivia Challenge';
+      const levels = [
+        { key: 'easy', name: 'Easy', note: 'well-known stories', icon: 'fa-seedling' },
+        { key: 'medium', name: 'Medium', note: 'for regular readers', icon: 'fa-book-open' },
+        { key: 'hard', name: 'Hard', note: 'for Bible scholars', icon: 'fa-fire' }
+      ];
+      const menu = () => { subEl.textContent = 'Choose a level. 10 questions per round.'; levelMenu(levels, play); };
+      const play = (level) => {
+        subEl.textContent = `${level.name} level. Pick the correct answer.`;
+        const items = gShuffle(TRIVIA[level.key]).slice(0, ROUND).map(([q, a, wrong, ref]) =>
+          ({ prompt: gEsc(q), answer: a, options: gShuffle([a, ...wrong]), why: ref }));
+        runRound(items, () => play(level), menu);
+      };
+      menu();
+    };
+
+    /* ---------------- TRUE OR FALSE ---------------- */
+    // [statement, is it true?, explanation]
+    const FACTS = [
+      ['Noah\u2019s ark came to rest on the mountains of Ararat.', true, 'Genesis 8:4'],
+      ['Moses led the Israelites into the Promised Land.', false, 'Joshua led them in (Deuteronomy 34:4; Joshua 1:2).'],
+      ['Jesus was born in Nazareth.', false, 'He was born in Bethlehem (Matthew 2:1).'],
+      ['David kept sheep before he became king.', true, '1 Samuel 16:11'],
+      ['The Bible says the forbidden fruit was an apple.', false, 'The kind of fruit is not named (Genesis 3:6).'],
+      ['Jesus fed about five thousand men with five loaves and two fishes.', true, 'Matthew 14:17\u201321'],
+      ['\u201CGod helps those who help themselves\u201D is a Bible verse.', false, 'This saying is not in the Bible.'],
+      ['Jonah was in the fish three days and three nights.', true, 'Jonah 1:17'],
+      ['Paul was one of the first twelve disciples.', false, 'He is not in the list of the twelve (Matthew 10:2\u20134).'],
+      ['The Bible says there were exactly three wise men.', false, 'It names three gifts, not the number of men (Matthew 2:1, 11).'],
+      ['The walls of Jericho fell after Israel marched around the city.', true, 'Joshua 6:20'],
+      ['Peter denied Jesus three times.', true, 'Luke 22:61'],
+      ['Samson defeated Goliath.', false, 'David did (1 Samuel 17).'],
+      ['We are saved by grace through faith, not of works.', true, 'Ephesians 2:8\u20139'],
+      ['Lot\u2019s wife became a pillar of salt.', true, 'Genesis 19:26'],
+      ['Daniel was thrown into the fiery furnace.', false, 'It was Shadrach, Meshach and Abednego (Daniel 3).'],
+      ['Judas betrayed Jesus for thirty pieces of silver.', true, 'Matthew 26:15'],
+      ['Solomon asked God for great riches.', false, 'He asked for an understanding heart (1 Kings 3:9).'],
+      ['Jesus rose again on the third day.', true, '1 Corinthians 15:4'],
+      ['Abel killed his brother Cain.', false, 'Cain killed Abel (Genesis 4:8).'],
+      ['Ruth came from the land of Moab.', true, 'Ruth 1:4']
+    ];
+
+    const startTrueFalse = () => {
+      titleEl.textContent = 'True or False: Bible Edition';
+      const play = () => {
+        subEl.textContent = 'Decide whether each statement is true or false.';
+        const items = gShuffle(FACTS).slice(0, ROUND).map(([s, t, why]) =>
+          ({ prompt: gEsc(s), answer: t ? 'True' : 'False', options: ['True', 'False'], why }));
+        runRound(items, play);
+      };
+      play();
+    };
+
+    /* ---------------- COMPLETE THE BIBLE VERSE (KJV) ---------------- */
+    // [text with ___ , missing word, [wrong choices], reference]
+    const BLANKS = [
+      ['For God so loved the world, that he gave his only begotten ___.', 'Son', ['Child', 'Word', 'Lamb'], 'John 3:16'],
+      ['The LORD is my shepherd; I shall not ___.', 'want', ['fear', 'fall', 'stray'], 'Psalm 23:1'],
+      ['I can do all things through Christ which ___ me.', 'strengtheneth', ['loveth', 'keepeth', 'leadeth'], 'Philippians 4:13'],
+      ['In the beginning God ___ the heaven and the earth.', 'created', ['formed', 'blessed', 'founded'], 'Genesis 1:1'],
+      ['Trust in the LORD with all thine ___; and lean not unto thine own understanding.', 'heart', ['soul', 'mind', 'might'], 'Proverbs 3:5'],
+      ['For all have sinned, and come short of the ___ of God.', 'glory', ['grace', 'law', 'love'], 'Romans 3:23'],
+      ['For by grace are ye saved through ___.', 'faith', ['works', 'hope', 'prayer'], 'Ephesians 2:8'],
+      ['I am the way, the ___, and the life.', 'truth', ['door', 'light', 'word'], 'John 14:6'],
+      ['Thy word is a ___ unto my feet, and a light unto my path.', 'lamp', ['guide', 'star', 'shield'], 'Psalm 119:105'],
+      ['They that wait upon the LORD shall renew their ___.', 'strength', ['joy', 'youth', 'hope'], 'Isaiah 40:31'],
+      ['Come unto me, all ye that labour and are heavy laden, and I will give you ___.', 'rest', ['peace', 'joy', 'life'], 'Matthew 11:28'],
+      ['Casting all your care upon him; for he ___ for you.', 'careth', ['prayeth', 'waiteth', 'worketh'], '1 Peter 5:7'],
+      ['Now faith is the substance of things ___ for, the evidence of things not seen.', 'hoped', ['prayed', 'looked', 'asked'], 'Hebrews 11:1'],
+      ['But seek ye first the ___ of God, and his righteousness.', 'kingdom', ['house', 'glory', 'will'], 'Matthew 6:33'],
+      ['We love him, because he first ___ us.', 'loved', ['called', 'chose', 'saved'], '1 John 4:19'],
+      ['Be still, and know that I am ___.', 'God', ['LORD', 'holy', 'near'], 'Psalm 46:10'],
+      ['If any man be in Christ, he is a new ___.', 'creature', ['person', 'vessel', 'servant'], '2 Corinthians 5:17'],
+      ['Ye are the ___ of the world.', 'light', ['salt', 'hope', 'joy'], 'Matthew 5:14']
+    ];
+
+    const startComplete = () => {
+      titleEl.textContent = 'Complete the Verse';
+      const levels = [
+        { type: false, name: 'Choose', note: 'pick the word from four choices', icon: 'fa-list-ul' },
+        { type: true, name: 'Type', note: 'type the missing word yourself', icon: 'fa-keyboard' }
+      ];
+      const menu = () => { subEl.textContent = 'How do you want to answer? Verses are from the KJV.'; levelMenu(levels, play); };
+      const play = (mode) => {
+        subEl.textContent = 'Fill in the missing word (KJV).';
+        const items = gShuffle(BLANKS).slice(0, ROUND).map(([text, word, wrong, ref]) => ({
+          prompt: `${gEsc(text).replace('___', '<span class="gm-blank"></span>')}<small class="gm-ref">${gEsc(ref)}</small>`,
+          answer: word,
+          options: mode.type ? null : gShuffle([word, ...wrong]),
+          why: `${ref}: \u201C${text.replace('___', word)}\u201D`
+        }));
+        runRound(items, () => play(mode), menu);
+      };
+      menu();
+    };
+
+    /* ---------------- open / close ---------------- */
+    const games = { scramble: startScramble, memory: startMemory, whoami: startWho, sort: startSort, trivia: startTrivia, truefalse: startTrueFalse, complete: startComplete };
 
     listModal.querySelectorAll('.game-card[data-game]').forEach(card => {
       card.addEventListener('click', () => {
