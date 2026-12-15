@@ -2560,40 +2560,230 @@
       <div class="modal-body">
         <div class="games-grid">
 
-          <button type="button" class="game-card open-quiz-btn" id="gameQuizCard">
-            <span class="game-card-icon"><i class="fa-solid fa-lightbulb"></i></span>
-            <span class="game-card-title">Church Quiz</span>
-            <span class="game-card-desc">Answer 10 random questions about our church history, beliefs and
-              ministries.</span>
-            <span class="game-card-play">Play <i class="fa-solid fa-arrow-right"></i></span>
+          <button type="button" class="game-card has-art open-quiz-btn" id="gameQuizCard" style="--tint:245,215,123">
+            <span class="game-card-art">
+              <span class="game-card-tag">Trivia</span>
+              <svg viewBox="0 0 240 200" aria-hidden="true" focusable="false">
+                <defs>
+                  <radialGradient id="gcq-glow" cx="50%" cy="55%" r="50%">
+                    <stop offset="0" stop-color="#F5D77B" stop-opacity=".8" />
+                    <stop offset="1" stop-color="#F5D77B" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="gcq-gold" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#F5D77B" />
+                    <stop offset="1" stop-color="#D6AC48" />
+                  </linearGradient>
+                </defs>
+                <circle cx="120" cy="110" r="95" fill="url(#gcq-glow)" />
+                <g stroke="#F5D77B" stroke-opacity=".45" stroke-width="2.5" stroke-linecap="round">
+                  <path d="M120 24V8M68 40L58 26M172 40l10-14M34 78L18 72M206 78l16-6" />
+                </g>
+                <path d="M22 140q54-8 98 16 44-24 98-16v14q-54-8-98 16-44-24-98-16z" fill="#172A42" stroke="#D6AC48"
+                  stroke-width="2" />
+                <path d="M120 158Q78 132 28 140V80Q78 74 120 96Z" fill="#FFF8E6" />
+                <path d="M120 158Q162 132 212 140V80Q162 74 120 96Z" fill="#F1E5C4" />
+                <path d="M120 96V158" stroke="#D6AC48" stroke-width="2" />
+                <g stroke="#D6AC48" stroke-opacity=".6" stroke-width="2" stroke-linecap="round" fill="none">
+                  <path
+                    d="M40 94q36-4 70 12M40 108q36-4 70 12M40 122q36-4 70 12M130 106q34-16 70-12M130 120q34-16 70-12M130 134q34-16 70-12" />
+                </g>
+                <g font-family="Georgia,serif" font-weight="900" text-anchor="middle" fill="url(#gcq-gold)"
+                  stroke="#8a6414" stroke-width="1.5">
+                  <text x="120" y="80" font-size="64">?</text>
+                  <text x="54" y="70" font-size="30" transform="rotate(-18 54 70)">?</text>
+                  <text x="188" y="64" font-size="34" transform="rotate(16 188 64)">?</text>
+                </g>
+                <path d="M204 108l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff" />
+              </svg>
+            </span>
+            <span class="game-card-body">
+              <span class="game-card-title">Church Quiz</span>
+              <span class="game-card-desc">Answer 10 random questions about our church history, beliefs and
+                ministries.</span>
+              <span class="game-card-play">Play <i class="fa-solid fa-arrow-right"></i></span>
+            </span>
           </button>
 
-          <button type="button" class="game-card" data-game="scramble">
-            <span class="game-card-icon"><i class="fa-solid fa-shuffle"></i></span>
-            <span class="game-card-title">Verse Scramble</span>
-            <span class="game-card-desc">Put the jumbled words of a Bible verse back in the right order.</span>
-            <span class="game-card-play">Play <i class="fa-solid fa-arrow-right"></i></span>
+          <button type="button" class="game-card has-art" data-game="scramble" style="--tint:70,140,255">
+            <span class="game-card-art">
+              <span class="game-card-tag">Word Puzzle</span>
+              <svg viewBox="0 0 240 200" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="gcs-tile" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#F5D77B" />
+                    <stop offset="1" stop-color="#D6AC48" />
+                  </linearGradient>
+                </defs>
+                <g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"
+                  stroke-dasharray="2 7">
+                  <path d="M46 150Q120 190 190 152" />
+                  <path d="M200 48Q150 22 114 40" />
+                </g>
+                <g fill="#fff" fill-opacity=".85">
+                  <path d="M-7-6L9 0-7 6z" transform="translate(194 150) rotate(-28)" />
+                  <path d="M-7-6L9 0-7 6z" transform="translate(110 42) rotate(154)" />
+                </g>
+                <g font-family="Georgia,serif" font-weight="900" font-size="28" text-anchor="middle">
+                  <g transform="translate(30 100) rotate(-12)">
+                    <rect x="-20" y="-22" width="40" height="44" rx="8" fill="url(#gcs-tile)" stroke="#8a6414"
+                      stroke-width="1.5" /><text y="10" fill="#101B2D">A</text>
+                  </g>
+                  <g transform="translate(75 76) rotate(9)">
+                    <rect x="-20" y="-22" width="40" height="44" rx="8" fill="url(#gcs-tile)" stroke="#8a6414"
+                      stroke-width="1.5" /><text y="10" fill="#101B2D">G</text>
+                  </g>
+                  <g transform="translate(120 106) rotate(-6)">
+                    <rect x="-20" y="-22" width="40" height="44" rx="8" fill="url(#gcs-tile)" stroke="#8a6414"
+                      stroke-width="1.5" /><text y="10" fill="#101B2D">C</text>
+                  </g>
+                  <g transform="translate(165 74) rotate(14)">
+                    <rect x="-20" y="-22" width="40" height="44" rx="8" fill="url(#gcs-tile)" stroke="#8a6414"
+                      stroke-width="1.5" /><text y="10" fill="#101B2D">R</text>
+                  </g>
+                  <g transform="translate(208 100) rotate(-10)">
+                    <rect x="-20" y="-22" width="40" height="44" rx="8" fill="url(#gcs-tile)" stroke="#8a6414"
+                      stroke-width="1.5" /><text y="10" fill="#101B2D">E</text>
+                  </g>
+                </g>
+                <path d="M222 150l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z M30 150l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"
+                  fill="#fff" />
+              </svg>
+            </span>
+            <span class="game-card-body">
+              <span class="game-card-title">Verse Scramble</span>
+              <span class="game-card-desc">Put the jumbled words of a Bible verse back in the right order.</span>
+              <span class="game-card-play">Play <i class="fa-solid fa-arrow-right"></i></span>
+            </span>
           </button>
 
-          <button type="button" class="game-card" data-game="memory">
-            <span class="game-card-icon"><i class="fa-solid fa-layer-group"></i></span>
-            <span class="game-card-title">Memory Match</span>
-            <span class="game-card-desc">Flip the cards and find all the matching pairs in the fewest moves.</span>
-            <span class="game-card-play">Play <i class="fa-solid fa-arrow-right"></i></span>
+          <button type="button" class="game-card has-art" data-game="memory" style="--tint:165,95,235">
+            <span class="game-card-art">
+              <span class="game-card-tag">Matching</span>
+              <svg viewBox="0 0 240 200" aria-hidden="true" focusable="false">
+                <path d="M64 82Q120 30 176 82" fill="none" stroke="#F5D77B" stroke-width="3" stroke-dasharray="3 7"
+                  stroke-linecap="round" />
+                <g transform="translate(66 132) rotate(-14)">
+                  <rect x="-28" y="-39" width="56" height="78" rx="8" fill="#FFF8E6" stroke="#D6AC48"
+                    stroke-width="2.5" />
+                  <path d="M-5-20h10v13h13v10h-13v17h-10v-17h-13v-10h13z" fill="#172A42" />
+                </g>
+                <g transform="translate(174 132) rotate(14)">
+                  <rect x="-28" y="-39" width="56" height="78" rx="8" fill="#FFF8E6" stroke="#D6AC48"
+                    stroke-width="2.5" />
+                  <path d="M-5-20h10v13h13v10h-13v17h-10v-17h-13v-10h13z" fill="#172A42" />
+                </g>
+                <g transform="translate(120 116) scale(1.1)">
+                  <rect x="-28" y="-39" width="56" height="78" rx="8" fill="#172A42" stroke="#F5D77B"
+                    stroke-width="2.5" />
+                  <rect x="-22" y="-33" width="44" height="66" rx="5" fill="none" stroke="#D6AC48"
+                    stroke-opacity=".7" />
+                  <path d="M0-18L14 0 0 18-14 0z" fill="#D6AC48" />
+                  <circle r="4" fill="#101B2D" />
+                </g>
+                <circle cx="120" cy="56" r="11" fill="#20bf6b" stroke="#fff" stroke-width="2.5" />
+                <path d="M114 56l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"
+                  stroke-linejoin="round" />
+                <path d="M30 60l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z M206 52l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"
+                  fill="#fff" />
+              </svg>
+            </span>
+            <span class="game-card-body">
+              <span class="game-card-title">Memory Match</span>
+              <span class="game-card-desc">Flip the cards and find all the matching pairs in the fewest moves.</span>
+              <span class="game-card-play">Play <i class="fa-solid fa-arrow-right"></i></span>
+            </span>
           </button>
 
-          <button type="button" class="game-card" data-game="whoami">
-            <span class="game-card-icon"><i class="fa-solid fa-circle-question"></i></span>
-            <span class="game-card-title">Who Am I?</span>
-            <span class="game-card-desc">Guess the Bible character from the clues. Fewer clues, more points.</span>
-            <span class="game-card-play">Play <i class="fa-solid fa-arrow-right"></i></span>
+          <button type="button" class="game-card has-art" data-game="whoami" style="--tint:235,80,95">
+            <span class="game-card-art">
+              <span class="game-card-tag">Guess</span>
+              <svg viewBox="0 0 240 200" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="gcw-beam" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#fff" stop-opacity=".4" />
+                    <stop offset="1" stop-color="#fff" stop-opacity="0" />
+                  </linearGradient>
+                  <linearGradient id="gcw-gold" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#F5D77B" />
+                    <stop offset="1" stop-color="#D6AC48" />
+                  </linearGradient>
+                </defs>
+                <path d="M104 2h32l58 178H46z" fill="url(#gcw-beam)" />
+                <ellipse cx="120" cy="174" rx="100" ry="9" fill="#000" opacity=".35" />
+                <g fill="#080B10" style="filter:drop-shadow(0 0 3px rgba(245,215,123,.8))">
+                  <path d="M30 174Q32 128 62 122Q92 128 94 174Z" />
+                  <circle cx="62" cy="104" r="15" />
+                  <path d="M43 108Q43 80 62 80Q81 80 81 108Q74 93 62 93Q50 93 43 108Z" />
+                  <path d="M146 174Q148 128 178 122Q208 128 210 174Z" />
+                  <circle cx="178" cy="104" r="15" />
+                </g>
+                <path d="M222 174V100Q222 86 208 88" fill="none" stroke="#D6AC48" stroke-width="5"
+                  stroke-linecap="round" />
+                <g fill="#080B10" style="filter:drop-shadow(0 0 3px rgba(245,215,123,.8))">
+                  <path d="M84 176Q86 120 120 114Q154 120 156 176Z" />
+                  <circle cx="120" cy="92" r="18" />
+                </g>
+                <path d="M103 76L106 56 114 68 120 52 126 68 134 56 137 76Z" fill="url(#gcw-gold)" stroke="#8a6414"
+                  stroke-width="1.2" stroke-linejoin="round" />
+                <g font-family="Georgia,serif" font-weight="900" text-anchor="middle" fill="url(#gcw-gold)">
+                  <text x="120" y="156" font-size="38">?</text>
+                  <text x="26" y="72" font-size="30" transform="rotate(-16 26 72)">?</text>
+                  <text x="206" y="62" font-size="26" transform="rotate(14 206 62)">?</text>
+                </g>
+              </svg>
+            </span>
+            <span class="game-card-body">
+              <span class="game-card-title">Who Am I?</span>
+              <span class="game-card-desc">Guess the Bible character from the clues. Fewer clues, more points.</span>
+              <span class="game-card-play">Play <i class="fa-solid fa-arrow-right"></i></span>
+            </span>
           </button>
 
-          <button type="button" class="game-card" data-game="sort">
-            <span class="game-card-icon"><i class="fa-solid fa-list-ol"></i></span>
-            <span class="game-card-title">Books Speed Sort</span>
-            <span class="game-card-desc">Race the clock to put the books of the Bible in the right order.</span>
-            <span class="game-card-play">Play <i class="fa-solid fa-arrow-right"></i></span>
+          <button type="button" class="game-card has-art" data-game="sort" style="--tint:50,190,120">
+            <span class="game-card-art">
+              <span class="game-card-tag">Speed</span>
+              <svg viewBox="0 0 240 200" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="gco-gold" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#F5D77B" />
+                    <stop offset="1" stop-color="#D6AC48" />
+                  </linearGradient>
+                </defs>
+                <rect x="10" y="168" width="130" height="9" rx="4" fill="url(#gco-gold)" />
+                <g font-family="Georgia,serif" font-weight="900" font-size="15" text-anchor="middle" fill="#fff">
+                  <rect x="20" y="98" width="21" height="70" rx="3" fill="#2d5c9a" />
+                  <rect x="20" y="106" width="21" height="4" fill="#F5D77B" />
+                  <rect x="20" y="156" width="21" height="4" fill="#F5D77B" /><text x="30.5" y="138">1</text>
+                  <rect x="43" y="86" width="21" height="82" rx="3" fill="#8c2f39" />
+                  <rect x="43" y="94" width="21" height="4" fill="#F5D77B" />
+                  <rect x="43" y="156" width="21" height="4" fill="#F5D77B" /><text x="53.5" y="132">2</text>
+                  <rect x="66" y="74" width="21" height="94" rx="3" fill="#2f7a57" />
+                  <rect x="66" y="82" width="21" height="4" fill="#F5D77B" />
+                  <rect x="66" y="156" width="21" height="4" fill="#F5D77B" /><text x="76.5" y="126">3</text>
+                  <rect x="89" y="62" width="21" height="106" rx="3" fill="#6a3fa0" />
+                  <rect x="89" y="70" width="21" height="4" fill="#F5D77B" />
+                  <rect x="89" y="156" width="21" height="4" fill="#F5D77B" /><text x="99.5" y="120">4</text>
+                  <rect x="112" y="50" width="21" height="118" rx="3" fill="url(#gco-gold)" />
+                  <rect x="112" y="58" width="21" height="4" fill="#172A42" />
+                  <rect x="112" y="156" width="21" height="4" fill="#172A42" /><text x="122.5" y="114"
+                    fill="#101B2D">5</text>
+                </g>
+                <rect x="183" y="52" width="14" height="10" rx="2" fill="#D6AC48" />
+                <rect x="216" y="64" width="10" height="8" rx="2" fill="#D6AC48" transform="rotate(40 221 68)" />
+                <circle cx="190" cy="104" r="38" fill="url(#gco-gold)" stroke="#8a6414" stroke-width="2" />
+                <circle cx="190" cy="104" r="30" fill="#FFF8E6" />
+                <circle cx="190" cy="104" r="25" fill="none" stroke="#172A42" stroke-width="5"
+                  stroke-dasharray="1.5 11.59" transform="rotate(-90 190 104)" />
+                <path d="M190 104V82" stroke="#172A42" stroke-width="3.5" stroke-linecap="round" />
+                <path d="M190 104l14 8" stroke="#eb4d4b" stroke-width="3" stroke-linecap="round" />
+                <circle cx="190" cy="104" r="4" fill="#172A42" />
+              </svg>
+            </span>
+            <span class="game-card-body">
+              <span class="game-card-title">Books Speed Sort</span>
+              <span class="game-card-desc">Race the clock to put the books of the Bible in the right order.</span>
+              <span class="game-card-play">Play <i class="fa-solid fa-arrow-right"></i></span>
+            </span>
           </button>
 
 
