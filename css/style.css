@@ -9883,3 +9883,255 @@ button.game-card.has-art:active {
     opacity: 0;
   }
 }
+
+/* ==========================================================================
+   LIQUID GLASS PALETTE
+   ========================================================================== */
+html[data-palette="glass"] {
+  --navy-950: #0c1236;
+  --navy-900: #16205a;
+  --navy-850: #1c2870;
+  --navy-800: #243384;
+  --navy-700: #3345a6;
+  --navy-600: #4a5fc4;
+  --gold-300: #e4f9ff;
+  --gold-400: #b4f0ff;
+  --gold-500: #79d6ff;
+  --gold-600: #2377cf;
+  --gold-700: #1d5fae;
+  --gold-800: #1d5fae;
+  --gold-900: #a6e8ff;
+  --cream-50: #f6faff;
+  --cream-100: #edf4ff;
+  --cream-200: #e0eafb;
+  --cream-300: #cdd9f2;
+  --d-bg: #0a1030;
+  --d-bg-alt: #0f1745;
+  --d-card: #162056;
+  --d-card-2: #1d2a68;
+  --d-border: #33449a;
+  --gold-rgb: 121, 214, 255;
+  --gold-300-rgb: 228, 249, 255;
+  --gold-400-rgb: 180, 240, 255;
+  --navy-950-rgb: 12, 18, 54;
+  --navy-900-rgb: 22, 32, 90;
+  --navy-850-rgb: 28, 40, 112;
+  --navy-800-rgb: 36, 51, 132;
+  --navy-700-rgb: 51, 69, 166;
+  --navy-600-rgb: 74, 95, 196;
+  --navy-glow-rgb: 110, 130, 235;
+  --pal-091022: var(--navy-950);
+  --pal-0d1736: var(--navy-900);
+  --pal-19284b: var(--navy-800);
+  --pal-1b2f52: var(--navy-800);
+  --pal-223568: var(--navy-700);
+  --pal-24406e: var(--navy-700);
+  --pal-2f4a78: var(--navy-600);
+  --pal-a8841c: var(--gold-700);
+  --pal-b08a1e: var(--gold-600);
+  --pal-b8860b: var(--gold-600);
+  --pal-e7c04a: var(--gold-400);
+  --pal-f7e7a8: var(--gold-300);
+  --pal-fdf3e3: var(--cream-200);
+  --pal-ffe27a: var(--gold-300);
+  --pal-ffe9a6: var(--gold-300);
+  --pal-fff7d6: var(--cream-100);
+
+  /* glass material */
+  --g-a: rgba(255, 255, 255, 0.38);
+  --g-b: rgba(255, 255, 255, 0.08);
+  --g-input: rgba(255, 255, 255, 0.34);
+  --g-line: rgba(255, 255, 255, 0.8);
+  --g-hi: rgba(255, 255, 255, 0.9);
+  --g-shadow: rgba(38, 56, 140, 0.22);
+  --g-modal: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(232, 241, 255, 0.82));
+  --g-blur: blur(22px) saturate(185%);
+  background: #dbe7ff;
+}
+
+html[data-palette="glass"][data-theme="dark"] {
+  --g-a: rgba(255, 255, 255, 0.14);
+  --g-b: rgba(255, 255, 255, 0.04);
+  --g-input: rgba(255, 255, 255, 0.08);
+  --g-line: rgba(255, 255, 255, 0.26);
+  --g-hi: rgba(255, 255, 255, 0.38);
+  --g-shadow: rgba(0, 0, 0, 0.5);
+  --g-modal: linear-gradient(135deg, rgba(30, 42, 110, 0.94), rgba(16, 24, 70, 0.92));
+  background: #0a1030;
+}
+
+/* slow-moving colour behind everything: this is what the glass refracts */
+html[data-palette="glass"]::before {
+  content: "";
+  position: fixed;
+  inset: -25%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(34vmax 34vmax at 18% 22%, rgba(110, 200, 255, 0.85), transparent 62%),
+    radial-gradient(38vmax 38vmax at 82% 16%, rgba(255, 170, 230, 0.7), transparent 62%),
+    radial-gradient(42vmax 42vmax at 72% 82%, rgba(165, 140, 255, 0.75), transparent 62%),
+    radial-gradient(34vmax 34vmax at 12% 86%, rgba(120, 255, 220, 0.6), transparent 62%),
+    linear-gradient(135deg, #e6f0ff, #f3e8ff 50%, #e0f7ff);
+  animation: glassDrift 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+html[data-palette="glass"][data-theme="dark"]::before {
+  background:
+    radial-gradient(34vmax 34vmax at 18% 22%, rgba(40, 110, 220, 0.7), transparent 62%),
+    radial-gradient(38vmax 38vmax at 82% 16%, rgba(190, 60, 160, 0.5), transparent 62%),
+    radial-gradient(42vmax 42vmax at 72% 82%, rgba(90, 70, 220, 0.6), transparent 62%),
+    radial-gradient(34vmax 34vmax at 12% 86%, rgba(20, 160, 150, 0.45), transparent 62%),
+    linear-gradient(135deg, #0a1030, #130a30 50%, #081a30);
+}
+
+@keyframes glassDrift {
+  from {
+    transform: rotate(0deg) scale(1);
+  }
+
+  to {
+    transform: rotate(14deg) scale(1.12);
+  }
+}
+
+/* the page itself becomes see-through */
+html[data-palette="glass"] body,
+html[data-palette="glass"] .section-cream,
+html[data-palette="glass"] .section-white {
+  background: transparent !important;
+}
+
+/* dark bands: tinted glass, white text stays readable */
+html[data-palette="glass"] .section-navy {
+  background: linear-gradient(180deg, rgba(var(--navy-900-rgb), 0.58), rgba(var(--navy-950-rgb), 0.48)) !important;
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+}
+
+html[data-palette="glass"] :is(.navbar, .navbar.scrolled, .top-bar, .footer) {
+  background: linear-gradient(180deg, rgba(var(--navy-900-rgb), 0.74), rgba(var(--navy-950-rgb), 0.66)) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.14), 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* light cards -> frosted glass with a soft sheen and a bright edge */
+html[data-palette="glass"] :is(.about-highlight-card, .pastor-welcome-card, .ministry-card, .event-card,
+  .sermon-card, .contact-card-box, .contact-form-card, .legal-card, .song-row, .service-face-back,
+  .service-card:not(.is-flip)) {
+  background: linear-gradient(135deg, var(--g-a), var(--g-b) 55%, var(--g-a)) !important;
+  border: 1px solid var(--g-line) !important;
+  box-shadow: 0 14px 40px var(--g-shadow), inset 0 1px 0 var(--g-hi), inset 0 -1px 0 rgba(255, 255, 255, 0.14) !important;
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+}
+
+html[data-palette="glass"] :is(.about-highlight-card, .pastor-welcome-card, .ministry-card, .event-card,
+  .sermon-card, .contact-card-box, .contact-form-card, .song-row, .service-card:not(.is-flip)):hover {
+  box-shadow: 0 24px 56px var(--g-shadow), inset 0 1px 0 #fff, 0 0 0 1px rgba(255, 255, 255, 0.55) !important;
+}
+
+/* Statement of Faith ring: these cards have light text, so they get tinted (smoky) glass, not white glass */
+html[data-palette="glass"] .faith-pillars-grid.ring-stage .faith-pillar-card {
+  background: linear-gradient(150deg, rgba(var(--navy-700-rgb), 0.72), rgba(var(--navy-900-rgb), 0.6) 60%, rgba(var(--navy-800-rgb), 0.72)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 22px 40px -14px rgba(var(--navy-950-rgb), 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.18) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  animation: none !important;
+}
+
+html[data-palette="glass"] .faith-pillars-grid.ring-stage .faith-pillar-card.is-active {
+  border-color: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 0 40px rgba(var(--gold-rgb), 0.45), 0 28px 50px -14px rgba(var(--navy-950-rgb), 0.5), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+html[data-palette="glass"] .faith-pillars-grid.ring-stage .faith-pillar-card h4 {
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(var(--navy-950-rgb), 0.7);
+}
+
+html[data-palette="glass"] .faith-pillars-grid.ring-stage .faith-pillar-card p {
+  color: #f1f6ff;
+  text-shadow: 0 1px 3px rgba(var(--navy-950-rgb), 0.65);
+}
+
+/* pop-ups: more opaque so text always reads well */
+html[data-palette="glass"] .modal-window {
+  background: var(--g-modal) !important;
+  border: 1px solid var(--g-line) !important;
+  box-shadow: 0 30px 80px rgba(20, 30, 90, 0.45), inset 0 1px 0 var(--g-hi) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(26px) saturate(170%);
+}
+
+/* inputs and filter pills */
+html[data-palette="glass"] :is(.form-input, .form-select, .form-textarea, .songs-search input,
+  .sermon-filter-btn:not(.active), .gallery-filter-btn:not(.active)) {
+  background: var(--g-input) !important;
+  border: 1px solid var(--g-line) !important;
+  box-shadow: inset 0 1px 0 var(--g-hi);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* gold text on light glass would be too pale: use deep blue-violet instead (light theme only) */
+html[data-palette="glass"]:not([data-theme="dark"]) .text-gradient-gold {
+  background: linear-gradient(135deg, #2a6fe0, #7a4de0 55%, #c23fb0);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+html[data-palette="glass"]:not([data-theme="dark"]) :is(.section-subtitle, .text-golden) {
+  color: #2f56c4 !important;
+}
+
+html[data-palette="glass"]:not([data-theme="dark"]) .section-subtitle::before,
+html[data-palette="glass"]:not([data-theme="dark"]) .section-subtitle::after {
+  background: #2f56c4;
+}
+
+/* no blur support, or lightweight mode: use a more solid glass instead */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-palette="glass"] {
+    --g-a: rgba(255, 255, 255, 0.88);
+    --g-b: rgba(255, 255, 255, 0.72);
+  }
+
+  html[data-palette="glass"][data-theme="dark"] {
+    --g-a: rgba(40, 54, 130, 0.9);
+    --g-b: rgba(24, 34, 90, 0.85);
+  }
+}
+
+html.lite-mode[data-palette="glass"] {
+  --g-a: rgba(255, 255, 255, 0.88);
+  --g-b: rgba(255, 255, 255, 0.72);
+}
+
+html.lite-mode[data-palette="glass"][data-theme="dark"] {
+  --g-a: rgba(40, 54, 130, 0.9);
+  --g-b: rgba(24, 34, 90, 0.85);
+}
+
+html.lite-mode[data-palette="glass"] *,
+html.lite-mode[data-palette="glass"]::before {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-palette="glass"]::before {
+    animation: none;
+  }
+}
+
+/* palette picker swatch */
+.palette-dot[data-palette="glass"] {
+  --sw-a: #79d6ff;
+  --sw-b: #f0c4ff;
+}

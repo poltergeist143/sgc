@@ -498,7 +498,7 @@ document.addEventListener('DOMContentLoaded', () => {
       royal: '#0a192f', emerald: '#07241a', burgundy: '#2a0b13', violet: '#1a0d30',
       ocean: '#08242a', copper: '#16191d', sky: '#0d1340',
       'pink-white': '#d63384', 'pink-black': '#240a16',
-      'charcoal-gray': '#2d3748', 'acid-yellow': '#17180a'
+      'charcoal-gray': '#2d3748', 'acid-yellow': '#17180a', glass: '#16205a'
     };
 
     const currentPalette = () => rootEl.getAttribute('data-palette') || 'royal';
@@ -574,7 +574,7 @@ document.addEventListener('DOMContentLoaded', () => {
           // Fallback (older browsers): a coloured sheet grows, palette swaps, sheet fades
           const sheet = document.createElement('div');
           sheet.className = 'palette-paint-overlay';
-          sheet.style.background = dot.style.getPropertyValue('--sw-a').trim() || '#000';
+          sheet.style.background = getComputedStyle(dot).getPropertyValue('--sw-a').trim() || '#000';
           document.body.appendChild(sheet);
           await sheet.animate({ clipPath: clip }, { ...grow, fill: 'forwards' }).finished;
           blob.remove();
