@@ -81,7 +81,7 @@
     single("letter-w", "Letter W", "10001 10001 10101 11011 10001"),
     single("letter-m", "Letter M", "10001 11011 10101 10001 10001")
   ];
-  const DEFAULT_PATTERNS = ["horizontal", "vertical", "diag-down", "diag-up"];
+  const DEFAULT_PATTERNS = ["blackout"];
   const NAME_MAX = 20;
 
   function getSelectedPatterns(roomData) {
