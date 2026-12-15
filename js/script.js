@@ -3935,11 +3935,103 @@ document.addEventListener('DOMContentLoaded', () => {
       };
       play();
     };
+    /* ---------------- BOOKS OF THE BIBLE SPEED SORT ---------------- */
+    const BOOKS = ['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy', 'Joshua', 'Judges', 'Ruth', '1 Samuel', '2 Samuel', '1 Kings', '2 Kings', '1 Chronicles', '2 Chronicles', 'Ezra', 'Nehemiah', 'Esther', 'Job', 'Psalms', 'Proverbs', 'Ecclesiastes', 'Song of Solomon', 'Isaiah', 'Jeremiah', 'Lamentations', 'Ezekiel', 'Daniel', 'Hosea', 'Joel', 'Amos', 'Obadiah', 'Jonah', 'Micah', 'Nahum', 'Habakkuk', 'Zephaniah', 'Haggai', 'Zechariah', 'Malachi', 'Matthew', 'Mark', 'Luke', 'John', 'Acts', 'Romans', '1 Corinthians', '2 Corinthians', 'Galatians', 'Ephesians', 'Philippians', 'Colossians', '1 Thessalonians', '2 Thessalonians', '1 Timothy', '2 Timothy', 'Titus', 'Philemon', 'Hebrews', 'James', '1 Peter', '2 Peter', '1 John', '2 John', '3 John', 'Jude', 'Revelation'];
+
+    const startSort = () => {
+      titleEl.textContent = 'Books Speed Sort';
+      subEl.textContent = 'Tap the books in Bible order before time runs out. A wrong tap costs 2 seconds.';
+      const sec = (a, b) => BOOKS.slice(BOOKS.indexOf(a), BOOKS.indexOf(b) + 1);
+      const MODES = [
+        { name: 'The Gospels', books: sec('Matthew', 'John'), secs: 15 },
+        { name: 'Law of Moses', books: sec('Genesis', 'Deuteronomy'), secs: 20 },
+        { name: 'OT History', books: sec('Joshua', 'Esther'), secs: 45 },
+        { name: 'Paul\u2019s Letters', books: sec('Romans', 'Philemon'), secs: 50 },
+        { name: 'New Testament', books: sec('Matthew', 'Revelation'), secs: 90 },
+        { name: 'All 66 Books', books: BOOKS, secs: 200 }
+      ];
+
+      const menu = () => {
+        timers.forEach(clearTimeout); timers = [];     // clearTimeout also stops setInterval ids
+        body.innerHTML = `<div class="quiz-options">${MODES.map((m, i) => `
+          <button type="button" class="quiz-option" data-m="${i}">
+            <span class="quiz-letter">${m.books.length}</span><span>${m.name} (${m.secs}s)</span>
+          </button>`).join('')}</div>`;
+        body.onclick = (e) => { const b = e.target.closest('[data-m]'); if (b) play(MODES[+b.dataset.m]); };
+      };
+
+      const play = (mode) => {
+        timers.forEach(clearTimeout); timers = [];
+        const order = mode.books;
+        let bank = gShuffle(order), placed = [], left = mode.secs, mistakes = 0, iv = 0;
+
+        const end = (won) => {
+          clearInterval(iv);
+          body.innerHTML = `
+            <div class="quiz-result">
+              <div class="quiz-intro-icon"><i class="fa-solid ${won ? 'fa-trophy' : 'fa-hourglass-end'}"></i></div>
+              <div class="quiz-result-score">${won ? 'Sorted!' : 'Time\u2019s up!'}</div>
+              <p>${won
+              ? `${mode.name} done with ${left}s to spare and ${mistakes} mistake${mistakes === 1 ? '' : 's'}.`
+              : `You placed ${placed.length} of ${order.length}. Next was ${gEsc(order[placed.length])}.`}</p>
+              <div class="quiz-actions">
+                <button type="button" class="btn btn-primary" data-act="again"><i class="fa-solid fa-rotate"></i> Play again</button>
+                <button type="button" class="btn btn-secondary" data-act="menu">Choose section</button>
+              </div>
+            </div>`;
+          body.onclick = (e) => {
+            const a = e.target.closest('[data-act]');
+            if (a) a.dataset.act === 'again' ? play(mode) : menu();
+          };
+        };
+
+        const show = () => {
+          const t = document.getElementById('ssTime');
+          if (t) { t.textContent = left; t.classList.toggle('low', left <= 10); }
+          const m = document.getElementById('ssMiss');
+          if (m) m.textContent = mistakes;
+          if (left <= 0) end(false);
+        };
+
+        const draw = () => {
+          body.innerHTML = `
+            <div class="quiz-progress">
+              <span>Time: <b id="ssTime" class="${left <= 10 ? 'low' : ''}">${left}</b>s</span>
+              <span class="quiz-score-live">${placed.length} / ${order.length} &middot; Mistakes: <b id="ssMiss">${mistakes}</b></span>
+            </div>
+            <div class="gm-answer">${placed.length
+              ? placed.map((n, i) => `<span class="gm-word gm-done">${i + 1}. ${n}</span>`).join('')
+              : '<span class="gm-placeholder">Tap the first book of this section</span>'}</div>
+            <div class="gm-bank">${bank.map(n => `<button type="button" class="gm-word" data-b="${n}">${n}</button>`).join('')}</div>`;
+        };
+
+        body.onclick = (e) => {
+          const b = e.target.closest('[data-b]');
+          if (!b) return;
+          if (b.dataset.b === order[placed.length]) {
+            placed.push(b.dataset.b);
+            bank = bank.filter(n => n !== b.dataset.b);
+            placed.length === order.length ? end(true) : draw();
+          } else {
+            mistakes++; left = Math.max(0, left - 2);
+            b.classList.add('wrong');
+            setTimeout(() => b.classList.remove('wrong'), 400);
+            show();
+          }
+        };
+
+        iv = setInterval(() => { left--; show(); }, 1000);
+        timers.push(iv);
+        draw();
+      };
+
+      menu();
+    };
 
 
 
     /* ---------------- open / close ---------------- */
-    const games = { scramble: startScramble, memory: startMemory, whoami: startWho };
+    const games = { scramble: startScramble, memory: startMemory, whoami: startWho, sort: startSort };
 
     listModal.querySelectorAll('.game-card[data-game]').forEach(card => {
       card.addEventListener('click', () => {

@@ -9442,3 +9442,31 @@ button.game-card:focus-visible {
   font-family: var(--font-heading);
   letter-spacing: 0.06em;
 }
+
+/* Books Speed Sort */
+.gm-done {
+  background: var(--gold-gradient);
+  color: var(--navy-950);
+  pointer-events: none;
+}
+
+.gm-word.wrong {
+  background: #ef4444;
+  color: #fff;
+  border-color: #ef4444;
+  animation: gmShake 0.35s;
+}
+
+@keyframes gmShake {
+  25% {
+    transform: translateX(-5px);
+  }
+
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+#ssTime.low {
+  color: #ef4444;
+}
