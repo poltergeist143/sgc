@@ -3850,6 +3850,42 @@ document.addEventListener('DOMContentLoaded', () => {
     let timers = [];
     const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); };
 
+    // tiny sound helper (no audio files): countdown ticks, beeps and a buzzer
+    let actx;
+    const beep = (f = 880, dur = 0.12, vol = 0.18, type = 'sine') => {
+      try {
+        actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === 'suspended') actx.resume();
+        const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g).connect(actx.destination);
+        o.start(t); o.stop(t + dur + 0.02);
+      } catch (e) { /* no audio available: the countdown still works silently */ }
+    };
+
+    const RING = '<svg viewBox="0 0 120 120" aria-hidden="true"><circle class="cd-track" cx="60" cy="60" r="52"/>';
+
+    // big centred "3 2 1 GO!" with a sweeping red ring and a beep on every step
+    const startCountdown = (done) => {
+      const box = document.createElement('div');
+      box.className = 'cd-overlay';
+      box.setAttribute('role', 'status');
+      box.innerHTML = `<div class="cd-ring cd-big">${RING}<circle class="cd-bar" cx="60" cy="60" r="52" pathLength="100"/></svg><b></b></div>`;
+      document.body.appendChild(box);
+      const ring = box.firstElementChild, num = ring.querySelector('b');
+      const step = (n) => {
+        num.textContent = n > 0 ? n : 'GO!';
+        ring.classList.toggle('go', n === 0);
+        ring.classList.remove('tick'); void ring.offsetWidth; ring.classList.add('tick');
+        beep(n > 0 ? 700 : 1250, n > 0 ? 0.15 : 0.45, 0.25);
+        if (n > 0) later(() => step(n - 1), 1000);
+        else later(() => { box.remove(); done(); }, 700);
+      };
+      step(3);
+    };
+
     /* ---------------- VERSE SCRAMBLE ---------------- */
     const startScramble = () => {
       titleEl.textContent = 'Verse Scramble';
@@ -4081,11 +4117,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const play = (mode) => {
         timers.forEach(clearTimeout); timers = [];
-        const order = mode.books;
-        let bank = gShuffle(order), placed = [], left = mode.secs, mistakes = 0, iv = 0;
+        document.querySelectorAll('.cd-overlay').forEach(e => e.remove());
+        const order = mode.books, total = mode.secs;
+        let bank = gShuffle(order), placed = [], left = total, mistakes = 0, iv = 0;
 
         const end = (won) => {
           clearInterval(iv);
+          if (won) { beep(660, 0.12, 0.2); later(() => beep(990, 0.3, 0.2), 130); }
           body.innerHTML = `
             <div class="quiz-result">
               <div class="quiz-intro-icon"><i class="fa-solid ${won ? 'fa-trophy' : 'fa-hourglass-end'}"></i></div>
@@ -4104,19 +4142,28 @@ document.addEventListener('DOMContentLoaded', () => {
           };
         };
 
+        // updates the big red ring and number
         const show = () => {
+          const ring = document.getElementById('ssRing');
           const t = document.getElementById('ssTime');
-          if (t) { t.textContent = left; t.classList.toggle('low', left <= 10); }
+          const bar = document.getElementById('ssBar');
           const m = document.getElementById('ssMiss');
+          if (t) t.textContent = left;
+          if (bar) bar.style.strokeDashoffset = 100 * (1 - left / total);
+          if (ring) {
+            ring.classList.toggle('urgent', left <= 10);
+            ring.classList.remove('pop'); void ring.offsetWidth; ring.classList.add('pop');
+          }
           if (m) m.textContent = mistakes;
           if (left <= 0) end(false);
         };
 
         const draw = () => {
           body.innerHTML = `
+            <div class="cd-ring ${left <= 10 ? 'urgent' : ''}" id="ssRing">${RING}<circle class="cd-bar" id="ssBar" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100 * (1 - left / total)}"/></svg><b id="ssTime">${left}</b></div>
             <div class="quiz-progress">
-              <span>Time: <b id="ssTime" class="${left <= 10 ? 'low' : ''}">${left}</b>s</span>
-              <span class="quiz-score-live">${placed.length} / ${order.length} &middot; Mistakes: <b id="ssMiss">${mistakes}</b></span>
+              <span>${placed.length} / ${order.length} placed</span>
+              <span class="quiz-score-live">Mistakes: <b id="ssMiss">${mistakes}</b></span>
             </div>
             <div class="gm-answer">${placed.length
               ? placed.map((n, i) => `<span class="gm-word gm-done">${i + 1}. ${n}</span>`).join('')
@@ -4124,7 +4171,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="gm-bank">${bank.map(n => `<button type="button" class="gm-word" data-b="${n}">${n}</button>`).join('')}</div>`;
         };
 
-        body.onclick = (e) => {
+        const onTap = (e) => {
           const b = e.target.closest('[data-b]');
           if (!b) return;
           if (b.dataset.b === order[placed.length]) {
@@ -4133,15 +4180,27 @@ document.addEventListener('DOMContentLoaded', () => {
             placed.length === order.length ? end(true) : draw();
           } else {
             mistakes++; left = Math.max(0, left - 2);
+            beep(180, 0.18, 0.25, 'square');
             b.classList.add('wrong');
             setTimeout(() => b.classList.remove('wrong'), 400);
             show();
           }
         };
 
-        iv = setInterval(() => { left--; show(); }, 1000);
-        timers.push(iv);
-        draw();
+        // 3-2-1-GO first, then the clock starts
+        body.onclick = null;
+        body.innerHTML = '<p class="gm-placeholder" style="text-align:center">Get ready\u2026</p>';
+        startCountdown(() => {
+          body.onclick = onTap;
+          iv = setInterval(() => {
+            left--;
+            show();
+            if (left > 0) left <= 10 ? beep(1000, 0.12, 0.25) : beep(520, 0.05, 0.07);   // louder beeps in the last 10 s
+            else beep(200, 0.7, 0.3, 'sawtooth');                                         // buzzer at zero
+          }, 1000);
+          timers.push(iv);
+          draw();
+        });
       };
 
       menu();
@@ -4396,7 +4455,10 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    const stopPlay = () => { timers.forEach(clearTimeout); timers = []; body.onclick = null; };
+    const stopPlay = () => {
+      timers.forEach(clearTimeout); timers = []; body.onclick = null;
+      document.querySelectorAll('.cd-overlay').forEach(e => e.remove());
+    };
 
     // leave the current game and show the games list again
     const backToList = () => {
