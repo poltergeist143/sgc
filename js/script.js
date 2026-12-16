@@ -4206,7 +4206,220 @@ document.addEventListener('DOMContentLoaded', () => {
       menu();
     };
 
+    /* ===== Bible Jeopardy + Spin the Wheel ===== */
+    function jwShuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    function jwBeep(f, d, v, t) { if (typeof beep === 'function') beep(f, d, v, t); }
 
+    /* Shared multiple-choice markup (reuses the quiz option styles) */
+    function mcHTML(opts, picked, ans) {
+      return opts.map(function (o, i) {
+        var c = picked === null ? '' : (i === ans ? ' correct' : (i === picked ? ' wrong' : ' dim'));
+        return '<button type="button" class="quiz-option' + c + '" data-o="' + i + '"' + (picked === null ? '' : ' disabled') +
+          '><span class="quiz-letter">' + 'ABCD'[i] + '</span><span>' + gEsc(o) + '</span></button>';
+      }).join('');
+    }
+    function mcBuild(answer, wrong) { var o = jwShuffle([answer].concat(wrong)); return { opts: o, ans: o.indexOf(answer) }; }
+
+    /* ---------- Bible Jeopardy ---------- */
+    var JEO = [
+      ['Old Testament', [
+        [100, 'Who built the ark?', 'Noah', ['Moses', 'Abraham', 'Joshua']],
+        [200, 'Which sea did God part so Israel could cross on dry ground?', 'The Red Sea', ['The Jordan River', 'The Dead Sea', 'The Sea of Galilee']],
+        [300, 'Who was swallowed by a great fish?', 'Jonah', ['Elijah', 'Job', 'Samson']],
+        [400, 'How many plagues did God send on Egypt?', '10', ['7', '12', '40']]]],
+      ['New Testament', [
+        [100, 'In which town was Jesus born?', 'Bethlehem', ['Nazareth', 'Jerusalem', 'Capernaum']],
+        [200, 'How many disciples did Jesus choose?', '12', ['7', '10', '70']],
+        [300, 'Who betrayed Jesus for thirty pieces of silver?', 'Judas Iscariot', ['Peter', 'Thomas', 'Matthew']],
+        [400, 'Who met Jesus on the road to Damascus and was changed?', 'Saul (Paul)', ['Peter', 'Barnabas', 'Timothy']]]],
+      ['Characters', [
+        [100, 'Which young shepherd defeated Goliath?', 'David', ['Samuel', 'Saul', 'Jonathan']],
+        [200, 'Which king asked God for wisdom?', 'Solomon', ['David', 'Josiah', 'Hezekiah']],
+        [300, 'Who was thrown into the lions\u2019 den?', 'Daniel', ['Joseph', 'Elijah', 'Jeremiah']],
+        [400, 'Which woman became queen of Persia and saved her people?', 'Esther', ['Ruth', 'Deborah', 'Naomi']]]],
+      ['Bible Basics', [
+        [100, 'How many books are in the Bible?', '66', ['39', '27', '72']],
+        [200, 'Complete: \u201cFor God so loved the world that he gave his only ___\u201d', 'Son', ['Prophet', 'Servant', 'Lamb']],
+        [300, 'What is the shortest verse in the Bible?', 'Jesus wept.', ['God is love.', 'Pray without ceasing.', 'Let there be light.']],
+        [400, 'Which book has the \u201cLove is patient\u201d chapter?', '1 Corinthians', ['Romans', 'Ephesians', 'Galatians']]]]
+    ];
+
+    function startJeopardy() {
+      titleEl.textContent = 'Bible Jeopardy';
+      subEl.textContent = 'Pick a tile, win the points';
+      body.innerHTML =
+        '<p class="gm-msg">How many players or teams?</p>' +
+        [1, 2, 3, 4].map(function (n) {
+          return '<button type="button" class="quiz-option" data-n="' + n + '"><span class="quiz-letter">' + n + '</span><span>' + (n === 1 ? 'Solo player' : n + ' teams') + '</span></button>';
+        }).join('');
+      body.onclick = function (e) { var b = e.target.closest('[data-n]'); if (b) run(+b.dataset.n); };
+
+      function run(n) {
+        var scores = [], used = {}, played = 0, cur = 0, i;
+        for (i = 0; i < n; i++) scores.push(0);
+        function name(t) { return n === 1 ? 'You' : 'Team ' + (t + 1); }
+        function scoreBar() {
+          return '<div class="jp-score">' + scores.map(function (s, t) {
+            return '<span class="' + (t === cur && n > 1 ? 'on' : '') + '">' + (n === 1 ? 'Score' : 'Team ' + (t + 1)) + ': ' + s + '</span>';
+          }).join('') + '</div>';
+        }
+        function board() {
+          var h = scoreBar() + '<div class="jp-board">';
+          JEO.forEach(function (c) { h += '<div class="jp-cat">' + gEsc(c[0]) + '</div>'; });
+          for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) {
+            var k = c + '-' + r, u = used[k];
+            h += '<button type="button" class="jp-tile" data-k="' + k + '"' + (u ? ' disabled' : '') + '>' + (u ? '' : JEO[c][1][r][0]) + '</button>';
+          }
+          h += '</div><p class="gm-msg">' + (n > 1 ? name(cur) + ', choose a tile. ' : '') + played + ' of 16 played</p>';
+          body.innerHTML = h;
+          body.onclick = function (e) {
+            var t = e.target.closest('.jp-tile'); if (!t || t.disabled) return;
+            var p = t.dataset.k.split('-'); ask(t.dataset.k, +p[0], +p[1]);
+          };
+        }
+        function ask(k, c, r) {
+          var q = JEO[c][1][r], m = mcBuild(q[2], q[3]);
+          function draw(picked, msg) {
+            body.innerHTML = scoreBar() +
+              '<div class="jp-q"><small>' + gEsc(JEO[c][0]) + ' \u00b7 ' + q[0] + ' points' + (n > 1 ? ' \u00b7 ' + name(cur) : '') + '</small>' + gEsc(q[1]) + '</div>' +
+              mcHTML(m.opts, picked, m.ans) +
+              (msg ? '<div class="quiz-feedback">' + msg + '</div><div class="quiz-actions"><button type="button" class="btn btn-primary" data-next>' + (played === 16 ? 'See results' : 'Back to board') + '</button></div>' : '');
+          }
+          draw(null);
+          body.onclick = function (e) {
+            if (e.target.closest('[data-next]')) { if (played === 16) finish(); else board(); return; }
+            var b = e.target.closest('.quiz-option'); if (!b || b.disabled) return;
+            var pick = +b.dataset.o, ok = pick === m.ans;
+            used[k] = true; played++;
+            if (ok) { scores[cur] += q[0]; jwBeep(880, .14, .08, 'triangle'); } else jwBeep(200, .25, .08, 'sawtooth');
+            var msg = ok ? 'Correct! +' + q[0] : 'Not quite. The answer is <strong>' + gEsc(q[2]) + '</strong>.';
+            cur = (cur + 1) % n; draw(pick, msg);
+          };
+        }
+        function finish() {
+          var best = Math.max.apply(null, scores), win = [];
+          scores.forEach(function (s, t) { if (s === best) win.push(name(t)); });
+          body.innerHTML = '<div class="quiz-result"><h3>' + (n === 1 ? 'You scored ' + best + ' of 4000' : (win.length > 1 ? 'It\u2019s a tie: ' + win.join(' & ') : win[0] + ' wins!')) + '</h3>' +
+            scoreBar().replace(/ class="on"/g, '') +
+            '<div class="quiz-actions"><button type="button" class="btn btn-primary" data-again>Play again</button></div></div>';
+          body.onclick = function (e) { if (e.target.closest('[data-again]')) startJeopardy(); };
+        }
+        board();
+      }
+    }
+
+    /* ---------- Spin the Wheel ---------- */
+    var WHEEL_KINDS = [
+      { k: 'trivia', label: 'TRIVIA', color: '#D6AC48' },
+      { k: 'verse', label: 'VERSE', color: '#3f7bea' },
+      { k: 'who', label: 'WHO AM I?', color: '#d9485a' },
+      { k: 'memory', label: 'MEMORY', color: '#2fae72' }
+    ];
+
+    function startWheel() {
+      titleEl.textContent = 'Spin the Wheel';
+      subEl.textContent = 'Spin for a random challenge';
+      var rot = 0, spins = 0, right = 0, busy = false;
+
+      function wheelSVG() {
+        var s = '<svg viewBox="-100 -100 200 200" aria-hidden="true">', R = 96, i;
+        for (i = 0; i < 8; i++) {
+          var a0 = (i * 45 - 90) * Math.PI / 180, a1 = ((i + 1) * 45 - 90) * Math.PI / 180, w = WHEEL_KINDS[i % 4], mid = (i * 45 + 22.5);
+          s += '<path d="M0 0L' + (R * Math.cos(a0)).toFixed(1) + ' ' + (R * Math.sin(a0)).toFixed(1) + 'A' + R + ' ' + R + ' 0 0 1 ' + (R * Math.cos(a1)).toFixed(1) + ' ' + (R * Math.sin(a1)).toFixed(1) + 'Z" fill="' + w.color + '" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>' +
+            '<text transform="rotate(' + (mid - 90) + ') translate(58 0)" text-anchor="middle" dominant-baseline="middle" font-family="Georgia,serif" font-weight="900" font-size="9" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width=".6" paint-order="stroke">' + w.label + '</text>';
+        }
+        return s + '<circle r="12" fill="#F5D77B" stroke="#8a6414" stroke-width="2"/><circle r="4" fill="#101B2D"/></svg>';
+      }
+
+      function home(msg) {
+        body.innerHTML =
+          '<div class="jp-score"><span>Spins: ' + spins + '</span><span>Correct: ' + right + '</span></div>' +
+          '<div class="wheel-wrap"><div class="wheel-pointer"></div><div class="wheel-rot" style="transform:rotate(' + rot + 'deg)">' + wheelSVG() + '</div></div>' +
+          '<p class="gm-msg">' + (msg || 'Spin to get a random challenge!') + '</p>' +
+          '<div class="quiz-actions"><button type="button" class="btn btn-primary" data-spin>' + (spins ? 'Spin again' : 'Spin the wheel') + '</button></div>';
+        busy = false;
+        body.onclick = function (e) { if (e.target.closest('[data-spin]') && !busy) spin(); };
+      }
+
+      function spin() {
+        busy = true;
+        var btn = body.querySelector('[data-spin]'); if (btn) btn.disabled = true;
+        var k = Math.floor(Math.random() * 8), el = body.querySelector('.wheel-rot');
+        rot = Math.ceil(rot / 360) * 360 + 360 * 5 + ((360 - (k * 45 + 22.5)) % 360) + (Math.random() - .5) * 27;
+        el.style.transform = 'rotate(' + rot + 'deg)';
+        // 26 ticks that slow down as the wheel slows
+        for (var i = 0; i < 26; i++) (function (i) { later(function () { jwBeep(500, .03, .05, 'square'); }, 150 + Math.pow(i / 25, .6) * 4300); })(i);
+        later(function () { spins++; jwBeep(1046, .25, .1, 'triangle'); challenge(WHEEL_KINDS[k % 4]); }, 4700);
+      }
+
+      function flat() {
+        var out = [];
+        JEO.forEach(function (c) { c[1].forEach(function (q) { out.push(q); }); });
+        return out;
+      }
+
+      function answerUI(kind, question, optsObj, tag, after) {
+        function draw(picked, msg) {
+          body.innerHTML =
+            '<div class="jp-score"><span>Spins: ' + spins + '</span><span>Correct: ' + right + '</span></div>' +
+            '<div class="jp-q"><small>' + gEsc(kind) + (tag ? ' \u00b7 ' + gEsc(tag) : '') + '</small>' + question + '</div>' +
+            (after && picked === null ? after : '') +
+            mcHTML(optsObj.opts, picked, optsObj.ans) +
+            (msg ? '<div class="quiz-feedback">' + msg + '</div><div class="quiz-actions"><button type="button" class="btn btn-primary" data-again>Spin again</button></div>' : '');
+        }
+        draw(null);
+        body.onclick = function (e) {
+          if (e.target.closest('[data-again]')) { home(); return; }
+          var b = e.target.closest('.quiz-option'); if (!b || b.disabled) return;
+          var pick = +b.dataset.o, ok = pick === optsObj.ans;
+          if (ok) { right++; jwBeep(880, .14, .08, 'triangle'); } else jwBeep(200, .25, .08, 'sawtooth');
+          draw(pick, ok ? 'Correct! \ud83c\udf89' : 'Not quite. The answer is <strong>' + gEsc(optsObj.opts[optsObj.ans]) + '</strong>.');
+        };
+      }
+
+      function challenge(w) {
+        if (w.k === 'trivia') {
+          var q = flat()[Math.floor(Math.random() * 16)];
+          answerUI('Bible Trivia', gEsc(q[1]), mcBuild(q[2], q[3]));
+        } else if (w.k === 'who') {
+          var p = PEOPLE[Math.floor(Math.random() * PEOPLE.length)];
+          var others = jwShuffle(PEOPLE.filter(function (x) { return x.name !== p.name; })).slice(0, 3).map(function (x) { return x.name; });
+          var clues = '<div class="wai-clues">' + p.clues.map(function (c) { return '<div class="wai-clue">' + gEsc(c) + '</div>'; }).join('') + '</div>';
+          answerUI('Who Am I?', 'Read the clues and guess the character.', mcBuild(p.name, others), '', clues);
+        } else if (w.k === 'verse') {
+          var RX = /^(.*\s)([A-Za-z']+)([^A-Za-z']*)$/;
+          var pool = KJV_DEVOTIONALS.filter(function (v) { return RX.test(v.text); });
+          var v = pool[Math.floor(Math.random() * pool.length)], m = v.text.match(RX);
+          var words = jwShuffle(pool.filter(function (x) { return x !== v; }).map(function (x) { return x.text.match(RX)[2]; })
+            .filter(function (x, i, a) { return x.toLowerCase() !== m[2].toLowerCase() && a.indexOf(x) === i; })).slice(0, 3);
+          answerUI('Verse Completion', '\u201c' + gEsc(m[1]) + '<span class="wh-blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>' + gEsc(m[3]) + '\u201d', mcBuild(m[2], words), v.reference);
+        } else {
+          memory();
+        }
+      }
+
+      function memory() {
+        var list = jwShuffle(BOOKS).slice(0, 5), left = 6, C = 2 * Math.PI * 44;
+        body.innerHTML =
+          '<div class="jp-q"><small>Memory Challenge</small>Memorise these books in order!</div>' +
+          '<ol class="wh-list">' + list.map(function (b) { return '<li>' + gEsc(b) + '</li>'; }).join('') + '</ol>' +
+          '<div class="wh-cd"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="wh-cd-track"/><circle cx="50" cy="50" r="44" class="wh-cd-bar" stroke-dasharray="' + C.toFixed(1) + '" style="transition:stroke-dashoffset 1s linear"/></svg><b>' + left + '</b></div>';
+        body.onclick = null;
+        var bar = body.querySelector('.wh-cd-bar'), num = body.querySelector('.wh-cd b');
+        later(function () { bar.style.strokeDashoffset = C; }, 30);
+        for (var s = 1; s <= 6; s++) (function (s) {
+          later(function () {
+            left = 6 - s;
+            if (left > 0) { num.textContent = left; jwBeep(left <= 3 ? 880 : 660, .12, .09, 'sine'); return; }
+            jwBeep(1175, .3, .1, 'sine');
+            var n = Math.floor(Math.random() * 5), m = mcBuild(list[n], jwShuffle(list.filter(function (_, i) { return i !== n; })).slice(0, 3));
+            answerUI('Memory Challenge', 'Which book was number <strong>' + (n + 1) + '</strong> in the list?', m);
+          }, s * 1000);
+        })(s);
+      }
+
+      home();
+    }
 
     /* ---------------- open / close ---------------- */
     /* ---------------- shared round runner (Trivia, True or False, Complete the Verse) ---------------- */
@@ -4442,7 +4655,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     /* ---------------- open / close ---------------- */
-    const games = { scramble: startScramble, memory: startMemory, whoami: startWho, sort: startSort, trivia: startTrivia, truefalse: startTrueFalse, complete: startComplete };
+    const games = { scramble: startScramble, memory: startMemory, whoami: startWho, sort: startSort, trivia: startTrivia, truefalse: startTrueFalse, complete: startComplete, jeopardy: startJeopardy, wheel: startWheel };
 
     listModal.querySelectorAll('.game-card[data-game]').forEach(card => {
       card.addEventListener('click', () => {
