@@ -2513,3 +2513,53 @@ button:disabled {
 .panel-machine.gen-full .mini-stat-val {
   font-size: 4dvh;
 }
+
+#qr-modal {
+  z-index: 150;
+}
+
+.qr-big-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.qr-big-card h2 {
+  font-size: clamp(1.6rem, 5dvh, 3rem);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--gold-bright);
+}
+
+.qr-big-wrap {
+  background: #fff;
+  padding: 16px;
+  border-radius: 18px;
+  box-shadow: 0 0 60px rgba(56, 189, 248, 0.35);
+}
+
+#qr-big-canvas {
+  display: block;
+  width: min(68dvh, 86vw);
+  height: min(68dvh, 86vw);
+  image-rendering: pixelated;
+}
+
+.qr-big-room {
+  font-size: clamp(1rem, 3dvh, 1.6rem);
+  font-weight: 700;
+}
+
+.qr-big-room strong {
+  color: var(--gold-bright);
+  letter-spacing: 0.08em;
+}
+
+.qr-big-close {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+}

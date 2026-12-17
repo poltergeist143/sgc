@@ -1659,6 +1659,17 @@
         link.click();
       });
 
+      // Large QR for players
+      $("btn-show-qr").addEventListener("click", () => {
+        $("qr-big-room").textContent = this.roomId;
+        QRCodeEngine.renderToCanvas($("qr-big-canvas"), buildJoinUrl(this.roomId, this.customBaseUrl), 3);
+        $("qr-modal").classList.remove("hidden");
+      });
+      $("btn-close-qr").addEventListener("click", () => $("qr-modal").classList.add("hidden"));
+      $("qr-modal").addEventListener("click", (e) => {
+        if (e.target === $("qr-modal")) $("qr-modal").classList.add("hidden");
+      });
+
       // Claim Banner & Modal
       $("btn-banner-inspect").addEventListener("click", () => {
         if (this.lastAnnouncedClaimId) {

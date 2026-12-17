@@ -12,7 +12,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2151b" />
+  <link rel="stylesheet" href="style.css?v=2171" />
 </head>
 
 <body class="app-loading">
@@ -238,6 +238,7 @@
             <div class="qr-btn-row">
               <button type="button" class="btn-sm btn-primary" id="btn-copy-link">📋 COPY LINK</button>
               <button type="button" class="btn-sm btn-secondary" id="btn-download-qr">⬇ QR PNG</button>
+              <button type="button" class="btn-sm btn-gold" id="btn-show-qr">🔍 SHOW QR</button>
             </div>
           </div>
         </div>
@@ -484,6 +485,16 @@
     </form>
   </div>
 
+  <div id="qr-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="qr-big-card">
+      <button type="button" class="btn-close-sm qr-big-close" id="btn-close-qr" aria-label="Close">✕</button>
+      <h2 id="qr-modal-title">SCAN TO JOIN</h2>
+      <div class="qr-big-wrap"><canvas id="qr-big-canvas" width="160" height="160"
+          aria-label="Join Game QR Code"></canvas></div>
+      <div class="qr-big-room">ROOM <strong id="qr-big-room" class="mono">------</strong></div>
+    </div>
+  </div>
+
   <!-- Confirmation Modal -->
   <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
     <div class="modal-card modal-confirm">
@@ -520,7 +531,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="firebase-config.js?v=2.14.0"></script>
-  <script src="script.js?v=2151c"></script>
+  <script src="script.js?v=2171"></script>
 </body>
 
 </html>
