@@ -1598,6 +1598,20 @@
           setGenFull(false);
         }
       });
+
+      // Prize for this round, shown on every player's card
+      $("prize-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const prize = $("prize-input").value.trim().slice(0, 60);
+        try {
+          await this.rt.updateRoomFields(this.roomId, { "settings/prize": prize || null });
+        } catch (err) {
+          console.error("Saving prize failed:", err);
+          showToast("Could not save the prize. Check your database rules.");
+          return;
+        }
+        showToast(prize ? "Prize set for this round." : "Prize cleared.");
+      });
       // Settings popover
       $("btn-host-settings").addEventListener("click", () => {
         $("host-settings-panel").classList.toggle("hidden");
@@ -1947,6 +1961,11 @@
       $("host-pattern-count").textContent = String(patterns.length);
       $("host-pattern-summary").textContent = `WIN WITH: ${patterns.map((p) => p.label).join(" • ")}`;
       $("host-pattern-summary").title = $("host-pattern-summary").textContent;
+
+      // Don't overwrite what the host is typing.
+      if (document.activeElement !== $("prize-input")) {
+        $("prize-input").value = (room.settings && room.settings.prize) || "";
+      }
 
       // Current Number Badge
       const cBadge = $("host-current-ball");
@@ -2632,7 +2651,10 @@
 
       // Enable NEW CARD only before the first number is called and when no claim pending
       $("btn-new-card").disabled = called.length > 0;
-
+      const prizeEl = $("player-prize");
+      const prize = room.settings && room.settings.prize;
+      prizeEl.textContent = prize ? `🎁 PRIZE: ${prize}` : "";
+      prizeEl.classList.toggle("hidden", !prize);
       $("player-patterns").innerHTML = getSelectedPatterns(room)
         .map((p) => `<span class="pattern-chip">${patternThumb(p)}<span>${p.label}</span></span>`)
         .join("");
