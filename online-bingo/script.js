@@ -2788,11 +2788,82 @@
     }
   }
 
+
+  function initSnow() {
+    const canvas = $("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    const buttons = document.querySelectorAll(".btn-snow");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let saved = null;
+    try { saved = localStorage.getItem("bingo_snow"); } catch (_) { /* storage blocked */ }
+    let on = saved ? saved === "on" : !reduceMotion;
+    let flakes = [];
+    let raf = null;
+    let w = 0;
+    let h = 0;
+
+    const resize = () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      // Fewer flakes on small screens.
+      const count = Math.min(120, Math.round((w * h) / 14000));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1 + Math.random() * 2.8,
+        speed: 0.5 + Math.random() * 1.2,
+        drift: Math.random() * Math.PI * 2
+      }));
+    };
+
+    const frame = () => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      for (const f of flakes) {
+        f.y += f.speed;
+        f.drift += 0.01;
+        f.x += Math.sin(f.drift) * 0.5;
+        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(frame);
+    };
+
+    const apply = () => {
+      cancelAnimationFrame(raf);
+      raf = null;
+      ctx.clearRect(0, 0, w, h);
+      canvas.classList.toggle("hidden", !on);
+      if (on) frame();
+      buttons.forEach((b) => {
+        b.setAttribute("aria-pressed", String(on));
+        const label = b.querySelector(".snow-label");
+        if (label) label.textContent = on ? "SNOW ON" : "SNOW OFF";
+        b.style.opacity = on ? "" : "0.6";
+      });
+    };
+
+    buttons.forEach((b) => b.addEventListener("click", () => {
+      on = !on;
+      try { localStorage.setItem("bingo_snow", on ? "on" : "off"); } catch (_) { /* storage blocked */ }
+      apply();
+    }));
+    window.addEventListener("resize", resize);
+    // Stop drawing while the tab is hidden.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { cancelAnimationFrame(raf); raf = null; } else if (on && !raf) frame();
+    });
+    resize();
+    apply();
+  }
   /* ========================================================================
      10. APPLICATION BOOTSTRAP
      ======================================================================== */
 
   async function bootstrap() {
+    initSnow();
     const splash = $("app-splash");
     const splashStatus = $("splash-status");
     try {
