@@ -16,7 +16,6 @@
 </head>
 
 <body class="app-loading">
-  <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
   <!-- Loading Splash -->
   <div id="app-splash" class="app-splash" aria-live="polite">
     <div class="splash-card">
@@ -72,10 +71,6 @@
         <button type="button" class="btn-icon-text" id="btn-host-settings" title="Game Settings">
           <span aria-hidden="true">⚙️</span>
           <span>SETTINGS</span>
-        </button>
-        <button type="button" class="btn-icon-text btn-snow" aria-pressed="true" title="Toggle snow effect">
-          <span aria-hidden="true">❄️</span>
-          <span class="snow-label">SNOW ON</span>
         </button>
         <button type="button" class="btn-icon-text" id="btn-fullscreen" title="Toggle Fullscreen">
           <span aria-hidden="true">⛶</span>
@@ -343,7 +338,6 @@
             <span class="conn-dot"></span>
             <span id="player-conn-text">CONNECTING</span>
           </span>
-          <button type="button" class="btn-icon-sm btn-snow" aria-pressed="true" title="Toggle snow effect">❄️</button>
           <button type="button" class="btn-icon-sm" id="btn-player-sound" aria-pressed="true"
             title="Toggle Sound">🔊</button>
         </div>
@@ -367,10 +361,7 @@
         </div>
       </section>
 
-      <details id="player-ranking" class="player-ranking" open>
-        <summary>🏅 LIVE RANKING</summary>
-        <div id="player-ranking-list" class="rk-list"></div>
-      </details>
+
 
       <div id="player-prize" class="player-prize hidden" role="status"></div>
 
@@ -551,11 +542,14 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="firebase-config.js?v=2.14.0"></script>
-  <<<<<<< HEAD <script src="script.js?v=2181">
+  <<<<<<< HEAD <<<<<<< HEAD <script src="script.js?v=2181">
     </script>
     =======
     <script src="script.js?v=2173"></script>
     >>>>>>> 75f0418cd0e93d2ca379944187792d5e43f051b4
+    =======
+    <script src="script.js?v=2172"></script>
+    >>>>>>> parent of 75f0418 (Version 2.17.3)
 </body>
 
 </html>

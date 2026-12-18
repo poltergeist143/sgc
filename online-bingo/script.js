@@ -97,121 +97,7 @@
     for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) cells += on.has(`${r},${c}`) ? '<i class="on"></i>' : "<i></i>";
     return `<span class="pat-thumb" aria-hidden="true">${cells}</span>`;
   }
-  function computeRanking(room) {
-    const calledSet = new Set(toNumberArray(room.calledNumbers));
-    const variants = getSelectedPatterns(room).flatMap((p) => p.variants);
-    const rows = Object.values(room.players || {}).map((p) => {
-      const marked = new Set(toStringArray(p.markedCells));
-      let best = { done: 0, total: 1, remaining: 99 };
-      if (Array.isArray(p.card)) {
-        for (const v of variants) {
-          let done = 0;
-          for (const coord of v.coords) {
-            if (coord === "2,2") {
-              done++;
-            } else if (marked.has(coord)) {
-              const [r, c] = coord.split(",").map(Number);
-              if (calledSet.has(Number(p.card[r][c]))) done++;
-            }
-          }
-          const remaining = v.coords.length - done;
-          if (remaining < best.remaining || (remaining === best.remaining && done > best.done)) {
-            best = { done, total: v.coords.length, remaining };
-          }
-        }
-      }
-      return { id: p.playerId, name: p.playerName || p.playerId, online: p.connectionStatus === "online", player: p, ...best };
-    });
-    rows.sort((a, b) => a.remaining - b.remaining || b.done - a.done || String(a.name).localeCompare(String(b.name)));
-    rows.forEach((r, i) => {
-      const prev = rows[i - 1];
-      r.rank = prev && prev.remaining === r.remaining && prev.done === r.done ? prev.rank : i + 1;
-    });
-    return rows;
-  }
 
-  function renderRanking(container, ranking, opts = {}) {
-    const rows = container._rows || (container._rows = new Map());
-    let shown = ranking;
-    if (opts.limit && ranking.length > opts.limit) {
-      shown = ranking.slice(0, opts.limit);
-      const mine = ranking.find((r) => r.id === opts.myId);
-      if (mine && !shown.includes(mine)) shown.push(mine);
-    }
-
-    container.querySelectorAll(".empty-list-msg").forEach((el) => el.remove());
-    if (shown.length === 0) {
-      rows.clear();
-      container.innerHTML = opts.emptyText ? `<div class="empty-list-msg">${opts.emptyText}</div>` : "";
-      return;
-    }
-
-    const before = new Map();
-    rows.forEach((el, id) => before.set(id, el.getBoundingClientRect().top));
-    const keep = new Set(shown.map((r) => r.id));
-    rows.forEach((el, id) => {
-      if (!keep.has(id)) {
-        el.remove();
-        rows.delete(id);
-      }
-    });
-
-    shown.forEach((r) => {
-      let el = rows.get(r.id);
-      if (!el) {
-        el = document.createElement("div");
-        el.className = "rk-row";
-        el.innerHTML = `<span class="rk-pos mono"></span><span class="player-status-dot"></span>
-          <div class="rk-main"><div class="rk-name"></div><div class="rk-meta"></div><div class="rk-bar"><i></i></div></div>`;
-        if (opts.onCard) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "btn-inspect-sm";
-          btn.textContent = "Card";
-          btn.addEventListener("click", () => el._onCard && el._onCard());
-          el.appendChild(btn);
-        }
-        rows.set(r.id, el);
-      }
-      const medal = r.done >= 2 ? ["🥇", "🥈", "🥉"][r.rank - 1] : null;
-      const oldRank = el._rank;
-      el._onCard = () => opts.onCard(r.player);
-      el.querySelector(".rk-pos").textContent = medal || String(r.rank);
-      el.querySelector(".player-status-dot").className = `player-status-dot ${r.online ? "online" : "offline"}`;
-      el.querySelector(".rk-name").textContent = r.name + (r.id === opts.myId ? " (you)" : "");
-      el.querySelector(".rk-meta").textContent = `${r.done}/${r.total} • ${r.remaining === 0 ? "READY — CLAIM BINGO!" : r.remaining + " to go"}`;
-      el.querySelector(".rk-bar i").style.width = `${Math.round((r.done / r.total) * 100)}%`;
-      el.classList.toggle("me", r.id === opts.myId);
-      el.classList.toggle("offline", !r.online);
-      el.classList.toggle("ready", r.remaining === 0);
-      if (oldRank !== undefined && oldRank !== r.rank) {
-        el.classList.remove("rk-up", "rk-down");
-        void el.offsetWidth;
-        el.classList.add(r.rank < oldRank ? "rk-up" : "rk-down");
-      }
-      el._rank = r.rank;
-      container.appendChild(el); // re-appending in rank order reorders the list
-    });
-
-    // Slide each row from its old position to its new one.
-    const moves = [];
-    rows.forEach((el, id) => {
-      if (!before.has(id)) return;
-      const delta = before.get(id) - el.getBoundingClientRect().top;
-      if (delta) moves.push([el, delta]);
-    });
-    moves.forEach(([el, delta]) => {
-      el.style.transition = "none";
-      el.style.transform = `translateY(${delta}px)`;
-    });
-    if (moves.length) {
-      void container.offsetHeight;
-      moves.forEach(([el]) => {
-        el.style.transition = "transform 0.5s ease";
-        el.style.transform = "";
-      });
-    }
-  }
 
   function $(id) {
     return document.getElementById(id);
@@ -1798,7 +1684,32 @@
       $("qr-modal").addEventListener("click", (e) => {
         if (e.target === $("qr-modal")) $("qr-modal").classList.add("hidden");
       });
-
+      const playersContainer = $("host-players-list");
+      if (playerList.length === 0) {
+        playersContainer.innerHTML = `<div class="empty-list-msg">Waiting for players to scan QR code...</div>`;
+      } else {
+        playersContainer.innerHTML = "";
+        playerList
+          .sort((a, b) => (b.connectionStatus === "online" ? 1 : 0) - (a.connectionStatus === "online" ? 1 : 0))
+          .forEach((p) => {
+            const row = document.createElement("div");
+            row.className = "player-row-item";
+            const isOnline = p.connectionStatus === "online";
+            const markedCount = toStringArray(p.markedCells).length || 1;
+            row.innerHTML = `
+              <div class="player-row-left">
+                <span class="player-status-dot ${isOnline ? "online" : "offline"}"></span>
+                <div>
+                  <div class="player-row-name">${this.escapeHtml(p.playerName || p.playerId)}</div>
+                  <div class="player-row-meta">${isOnline ? "Connected" : "Offline"} • ${markedCount}/25 marked</div>
+                </div>
+              </div>
+              <button type="button" class="btn-inspect-sm">Card</button>
+            `;
+            row.querySelector("button").addEventListener("click", () => this.openPlayerInspect(p, calledSet));
+            playersContainer.appendChild(row);
+          });
+      }
       // Claim Banner & Modal
       $("btn-banner-inspect").addEventListener("click", () => {
         if (this.lastAnnouncedClaimId) {
@@ -2748,7 +2659,7 @@
       const prize = room.settings && room.settings.prize;
       prizeEl.textContent = prize ? `🎁 PRIZE: ${prize}` : "";
       prizeEl.classList.toggle("hidden", !prize);
-      renderRanking($("player-ranking-list"), computeRanking(room), { limit: 5, myId: this.playerId });
+
       $("player-patterns").innerHTML = getSelectedPatterns(room)
         .map((p) => `<span class="pattern-chip">${patternThumb(p)}<span>${p.label}</span></span>`)
         .join("");
@@ -2882,82 +2793,11 @@
     }
   }
 
-
-  function initSnow() {
-    const canvas = $("snow-canvas");
-    const ctx = canvas.getContext("2d");
-    const buttons = document.querySelectorAll(".btn-snow");
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let saved = null;
-    try { saved = localStorage.getItem("bingo_snow"); } catch (_) { /* storage blocked */ }
-    let on = saved ? saved === "on" : !reduceMotion;
-    let flakes = [];
-    let raf = null;
-    let w = 0;
-    let h = 0;
-
-    const resize = () => {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-      // Fewer flakes on small screens.
-      const count = Math.min(120, Math.round((w * h) / 14000));
-      flakes = Array.from({ length: count }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 1 + Math.random() * 2.8,
-        speed: 0.5 + Math.random() * 1.2,
-        drift: Math.random() * Math.PI * 2
-      }));
-    };
-
-    const frame = () => {
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-      for (const f of flakes) {
-        f.y += f.speed;
-        f.drift += 0.01;
-        f.x += Math.sin(f.drift) * 0.5;
-        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      raf = requestAnimationFrame(frame);
-    };
-
-    const apply = () => {
-      cancelAnimationFrame(raf);
-      raf = null;
-      ctx.clearRect(0, 0, w, h);
-      canvas.classList.toggle("hidden", !on);
-      if (on) frame();
-      buttons.forEach((b) => {
-        b.setAttribute("aria-pressed", String(on));
-        const label = b.querySelector(".snow-label");
-        if (label) label.textContent = on ? "SNOW ON" : "SNOW OFF";
-        b.style.opacity = on ? "" : "0.6";
-      });
-    };
-
-    buttons.forEach((b) => b.addEventListener("click", () => {
-      on = !on;
-      try { localStorage.setItem("bingo_snow", on ? "on" : "off"); } catch (_) { /* storage blocked */ }
-      apply();
-    }));
-    window.addEventListener("resize", resize);
-    // Stop drawing while the tab is hidden.
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) { cancelAnimationFrame(raf); raf = null; } else if (on && !raf) frame();
-    });
-    resize();
-    apply();
-  }
   /* ========================================================================
      10. APPLICATION BOOTSTRAP
      ======================================================================== */
 
   async function bootstrap() {
-    initSnow();
     const splash = $("app-splash");
     const splashStatus = $("splash-status");
     try {
