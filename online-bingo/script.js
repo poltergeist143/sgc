@@ -1684,32 +1684,6 @@
       $("qr-modal").addEventListener("click", (e) => {
         if (e.target === $("qr-modal")) $("qr-modal").classList.add("hidden");
       });
-      const playersContainer = $("host-players-list");
-      if (playerList.length === 0) {
-        playersContainer.innerHTML = `<div class="empty-list-msg">Waiting for players to scan QR code...</div>`;
-      } else {
-        playersContainer.innerHTML = "";
-        playerList
-          .sort((a, b) => (b.connectionStatus === "online" ? 1 : 0) - (a.connectionStatus === "online" ? 1 : 0))
-          .forEach((p) => {
-            const row = document.createElement("div");
-            row.className = "player-row-item";
-            const isOnline = p.connectionStatus === "online";
-            const markedCount = toStringArray(p.markedCells).length || 1;
-            row.innerHTML = `
-              <div class="player-row-left">
-                <span class="player-status-dot ${isOnline ? "online" : "offline"}"></span>
-                <div>
-                  <div class="player-row-name">${this.escapeHtml(p.playerName || p.playerId)}</div>
-                  <div class="player-row-meta">${isOnline ? "Connected" : "Offline"} • ${markedCount}/25 marked</div>
-                </div>
-              </div>
-              <button type="button" class="btn-inspect-sm">Card</button>
-            `;
-            row.querySelector("button").addEventListener("click", () => this.openPlayerInspect(p, calledSet));
-            playersContainer.appendChild(row);
-          });
-      }
       // Claim Banner & Modal
       $("btn-banner-inspect").addEventListener("click", () => {
         if (this.lastAnnouncedClaimId) {
@@ -2038,10 +2012,32 @@
       $("kpi-connected").textContent = String(onlineCount);
       $("host-online-badge").textContent = `${onlineCount} ONLINE`;
 
-      renderRanking($("host-players-list"), computeRanking(room), {
-        emptyText: "Waiting for players to scan QR code...",
-        onCard: (p) => this.openPlayerInspect(p, calledSet)
-      });
+      const playersContainer = $("host-players-list");
+      if (playerList.length === 0) {
+        playersContainer.innerHTML = `<div class="empty-list-msg">Waiting for players to scan QR code...</div>`;
+      } else {
+        playersContainer.innerHTML = "";
+        playerList
+          .sort((a, b) => (b.connectionStatus === "online" ? 1 : 0) - (a.connectionStatus === "online" ? 1 : 0))
+          .forEach((p) => {
+            const row = document.createElement("div");
+            row.className = "player-row-item";
+            const isOnline = p.connectionStatus === "online";
+            const markedCount = toStringArray(p.markedCells).length || 1;
+            row.innerHTML = `
+              <div class="player-row-left">
+                <span class="player-status-dot ${isOnline ? "online" : "offline"}"></span>
+                <div>
+                  <div class="player-row-name">${this.escapeHtml(p.playerName || p.playerId)}</div>
+                  <div class="player-row-meta">${isOnline ? "Connected" : "Offline"} • ${markedCount}/25 marked</div>
+                </div>
+              </div>
+              <button type="button" class="btn-inspect-sm">Card</button>
+            `;
+            row.querySelector("button").addEventListener("click", () => this.openPlayerInspect(p, calledSet));
+            playersContainer.appendChild(row);
+          });
+      }
 
       // Claims Monitoring & Auto-Verification
       const claimsObj = room.claims || {};
@@ -2797,7 +2793,78 @@
      10. APPLICATION BOOTSTRAP
      ======================================================================== */
 
+  function initSnow() {
+    const canvas = $("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    const buttons = document.querySelectorAll(".btn-snow");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let saved = null;
+    try { saved = localStorage.getItem("bingo_snow"); } catch (_) { /* storage blocked */ }
+    let on = saved ? saved === "on" : !reduceMotion;
+    let flakes = [];
+    let raf = null;
+    let w = 0;
+    let h = 0;
+
+    const resize = () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      // Fewer flakes on small screens.
+      const count = Math.min(120, Math.round((w * h) / 14000));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1 + Math.random() * 2.8,
+        speed: 0.5 + Math.random() * 1.2,
+        drift: Math.random() * Math.PI * 2
+      }));
+    };
+
+    const frame = () => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      for (const f of flakes) {
+        f.y += f.speed;
+        f.drift += 0.01;
+        f.x += Math.sin(f.drift) * 0.5;
+        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(frame);
+    };
+
+    const apply = () => {
+      cancelAnimationFrame(raf);
+      raf = null;
+      ctx.clearRect(0, 0, w, h);
+      canvas.classList.toggle("hidden", !on);
+      if (on) frame();
+      buttons.forEach((b) => {
+        b.setAttribute("aria-pressed", String(on));
+        const label = b.querySelector(".snow-label");
+        if (label) label.textContent = on ? "SNOW ON" : "SNOW OFF";
+        b.style.opacity = on ? "" : "0.6";
+      });
+    };
+
+    buttons.forEach((b) => b.addEventListener("click", () => {
+      on = !on;
+      try { localStorage.setItem("bingo_snow", on ? "on" : "off"); } catch (_) { /* storage blocked */ }
+      apply();
+    }));
+    window.addEventListener("resize", resize);
+    // Stop drawing while the tab is hidden.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { cancelAnimationFrame(raf); raf = null; } else if (on && !raf) frame();
+    });
+    resize();
+    apply();
+  }
+
   async function bootstrap() {
+    initSnow();
     const splash = $("app-splash");
     const splashStatus = $("splash-status");
     try {
