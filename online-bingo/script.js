@@ -97,6 +97,121 @@
     for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) cells += on.has(`${r},${c}`) ? '<i class="on"></i>' : "<i></i>";
     return `<span class="pat-thumb" aria-hidden="true">${cells}</span>`;
   }
+  function computeRanking(room) {
+    const calledSet = new Set(toNumberArray(room.calledNumbers));
+    const variants = getSelectedPatterns(room).flatMap((p) => p.variants);
+    const rows = Object.values(room.players || {}).map((p) => {
+      const marked = new Set(toStringArray(p.markedCells));
+      let best = { done: 0, total: 1, remaining: 99 };
+      if (Array.isArray(p.card)) {
+        for (const v of variants) {
+          let done = 0;
+          for (const coord of v.coords) {
+            if (coord === "2,2") {
+              done++;
+            } else if (marked.has(coord)) {
+              const [r, c] = coord.split(",").map(Number);
+              if (calledSet.has(Number(p.card[r][c]))) done++;
+            }
+          }
+          const remaining = v.coords.length - done;
+          if (remaining < best.remaining || (remaining === best.remaining && done > best.done)) {
+            best = { done, total: v.coords.length, remaining };
+          }
+        }
+      }
+      return { id: p.playerId, name: p.playerName || p.playerId, online: p.connectionStatus === "online", player: p, ...best };
+    });
+    rows.sort((a, b) => a.remaining - b.remaining || b.done - a.done || String(a.name).localeCompare(String(b.name)));
+    rows.forEach((r, i) => {
+      const prev = rows[i - 1];
+      r.rank = prev && prev.remaining === r.remaining && prev.done === r.done ? prev.rank : i + 1;
+    });
+    return rows;
+  }
+
+  function renderRanking(container, ranking, opts = {}) {
+    const rows = container._rows || (container._rows = new Map());
+    let shown = ranking;
+    if (opts.limit && ranking.length > opts.limit) {
+      shown = ranking.slice(0, opts.limit);
+      const mine = ranking.find((r) => r.id === opts.myId);
+      if (mine && !shown.includes(mine)) shown.push(mine);
+    }
+
+    container.querySelectorAll(".empty-list-msg").forEach((el) => el.remove());
+    if (shown.length === 0) {
+      rows.clear();
+      container.innerHTML = opts.emptyText ? `<div class="empty-list-msg">${opts.emptyText}</div>` : "";
+      return;
+    }
+
+    const before = new Map();
+    rows.forEach((el, id) => before.set(id, el.getBoundingClientRect().top));
+    const keep = new Set(shown.map((r) => r.id));
+    rows.forEach((el, id) => {
+      if (!keep.has(id)) {
+        el.remove();
+        rows.delete(id);
+      }
+    });
+
+    shown.forEach((r) => {
+      let el = rows.get(r.id);
+      if (!el) {
+        el = document.createElement("div");
+        el.className = "rk-row";
+        el.innerHTML = `<span class="rk-pos mono"></span><span class="player-status-dot"></span>
+          <div class="rk-main"><div class="rk-name"></div><div class="rk-meta"></div><div class="rk-bar"><i></i></div></div>`;
+        if (opts.onCard) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-inspect-sm";
+          btn.textContent = "Card";
+          btn.addEventListener("click", () => el._onCard && el._onCard());
+          el.appendChild(btn);
+        }
+        rows.set(r.id, el);
+      }
+      const medal = r.done >= 2 ? ["🥇", "🥈", "🥉"][r.rank - 1] : null;
+      const oldRank = el._rank;
+      el._onCard = () => opts.onCard(r.player);
+      el.querySelector(".rk-pos").textContent = medal || String(r.rank);
+      el.querySelector(".player-status-dot").className = `player-status-dot ${r.online ? "online" : "offline"}`;
+      el.querySelector(".rk-name").textContent = r.name + (r.id === opts.myId ? " (you)" : "");
+      el.querySelector(".rk-meta").textContent = `${r.done}/${r.total} • ${r.remaining === 0 ? "READY — CLAIM BINGO!" : r.remaining + " to go"}`;
+      el.querySelector(".rk-bar i").style.width = `${Math.round((r.done / r.total) * 100)}%`;
+      el.classList.toggle("me", r.id === opts.myId);
+      el.classList.toggle("offline", !r.online);
+      el.classList.toggle("ready", r.remaining === 0);
+      if (oldRank !== undefined && oldRank !== r.rank) {
+        el.classList.remove("rk-up", "rk-down");
+        void el.offsetWidth;
+        el.classList.add(r.rank < oldRank ? "rk-up" : "rk-down");
+      }
+      el._rank = r.rank;
+      container.appendChild(el); // re-appending in rank order reorders the list
+    });
+
+    // Slide each row from its old position to its new one.
+    const moves = [];
+    rows.forEach((el, id) => {
+      if (!before.has(id)) return;
+      const delta = before.get(id) - el.getBoundingClientRect().top;
+      if (delta) moves.push([el, delta]);
+    });
+    moves.forEach(([el, delta]) => {
+      el.style.transition = "none";
+      el.style.transform = `translateY(${delta}px)`;
+    });
+    if (moves.length) {
+      void container.offsetHeight;
+      moves.forEach(([el]) => {
+        el.style.transition = "transform 0.5s ease";
+        el.style.transform = "";
+      });
+    }
+  }
 
   function $(id) {
     return document.getElementById(id);
@@ -2012,32 +2127,10 @@
       $("kpi-connected").textContent = String(onlineCount);
       $("host-online-badge").textContent = `${onlineCount} ONLINE`;
 
-      const playersContainer = $("host-players-list");
-      if (playerList.length === 0) {
-        playersContainer.innerHTML = `<div class="empty-list-msg">Waiting for players to scan QR code...</div>`;
-      } else {
-        playersContainer.innerHTML = "";
-        playerList
-          .sort((a, b) => (b.connectionStatus === "online" ? 1 : 0) - (a.connectionStatus === "online" ? 1 : 0))
-          .forEach((p) => {
-            const row = document.createElement("div");
-            row.className = "player-row-item";
-            const isOnline = p.connectionStatus === "online";
-            const markedCount = toStringArray(p.markedCells).length || 1;
-            row.innerHTML = `
-              <div class="player-row-left">
-                <span class="player-status-dot ${isOnline ? "online" : "offline"}"></span>
-                <div>
-                  <div class="player-row-name">${this.escapeHtml(p.playerName || p.playerId)}</div>
-                  <div class="player-row-meta">${isOnline ? "Connected" : "Offline"} • ${markedCount}/25 marked</div>
-                </div>
-              </div>
-              <button type="button" class="btn-inspect-sm">Card</button>
-            `;
-            row.querySelector("button").addEventListener("click", () => this.openPlayerInspect(p, calledSet));
-            playersContainer.appendChild(row);
-          });
-      }
+      renderRanking($("host-players-list"), computeRanking(room), {
+        emptyText: "Waiting for players to scan QR code...",
+        onCard: (p) => this.openPlayerInspect(p, calledSet)
+      });
 
       // Claims Monitoring & Auto-Verification
       const claimsObj = room.claims || {};
@@ -2655,6 +2748,7 @@
       const prize = room.settings && room.settings.prize;
       prizeEl.textContent = prize ? `🎁 PRIZE: ${prize}` : "";
       prizeEl.classList.toggle("hidden", !prize);
+      renderRanking($("player-ranking-list"), computeRanking(room), { limit: 5, myId: this.playerId });
       $("player-patterns").innerHTML = getSelectedPatterns(room)
         .map((p) => `<span class="pattern-chip">${patternThumb(p)}<span>${p.label}</span></span>`)
         .join("");
