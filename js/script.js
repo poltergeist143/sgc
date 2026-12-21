@@ -2486,7 +2486,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'Noemi Gomez': [],
     'Liezl Tatoy': [],
     'Serelyn Nuena': [],
-    'Romeo Gomez': [],
+    'Romeo Gomez': ['discipleship'],
     'Blezzy Grace Gomez': [],
     'Roselyn Amodia': [],
     'Maria Morena Nacario': [],
@@ -2497,7 +2497,23 @@ document.addEventListener('DOMContentLoaded', () => {
     'Belteshazzar Cabaral': []
   };
 
-  const ministriesOf = (name) => (MEMBER_MINISTRIES[name] || []).filter(k => MINISTRIES[k]);
+  // TEAM LEADERS: one name per ministry, spelled exactly like the member's name.
+  // Leave '' if a team has no leader yet. A leader gets that team's badge automatically.
+  // NOTE: these are SAMPLE leaders. Replace them with the real ones.
+  const MINISTRY_LEADERS = {
+    discipleship: 'Romeo Gomez',
+    prayer: '',
+    evangelism: '',
+    visitation: '',
+    worship: '',
+    lol: 'Norman Vincent Digamos'
+  };
+
+  const isLeader = (name, key) => MINISTRY_LEADERS[key] === name;
+
+  // Member's own list, plus any team they lead
+  const ministriesOf = (name) => Object.keys(MINISTRIES).filter(k =>
+    isLeader(name, k) || (MEMBER_MINISTRIES[name] || []).includes(k));
 
   // Carousel: add badges to the original items (the carousel clones them, badges included)
   document.querySelectorAll('#memberMarqueeTrack .marquee-item').forEach(item => {
@@ -2509,7 +2525,7 @@ document.addEventListener('DOMContentLoaded', () => {
     badges.className = 'marquee-badges';
     badges.setAttribute('aria-hidden', 'true');
     badges.innerHTML = keys.map(k =>
-      `<span class="min-badge min-${k}"><i class="fa-solid ${MINISTRIES[k].icon}"></i></span>`).join('');
+      `<span class="min-badge min-${k}${isLeader(name, k) ? ' is-leader' : ''}"><i class="fa-solid ${MINISTRIES[k].icon}"></i></span>`).join('');
     item.appendChild(badges);
   });
 

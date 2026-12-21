@@ -5730,6 +5730,75 @@ body {
   box-shadow: 0 2px 6px rgba(var(--navy-900-rgb), 0.35);
 }
 
+/* Team leader badge: flickering fire ring + a shine that sweeps across */
+.marquee-badges .min-badge.is-leader {
+  position: relative;
+  margin: 0 1px;
+  border-color: #ffd54a;
+  box-shadow: 0 0 6px 2px #ffb300, 0 -3px 12px 3px #ff5a00;
+  animation: leaderFire 0.9s ease-in-out infinite alternate;
+}
+
+/* flames behind the badge */
+.min-badge.is-leader::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  z-index: -1;
+  border-radius: 50%;
+  background: conic-gradient(#ff3d00, #ffc400, #ff6d00, #ffea00, #ff3d00, #ffc400, #ff3d00);
+  filter: blur(4px);
+  animation: leaderSpin 1.6s linear infinite;
+}
+
+/* shine */
+.min-badge.is-leader::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.85) 50%, transparent 65%) 150% 0 / 250% 100% no-repeat;
+  animation: leaderShine 2.2s ease-in-out infinite;
+}
+
+@keyframes leaderFire {
+  from {
+    box-shadow: 0 0 5px 1px #ffb300, 0 -2px 9px 2px #ff5a00;
+  }
+
+  to {
+    box-shadow: 0 0 9px 3px #ffd000, 0 -5px 16px 5px #ff2d00;
+  }
+}
+
+@keyframes leaderSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes leaderShine {
+
+  60%,
+  100% {
+    background-position: -50% 0;
+  }
+}
+
+/* Still glow, no movement (lite mode turns off the badge animation on its own) */
+.lite-mode .min-badge.is-leader::before,
+.lite-mode .min-badge.is-leader::after {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .marquee-badges .min-badge.is-leader,
+  .min-badge.is-leader::before,
+  .min-badge.is-leader::after {
+    animation: none;
+  }
+}
 
 /* Members modal: "Ministries Involved" under the life verse */
 .team-ministries {
