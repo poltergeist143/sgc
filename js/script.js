@@ -667,6 +667,21 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }, duration);
   };
+  // Load the hCaptcha script only when someone touches a form, so no picture
+  // challenge can pop up while they just browse (songs, Bible, games).
+  let captchaLoaded = false;
+  const loadCaptcha = () => {
+    if (captchaLoaded) return;
+    captchaLoaded = true;
+    const s = document.createElement('script');
+    s.src = 'https://web3forms.com/client/script.js';
+    s.async = true;
+    document.head.appendChild(s);
+  };
+  document.addEventListener('focusin', (e) => { if (e.target.closest && e.target.closest('form')) loadCaptcha(); });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target.closest && e.target.closest('form, .open-visit-modal-btn, .open-event-btn')) loadCaptcha();
+  });
   /* ==========================================================================
     FORM SENDER (emails every form to the church inbox via Web3Forms)
     ========================================================================== */
