@@ -4,14 +4,14 @@
 // id, category, title, date, place, text, image, start, end, link, linkText
 const ANNOUNCEMENTS = [
     {
-        id: 'Join a Ministry Team',
-        category: 'Notice',
-        title: 'Join a Ministry Team',
+        id: 'Year End Fellowship',
+        category: 'Event',
+        title: 'Join our Year End Fellowship',
         // date: 'December 7, 2026 • 9:00 - 4:00 PM',
         // place: 'St. Thomas Learning Foundation School - Danao City',
-        image: 'images/announcements/announcement1.jpg',
-        start: '2026-12-03',
-        end: '2026-12-07',
+        image: 'images/announcements/announcement.jpg',
+        start: '2026-12-09',
+        end: '2026-12-31',
     },
     // {
     //     id: 'midweek-prayer',
