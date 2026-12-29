@@ -5000,11 +5000,6 @@ body:not(.splash-active) .hero-content.hero-play> :nth-child(6) {
   justify-content: center;
 }
 
-.announce-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 
 .announce-media i {
   font-size: 3.5rem;
@@ -5016,6 +5011,29 @@ body:not(.splash-active) .hero-content.hero-play> :nth-child(6) {
   aspect-ratio: auto;
   width: 100%;
   height: 110px;
+}
+
+/* Announcement photos: the frame fits the image (portrait or landscape), nothing is cropped */
+.announce-media:not(.no-image) {
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: auto;
+  background: transparent;
+}
+
+.announce-media img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(46vh, 440px);
+  object-fit: contain;
+}
+
+@media (max-width: 540px) {
+  .announce-media img {
+    max-height: 38vh;
+  }
 }
 
 .announce-cat {

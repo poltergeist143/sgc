@@ -2297,6 +2297,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (tallest) stage.style.minHeight = tallest + 'px';
     };
 
+    stage.querySelectorAll('img').forEach(im => im.addEventListener('load', fitStage));
+    window.addEventListener('resize', fitStage);
+
     const restartProgress = () => {
       progress.classList.remove('run');
       void progress.offsetWidth;                 // restart the animation
