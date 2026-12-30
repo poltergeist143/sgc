@@ -10559,3 +10559,20 @@ html.lite-mode[data-palette="glass"]::before {
     transition-duration: .01s
   }
 }
+/* Guess the Song: ten titles sit in two columns on wider screens */
+@media (min-width: 600px) {
+  .quiz-options.is-many {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Pinoy Henyo: big word, readable from across the room */
+.ph-word {
+  font-size: clamp(2.4rem, 11vw, 5rem);
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  padding: 2rem 0;
+}

@@ -3767,6 +3767,8 @@ document.addEventListener('DOMContentLoaded', () => {
       trivia: ['Choose Easy, Medium or Hard.', 'Answer 10 multiple-choice questions.', 'See your score at the end.'],
       truefalse: ['Read each statement.', 'Decide if it is True or False.', 'Check the reference, then go on.'],
       complete: ['Choose to pick or type answers.', 'Fill in the missing word.', 'Verses are from the KJV.'],
+      songguess: ['Choose English or Bisaya.', 'Read the lines from a verse.', 'Pick 1 of 10 song titles.'],
+      secret: ['Ask the admin for the PIN.', 'Enter it to unlock.', 'Pick a secret game.'],
       soon: ['New Bible games are on the way.', 'Check back soon!']
     };
 
@@ -4489,9 +4491,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const draw = () => {
           const answered = picked !== null;
           const right = answered && clean(picked) === clean(q.answer);
-          const letters = ['A', 'B', 'C', 'D'];
+          const letters = 'ABCDEFGHIJ';
           const choices = q.options
-            ? `<div class="quiz-options">${q.options.map((o, i) => `
+            ? `<div class="quiz-options${q.options.length > 4 ? ' is-many' : ''}">${q.options.map((o, i) => `
                 <button type="button" class="quiz-option ${answered ? (o === q.answer ? 'correct' : (o === picked ? 'wrong' : 'dim')) : ''}" data-o="${gEsc(o)}" ${answered ? 'disabled' : ''}>
                   <span class="quiz-letter">${letters[i]}</span><span>${gEsc(o)}</span>
                 </button>`).join('')}</div>`
@@ -4688,8 +4690,174 @@ document.addEventListener('DOMContentLoaded', () => {
       menu();
     };
 
+    /* ---------------- GUESS THE SONG ---------------- */
+    // lyric snippets come from songs.js; chorus and refrain lines are never shown
+    const plain = (s) => String(s).toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim();
+
+    // every run of 2-3 neighbouring verse lines that gives nothing away
+    const snippetsOf = (song) => {
+      const stanzas = song.lyrics.map(part => ({ chorus: part.chorus, lines: part.text.split('\n').map(l => l.trim()).filter(Boolean) }));
+      const chorus = ' ' + plain(stanzas.filter(s => s.chorus).map(s => s.lines.join(' ')).join(' ')) + ' ';
+      const seenIn = {};   // line -> number of stanzas it appears in (2+ means it is a refrain)
+      stanzas.forEach(s => new Set(s.lines.map(plain)).forEach(l => { seenIn[l] = (seenIn[l] || 0) + 1; }));
+      const title = plain(song.title.replace(/\(.*?\)/g, ''));
+      const hook = title.split(' ').slice(0, 3).join(' ');   // the first words of a title are enough to give it away
+      const safe = (line) => {
+        const p = plain(line);
+        return p && seenIn[p] === 1 && !chorus.includes(` ${p} `) && !` ${p} `.includes(` ${hook} `);
+      };
+      // 3 lines where possible, 2 for songs whose verses are mostly refrain
+      const windows = (size) => stanzas.filter(s => !s.chorus).flatMap(({ lines }) =>
+        lines.map((_, i) => lines.slice(i, i + size)).filter(part => part.length === size && part.every(safe)));
+      const three = windows(3);
+      return three.length ? three : windows(2);
+    };
+
+    const startSongGuess = () => {
+      titleEl.textContent = 'Guess the Song';
+      const levels = [
+        { key: 'english', name: 'English', note: 'songs in English', icon: 'fa-music' },
+        { key: 'bisaya', name: 'Bisaya', note: 'songs in Bisaya', icon: 'fa-guitar' }
+      ];
+      const menu = () => { subEl.textContent = 'Which songs would you like to guess?'; levelMenu(levels, play); };
+      const play = (level) => {
+        subEl.textContent = 'Read the lines from a verse, then pick the song title.';
+        const songs = SONGS.filter(s => s.language === level.key);
+        const playable = songs.map(s => ({ song: s, parts: snippetsOf(s) })).filter(x => x.parts.length);
+        const items = gShuffle(playable).slice(0, 5).map(({ song, parts }) => ({
+          prompt: gShuffle(parts)[0].map(gEsc).join('<br>'),
+          answer: song.title,
+          options: gShuffle([song.title, ...gShuffle(songs.filter(s => s.title !== song.title)).slice(0, 9).map(s => s.title)]),
+          why: song.writer
+        }));
+        runRound(items, () => play(level), menu);
+      };
+      menu();
+    };
+
+    /* ---------------- SECRET GAMES (PIN) ---------------- */
+    // ADMIN: this is the SHA-256 of the PIN, not the PIN itself. The starting PIN is 1234.
+    // To change it, run this in the browser console on your site (replace 4821), then paste the result here:
+    // crypto.subtle.digest('SHA-256', new TextEncoder().encode('4821')).then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')))
+    const SECRET_PIN_03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4 = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+    const sha256 = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))]
+      .map(x => x.toString(16).padStart(2, '0')).join('');
+
+    const startSecret = () => {
+      titleEl.textContent = 'Secret Games';
+      subEl.textContent = 'Enter the PIN to continue.';
+      body.onclick = null;
+      body.innerHTML = `
+        <form class="gm-type">
+          <input type="password" class="form-input" inputmode="numeric" maxlength="12" placeholder="PIN" aria-label="PIN" autocomplete="off">
+          <button type="submit" class="btn btn-primary btn-sm">Unlock</button>
+        </form>
+        <div class="gm-msg" role="alert"></div>`;
+      const form = body.querySelector('form'), input = form.querySelector('input'), msg = body.querySelector('.gm-msg');
+      input.focus({ preventScroll: true });
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        if (!window.crypto || !crypto.subtle) { msg.textContent = 'Please open the site using https to use the PIN.'; return; }
+        const ok = await sha256(input.value.trim()) === SECRET_PIN_03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4;
+        if (!form.isConnected) return;   // player already left this screen
+        if (ok) secretMenu();
+        else { msg.textContent = 'Wrong PIN. Try again.'; input.value = ''; input.focus(); }
+      };
+    };
+
+    const secretMenu = () => {
+      titleEl.textContent = 'Secret Games';
+      subEl.textContent = 'Choose a game.';
+      levelMenu([{ name: 'Pinoy Henyo', note: 'guess the word on your forehead', icon: 'fa-brain', play: startHenyo }], g => g.play());
+    };
+
+    /* ---------------- PINOY HENYO ---------------- */
+    const HENYO_WORDS = {
+      tagalog: 'aso,pusa,kalabaw,paruparo,elepante,saging,mangga,pakwan,adobo,sinigang,halo-halo,payong,tsinelas,sapatos,salamin,unan,kumot,kaldero,walis,sandok,kutsara,bintana,hagdan,paaralan,palengke,ospital,guro,bumbero,mangingisda,bulaklak,bundok,ilog,ulan,buwan,traysikel',
+      english: 'dog,giraffe,penguin,shark,banana,pineapple,pizza,ice cream,umbrella,backpack,toothbrush,mirror,pillow,refrigerator,television,guitar,bicycle,airplane,helicopter,hospital,library,airport,doctor,firefighter,farmer,rainbow,volcano,island,snow,basketball,camera,scissors,ladder,clock,candle',
+      bisaya: 'iro,iring,kabaw,alibangbang,buaya,saging,mangga,lubi,kan-on,sud-an,payong,tsinelas,sapatos,salamin,unlan,habol,kaldero,silhig,luwag,sudlay,bintana,hagdanan,lingkoranan,tulunghaan,merkado,tambalanan,magtutudlo,mananagat,mag-uuma,bulak,bukid,suba,ulan,bulan,sakayan'
+    };
+    const henyoDecks = {};   // no word repeats until the whole list has been used
+
+    const startHenyo = () => {
+      titleEl.textContent = 'Pinoy Henyo';
+      const levels = [
+        { key: 'tagalog', name: 'Tagalog', note: 'mga salitang Tagalog', icon: 'fa-comment' },
+        { key: 'english', name: 'English', note: 'English words', icon: 'fa-comment' },
+        { key: 'bisaya', name: 'Bisaya', note: 'mga pulong sa Bisaya', icon: 'fa-comment' }
+      ];
+      const menu = () => { subEl.textContent = 'Choose a language.'; levelMenu(levels, ready); };
+
+      const ready = (level) => {
+        subEl.textContent = 'The guesser holds the phone on their forehead, screen facing the team.';
+        body.innerHTML = `
+          <p>Team answers only <b>Oo</b>, <b>Hindi</b> or <b>Pwede</b>. You have 2 minutes.</p>
+          <div class="quiz-actions"><button type="button" class="btn btn-primary" data-act="go"><i class="fa-solid fa-play"></i> Start</button></div>`;
+        body.onclick = (e) => {
+          if (!e.target.closest('[data-act="go"]')) return;
+          body.onclick = null;
+          body.innerHTML = '';
+          startCountdown(() => play(level));
+        };
+      };
+
+      const play = (level) => {
+        const deck = henyoDecks[level.key] || (henyoDecks[level.key] = []);
+        const next = () => {
+          if (!deck.length) deck.push(...gShuffle(HENYO_WORDS[level.key].split(',')));
+          return deck.pop();
+        };
+        const end = Date.now() + 120000;
+        let word = next(), score = 0;
+        const clock = () => {
+          const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+          return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        };
+        const draw = () => {
+          body.innerHTML = `
+            <div class="quiz-progress"><span>Time: <b id="phTime">${clock()}</b></span><span class="quiz-score-live">Correct: ${score}</span></div>
+            <div class="ph-word">${gEsc(word)}</div>
+            <div class="quiz-actions">
+              <button type="button" class="btn btn-secondary" data-act="pass"><i class="fa-solid fa-forward"></i> Pass</button>
+              <button type="button" class="btn btn-primary" data-act="got"><i class="fa-solid fa-check"></i> Correct</button>
+            </div>`;
+        };
+        const finish = () => {
+          beep(300, 0.6, 0.25, 'square');
+          body.innerHTML = `
+            <div class="quiz-result">
+              <div class="quiz-result-score">${score}</div>
+              <p>Time's up! Words guessed: ${score}. Last word: <b>${gEsc(word)}</b></p>
+              <div class="quiz-actions">
+                <button type="button" class="btn btn-primary" data-act="again">Play Again</button>
+                <button type="button" class="btn btn-secondary" data-act="menu">Change language</button>
+              </div>
+            </div>`;
+          body.onclick = (e) => {
+            const b = e.target.closest('button');
+            if (b) b.dataset.act === 'again' ? ready(level) : menu();
+          };
+        };
+        const tick = () => {
+          if (Date.now() >= end) return finish();
+          document.getElementById('phTime').textContent = clock();
+          later(tick, 250);
+        };
+        body.onclick = (e) => {
+          const b = e.target.closest('button');
+          if (!b || Date.now() >= end) return;
+          if (b.dataset.act === 'got') score++;
+          word = next();
+          draw();
+        };
+        draw();
+        tick();
+      };
+      menu();
+    };
+
     /* ---------------- open / close ---------------- */
-    const games = { scramble: startScramble, memory: startMemory, whoami: startWho, sort: startSort, trivia: startTrivia, truefalse: startTrueFalse, complete: startComplete, jeopardy: startJeopardy, wheel: startWheel };
+    const games = { scramble: startScramble, memory: startMemory, whoami: startWho, sort: startSort, trivia: startTrivia, truefalse: startTrueFalse, complete: startComplete, jeopardy: startJeopardy, wheel: startWheel, songguess: startSongGuess, secret: startSecret };
 
     listModal.querySelectorAll('.game-card[data-game]').forEach(card => {
       card.addEventListener('click', () => {
