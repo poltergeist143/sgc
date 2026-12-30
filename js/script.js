@@ -4739,7 +4739,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ADMIN: this is the SHA-256 of the PIN, not the PIN itself. The starting PIN is 1234.
     // To change it, run this in the browser console on your site (replace 4821), then paste the result here:
     // crypto.subtle.digest('SHA-256', new TextEncoder().encode('4821')).then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')))
-    const SECRET_PIN_03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4 = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+    const SECRET_PIN_03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4 = '9642cc69668e22a357d0ae826b52dde2c54b15b2a4fa09c2555a9889cc713cad';
     const sha256 = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))]
       .map(x => x.toString(16).padStart(2, '0')).join('');
 
@@ -4795,7 +4795,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <p>Team answers only <b>Oo</b>, <b>Hindi</b> or <b>Pwede</b>.</p>
           <label class="form-label" for="phMinutes">Game duration</label>
           <select id="phMinutes" class="form-select">${Array.from({ length: 10 }, (_, i) => i + 1).map(m =>
-            `<option value="${m}" ${m === henyoMinutes ? 'selected' : ''}>${m} minute${m > 1 ? 's' : ''}</option>`).join('')}</select>
+          `<option value="${m}" ${m === henyoMinutes ? 'selected' : ''}>${m} minute${m > 1 ? 's' : ''}</option>`).join('')}</select>
           <div class="quiz-actions"><button type="button" class="btn btn-primary" data-act="go"><i class="fa-solid fa-play"></i> Start</button></div>`;
         body.onclick = (e) => {
           if (!e.target.closest('[data-act="go"]')) return;
