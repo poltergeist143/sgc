@@ -4739,7 +4739,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ADMIN: this is the SHA-256 of the PIN, not the PIN itself. The starting PIN is 1234.
     // To change it, run this in the browser console on your site (replace 4821), then paste the result here:
     // crypto.subtle.digest('SHA-256', new TextEncoder().encode('4821')).then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')))
-    const SECRET_PIN_03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4 = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+    const SECRET_PIN_03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4 = '9642cc69668e22a357d0ae826b52dde2c54b15b2a4fa09c2555a9889cc713cad';
     const sha256 = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))]
       .map(x => x.toString(16).padStart(2, '0')).join('');
 
