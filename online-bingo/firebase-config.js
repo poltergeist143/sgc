@@ -15,7 +15,7 @@ window.BINGO_APP_CONFIG = {
   productionUrl: "",
 
   // Display title shown in headers and QR card
-  eventTitle: "EDP LIVE BINGO",
+  eventTitle: "Poltergeist LIVE BINGO",
 
   // Default host options
   pauseOnClaimDefault: true,
