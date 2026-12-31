@@ -2608,3 +2608,23 @@ button:disabled {
   z-index: 100;
   pointer-events: none;
 }
+
+/* Bible characters mode: names are longer than numbers, so shrink and wrap them. */
+.bible-mode .board-cell,
+.bible-mode .bingo-cell,
+.bible-mode .preview-cell,
+.bible-mode .hist-pill,
+.bible-mode .player-current-pill {
+  font-family: "Outfit", sans-serif;
+  text-align: center;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.bible-mode .board-cell { font-size: clamp(0.42rem, 0.95dvh, 0.7rem); padding: 1px; }
+.bible-mode .bingo-cell { font-size: clamp(0.5rem, 2.6vw, 0.78rem); padding: 2px; }
+.bible-mode .bingo-cell.is-free { font-size: clamp(0.45rem, 2.1vw, 0.65rem); }
+.bible-mode .bingo-cell.is-free span:first-child { font-size: 1.4em; }
+.bible-mode .preview-cell { font-size: 0.5rem; padding: 1px; }
+.bible-mode .ball-number,
+.bible-mode .released-ball-flight #flight-ball-num { font-size: 0.6rem; line-height: 1; text-align: center; }

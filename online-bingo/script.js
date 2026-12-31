@@ -127,9 +127,34 @@
     return [];
   }
 
+  // Bible character names: number N shows BIBLE_NAMES[N - 1] when the toggle is on.
+  const BIBLE_NAMES = [
+    // Old Testament
+    "Adam", "Eve", "Noah", "Abraham", "Sarah", "Isaac", "Jacob", "Joseph", "Moses", "Aaron",
+    "Joshua", "Caleb", "Rahab", "Gideon", "Samson", "Ruth", "Naomi", "Samuel", "Saul", "David",
+    "Solomon", "Elijah", "Elisha", "Esther", "Mordecai", "Daniel", "Shadrach", "Meshach", "Abednego", "Jonah",
+    "Job", "Nehemiah", "Ezra",
+    // New Testament
+    "Jesus", "Mary", "Joseph of Nazareth", "John the Baptist", "Peter", "Andrew", "James", "John", "Matthew", "Thomas",
+    "Philip", "Nathanael", "Judas Iscariot", "Paul", "Barnabas", "Silas", "Timothy", "Luke", "Mark", "Martha",
+    "Mary Magdalene", "Lazarus", "Zacchaeus", "Nicodemus", "Stephen", "Priscilla", "Aquila", "Elizabeth", "Zechariah",
+    // 13 more to reach 75
+    "Abel", "Enoch", "Rebekah", "Leah", "Rachel", "Hannah", "Deborah", "Miriam", "Jonathan", "Isaiah",
+    "Jeremiah", "Ezekiel", "Boaz"
+  ];
+  let bibleMode = false;
+
+  function numLabel(num) {
+    return bibleMode ? BIBLE_NAMES[Number(num) - 1] || String(num) : String(num);
+  }
+
+  function freeSymbol() {
+    return bibleMode ? "\u271D" : "\u2605";
+  }
+
   function formatCallLabel(num) {
     if (!num && num !== 0) return "--";
-    return `${getLetterForNumber(num)}-${num}`;
+    return bibleMode ? numLabel(num) : `${getLetterForNumber(num)}-${num}`;
   }
 
   function cryptoRandomInt(maxExclusive) {
@@ -1483,6 +1508,14 @@
         this.roomData = room;
         this.renderRoomState(room);
       });
+
+      window.addEventListener("bible-change", () => {
+        for (let n = 1; n <= 75; n++) {
+          const cell = $(`board-cell-${n}`);
+          if (cell) cell.textContent = numLabel(n);
+        }
+        if (this.roomData) this.renderRoomState(this.roomData);
+      });
     }
 
     build75NumberBoard() {
@@ -1502,7 +1535,7 @@
           const cell = document.createElement("div");
           cell.className = `board-cell col-${letter}`;
           cell.id = `board-cell-${num}`;
-          cell.textContent = String(num);
+          cell.textContent = numLabel(num);
           col.appendChild(cell);
         }
         container.appendChild(col);
@@ -1801,7 +1834,7 @@
       const flightBall = $("released-ball-flight");
       flightBall.className = `released-ball-flight letter-${chosenLetter}`;
       $("flight-ball-letter").textContent = chosenLetter;
-      $("flight-ball-num").textContent = String(chosen);
+      $("flight-ball-num").textContent = numLabel(chosen);
       flightBall.classList.remove("hidden");
       void flightBall.offsetWidth;
       flightBall.classList.add("animate-launch");
@@ -1972,7 +2005,7 @@
       const letter = current ? getLetterForNumber(current) : "none";
       cBadge.className = `current-ball-badge letter-${letter}`;
       $("host-current-letter").textContent = current ? letter : "--";
-      $("host-current-number").textContent = current ? String(current) : "--";
+      $("host-current-number").textContent = current ? numLabel(current) : "--";
 
       $("host-previous-ball").textContent = previous ? formatCallLabel(previous) : "--";
       $("host-remaining-count").textContent = String(75 - called.length);
@@ -1990,7 +2023,7 @@
         last5El.innerHTML = recent
           .map((n) => {
             const l = getLetterForNumber(n);
-            return `<span class="hist-pill col-${l}">${l}-${n}</span>`;
+            return `<span class="hist-pill col-${l}">${bibleMode ? numLabel(n) : `${l}-${n}`}</span>`;
           })
           .join("");
       }
@@ -2147,7 +2180,7 @@
           const val = displayCard[r][c];
           const div = document.createElement("div");
           div.className = "preview-cell";
-          div.textContent = val === "FREE" ? "★" : String(val);
+          div.textContent = val === "FREE" ? freeSymbol() : numLabel(val);
 
           if (val === "FREE" || calledSet.has(Number(val))) div.classList.add("called");
           if (markedSet.has(coord)) div.classList.add("marked");
@@ -2224,7 +2257,7 @@
             const val = player.card[r][c];
             const div = document.createElement("div");
             div.className = "preview-cell";
-            div.textContent = val === "FREE" ? "★" : String(val);
+            div.textContent = val === "FREE" ? freeSymbol() : numLabel(val);
             if (val === "FREE" || calledSet.has(Number(val))) div.classList.add("called");
             if (markedSet.has(`${r},${c}`)) div.classList.add("marked");
             grid.appendChild(div);
@@ -2246,7 +2279,7 @@
             const val = winner.card[r][c];
             const div = document.createElement("div");
             div.className = "preview-cell";
-            div.textContent = val === "FREE" ? "★" : String(val);
+            div.textContent = val === "FREE" ? freeSymbol() : numLabel(val);
             if (winSet.has(`${r},${c}`)) div.classList.add("win-cell");
             grid.appendChild(div);
           }
@@ -2372,6 +2405,11 @@
         }
         this.roomData = updatedRoom;
         this.onRoomUpdate(updatedRoom);
+      });
+
+      window.addEventListener("bible-change", () => {
+        if (this.roomData) this.onRoomUpdate(this.roomData);
+        this.renderCard();
       });
 
       window.addEventListener("beforeunload", () => {
@@ -2558,13 +2596,15 @@
 
           if (val === "FREE") {
             btn.classList.add("is-free", "is-marked");
-            btn.innerHTML = "<span>★</span><span>FREE</span>";
+            btn.innerHTML = bibleMode
+              ? "<span>\u271D</span><span>JESUS CHRIST</span>"
+              : "<span>\u2605</span><span>FREE</span>";
             btn.setAttribute("aria-label", "Free Space, marked");
           } else {
             const num = Number(val);
             const isMarked = this.markedCells.has(coord);
             const isCalled = calledSet.has(num);
-            btn.textContent = String(num);
+            btn.textContent = numLabel(num);
             if (isMarked) btn.classList.add("is-marked");
             if (isCalled) btn.classList.add("is-called");
             if (latestNum === num) btn.classList.add("just-called");
@@ -2665,7 +2705,7 @@
       if (current) {
         const l = getLetterForNumber(current);
         curEl.className = `player-current-pill col-${l} letter-${l}`;
-        curEl.textContent = `${l}-${current}`;
+        curEl.textContent = bibleMode ? numLabel(current) : `${l}-${current}`;
       } else {
         curEl.className = "player-current-pill letter-none";
         curEl.textContent = "--";
@@ -2680,7 +2720,7 @@
         last5El.innerHTML = recent
           .map((n) => {
             const l = getLetterForNumber(n);
-            return `<span class="hist-pill col-${l}">${l}-${n}</span>`;
+            return `<span class="hist-pill col-${l}">${bibleMode ? numLabel(n) : `${l}-${n}`}</span>`;
           })
           .join("");
       }
@@ -2777,7 +2817,7 @@
             const val = winner.card[r][c];
             const div = document.createElement("div");
             div.className = "preview-cell";
-            div.textContent = val === "FREE" ? "★" : String(val);
+            div.textContent = val === "FREE" ? freeSymbol() : numLabel(val);
             if (winSet.has(`${r},${c}`)) div.classList.add("win-cell");
             grid.appendChild(div);
           }
@@ -2863,8 +2903,34 @@
     apply();
   }
 
+  function initBible() {
+    const buttons = document.querySelectorAll(".btn-bible");
+    let saved = null;
+    try { saved = localStorage.getItem("bingo_bible"); } catch (_) { /* storage blocked */ }
+    bibleMode = saved === "on";
+
+    const apply = () => {
+      document.body.classList.toggle("bible-mode", bibleMode);
+      buttons.forEach((b) => {
+        b.setAttribute("aria-pressed", String(bibleMode));
+        const label = b.querySelector(".bible-label");
+        if (label) label.textContent = bibleMode ? "BIBLE ON" : "BIBLE OFF";
+        b.style.opacity = bibleMode ? "" : "0.6";
+      });
+      window.dispatchEvent(new Event("bible-change"));
+    };
+
+    buttons.forEach((b) => b.addEventListener("click", () => {
+      bibleMode = !bibleMode;
+      try { localStorage.setItem("bingo_bible", bibleMode ? "on" : "off"); } catch (_) { /* storage blocked */ }
+      apply();
+    }));
+    apply();
+  }
+
   async function bootstrap() {
     initSnow();
+    initBible();
     const splash = $("app-splash");
     const splashStatus = $("splash-status");
     try {
