@@ -148,6 +148,19 @@
     return bibleMode ? BIBLE_NAMES[Number(num) - 1] || String(num) : String(num);
   }
 
+  // Returns true when the mode actually changed.
+  function applyBible(on) {
+    if (bibleMode === on) return false;
+    bibleMode = on;
+    document.body.classList.toggle("bible-mode", on);
+    document.querySelectorAll(".btn-bible").forEach((b) => {
+      b.setAttribute("aria-pressed", String(on));
+      b.querySelector(".bible-label").textContent = on ? "BIBLE ON" : "BIBLE OFF";
+      b.style.opacity = on ? "" : "0.6";
+    });
+    return true;
+  }
+
   function freeSymbol() {
     return bibleMode ? "\u271D" : "\u2605";
   }
@@ -1509,12 +1522,9 @@
         this.renderRoomState(room);
       });
 
-      window.addEventListener("bible-change", () => {
-        for (let n = 1; n <= 75; n++) {
-          const cell = $(`board-cell-${n}`);
-          if (cell) cell.textContent = numLabel(n);
-        }
-        if (this.roomData) this.renderRoomState(this.roomData);
+      // Host switches Bible names on/off for the whole room; players follow room settings.
+      $("btn-bible").addEventListener("click", () => {
+        this.rt.updateRoomFields(this.roomId, { "settings/bible": bibleMode ? null : true });
       });
     }
 
@@ -1975,6 +1985,9 @@
     }
 
     renderRoomState(room) {
+      if (applyBible(!!(room.settings && room.settings.bible))) {
+        for (let n = 1; n <= 75; n++) $(`board-cell-${n}`).textContent = numLabel(n);
+      }
       const called = toNumberArray(room.calledNumbers);
       const calledSet = new Set(called);
       const current = room.currentNumber ? Number(room.currentNumber) : null;
@@ -2407,11 +2420,6 @@
         this.onRoomUpdate(updatedRoom);
       });
 
-      window.addEventListener("bible-change", () => {
-        if (this.roomData) this.onRoomUpdate(this.roomData);
-        this.renderCard();
-      });
-
       window.addEventListener("beforeunload", () => {
         if (this.isRegistered) {
           this.rt.setPlayerOffline(this.roomId, this.playerId);
@@ -2663,6 +2671,7 @@
     }
 
     onRoomUpdate(room) {
+      if (applyBible(!!(room.settings && room.settings.bible)) && this.card) this.renderCard();
       if (room.status === "ENDED") {
         this.showStateScreen("🏁", "GAME ENDED", "THIS BINGO GAME HAS ALREADY ENDED.");
         return;
@@ -2903,34 +2912,8 @@
     apply();
   }
 
-  function initBible() {
-    const buttons = document.querySelectorAll(".btn-bible");
-    let saved = null;
-    try { saved = localStorage.getItem("bingo_bible"); } catch (_) { /* storage blocked */ }
-    bibleMode = saved === "on";
-
-    const apply = () => {
-      document.body.classList.toggle("bible-mode", bibleMode);
-      buttons.forEach((b) => {
-        b.setAttribute("aria-pressed", String(bibleMode));
-        const label = b.querySelector(".bible-label");
-        if (label) label.textContent = bibleMode ? "BIBLE ON" : "BIBLE OFF";
-        b.style.opacity = bibleMode ? "" : "0.6";
-      });
-      window.dispatchEvent(new Event("bible-change"));
-    };
-
-    buttons.forEach((b) => b.addEventListener("click", () => {
-      bibleMode = !bibleMode;
-      try { localStorage.setItem("bingo_bible", bibleMode ? "on" : "off"); } catch (_) { /* storage blocked */ }
-      apply();
-    }));
-    apply();
-  }
-
   async function bootstrap() {
     initSnow();
-    initBible();
     const splash = $("app-splash");
     const splashStatus = $("splash-status");
     try {

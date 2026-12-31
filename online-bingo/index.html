@@ -5,14 +5,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Poltergeist LIVE BINGO 75 — Real-Time Multiplayer Bingo</title>
+  <title>EDP LIVE BINGO 75 — Real-Time Multiplayer Bingo</title>
   <link rel="icon" type="image/svg+xml" href="assets/images/bingo-logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2183" />
+  <link rel="stylesheet" href="style.css?v=2184" />
 </head>
 
 <body class="app-loading">
@@ -21,7 +21,7 @@
   <div id="app-splash" class="app-splash" aria-live="polite">
     <div class="splash-card">
       <img src="assets/images/bingo-logo.svg" alt="Bingo Logo" class="splash-logo" />
-      <div class="splash-title">Poltergeist LIVE BINGO</div>
+      <div class="splash-title">EDP LIVE BINGO</div>
       <div class="splash-sub" id="splash-status">Initializing real-time session...</div>
     </div>
   </div>
@@ -35,7 +35,7 @@
       <div class="host-brand">
         <img src="assets/images/bingo-logo.svg" alt="Live Bingo Logo" class="brand-logo" />
         <div class="brand-text">
-          <span class="brand-name" id="host-event-title">Poltergeist LIVE BINGO</span>
+          <span class="brand-name" id="host-event-title">EDP LIVE BINGO</span>
           <span class="brand-tag">HOST CONSOLE</span>
         </div>
       </div>
@@ -73,8 +73,7 @@
           <span aria-hidden="true">⚙️</span>
           <span>SETTINGS</span>
         </button>
-        <button type="button" class="btn-icon-text btn-bible" aria-pressed="false"
-          title="Show Bible characters instead of numbers">
+        <button type="button" id="btn-bible" class="btn-icon-text btn-bible" aria-pressed="false" title="Show Bible characters instead of numbers">
           <span aria-hidden="true">✝</span>
           <span class="bible-label">BIBLE OFF</span>
         </button>
@@ -336,7 +335,7 @@
         <div class="player-brand">
           <img src="assets/images/bingo-logo.svg" alt="Bingo Logo" class="player-logo" />
           <div>
-            <div class="player-title" id="player-event-title">Poltergeist LIVE BINGO</div>
+            <div class="player-title" id="player-event-title">EDP LIVE BINGO</div>
             <div class="player-sub mono">
               ROOM <span id="player-room-id">------</span> • <span id="player-label">Player</span>
             </div>
@@ -348,8 +347,6 @@
             <span class="conn-dot"></span>
             <span id="player-conn-text">CONNECTING</span>
           </span>
-          <button type="button" class="btn-icon-sm btn-bible" aria-pressed="false"
-            title="Show Bible characters instead of numbers">✝</button>
           <button type="button" class="btn-icon-sm btn-snow" aria-pressed="true" title="Toggle snow effect">❄️</button>
           <button type="button" class="btn-icon-sm" id="btn-player-sound" aria-pressed="true"
             title="Toggle Sound">🔊</button>
@@ -555,7 +552,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="firebase-config.js?v=2.14.0"></script>
-  <script src="script.js?v=2183"></script>
+  <script src="script.js?v=2184"></script>
 </body>
 
 </html>
