@@ -79,7 +79,9 @@
     single("letter-p", "Letter P", "11111 10001 11111 10000 10000"),
     single("letter-o", "Letter O", "01110 10001 10001 10001 01110"),
     single("letter-w", "Letter W", "10001 10001 10101 11011 10001"),
-    single("letter-m", "Letter M", "10001 11011 10101 10001 10001")
+    single("letter-m", "Letter M", "10001 11011 10101 10001 10001"),
+    single("letter-s", "Letter S", "11111 10000 11111 00001 11111"),
+    single("letter-g", "Letter G", "11111 10000 10111 10001 11111")
   ];
   const DEFAULT_PATTERNS = ["blackout"];
   const NAME_MAX = 20;
