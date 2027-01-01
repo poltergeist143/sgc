@@ -2510,8 +2510,8 @@ document.addEventListener('DOMContentLoaded', () => {
     'Maria Morena Nacario': [],
     'Marita Ramos': [],
     'Ellen Cabaral': [],
-    'Elijah Nevaeh Cabaral': [],
-    'Danniella Faith Cabaral': [],
+    'Elijah Nevaeh Cabaral': ['lol'],
+    'Danniella Faith Cabaral': ['lol'],
     'Belteshazzar Cabaral': []
   };
 
